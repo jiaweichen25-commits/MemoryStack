@@ -73,6 +73,14 @@ export function parseBackup(text: string): BackupData {
   } catch {
     throw new BackupError(DAMAGED)
   }
+  return checkBackup(raw)
+}
+
+/**
+ * Lo stesso controllo su dati già letti: la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
+ * Lo usa anche la cartella di backup (core/folderIndex.ts), che tiene i dati dentro il suo indice.
+ */
+export function checkBackup(raw: unknown): BackupData {
   const record = raw as Record<string, unknown> | null
   if (record && typeof record === 'object' && record.app === FOLDER_APP) {
     throw new BackupError('Questo file fa parte di una cartella di backup: usa Backup → Ripristina.')
