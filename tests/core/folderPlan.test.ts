@@ -10,7 +10,7 @@ import { audioRow, docRow, imageRow, videoRow } from '../db/helpers'
 
 const at = (path: string, over: Partial<FolderFile> = {}): FolderFile => ({ path, size: 1024, modified: 5, sha256: 'x', ...over })
 const journal = (over: Partial<FolderJournal> = {}): FolderJournal => ({
-  folderId: 'f', writerId: 'w', lock: null, files: {}, cleanup: [], sealedData: null, plainNotes: [], missed: {}, interrupted: false, ...over,
+  folderId: 'f', writerId: 'w', lock: null, files: {}, copying: [], cleanup: [], sealedData: null, plainNotes: [], sealedNotes: [], missed: {}, interrupted: false, ...over,
 })
 const taken = (...paths: string[]) => new Set(paths.map(pathKey))
 const plan = (docs: Document[], files: Record<string, FolderFile> = {}, keyId: string | null = null, extra: string[] = []) =>
@@ -63,17 +63,18 @@ describe('cosa c\'è davvero', () => {
     expect(leftovers).toEqual([])
   })
 
-  test('una copia rimasta a metà, o finita e non confermata, si toglie', () => {
-    const files = {
-      a: { ...at('Leggere/a.pdf', { modified: 0, sha256: '' }), pending: true as const },
-      b: { ...at('Leggere/b.pdf', { modified: 0, sha256: '' }), pending: true as const },
-      c: { ...at('Riservati/c.cifrato', { size: 0, modified: 0, sha256: '', keyId: 'k' }), pending: true as const },
-      d: { ...at('Leggere/d.pdf', { modified: 0, sha256: '' }), pending: true as const },
-    }
+  test('una rinomina a metà: il file si trova con il nome nuovo o con quello di prima', () => {
+    const files = { a: { ...at('Leggere/nuovo.pdf'), was: 'Leggere/vecchio.pdf' }, b: { ...at('Leggere/b2.pdf'), was: 'Leggere/b.pdf' } }
+    expect(settle(journal({ files }), [at('Leggere/vecchio.pdf'), at('Leggere/b2.pdf')]).files).toEqual({ a: at('Leggere/vecchio.pdf'), b: at('Leggere/b2.pdf') })
+  })
+
+  test('una copia rimasta a metà, o finita e non confermata, si toglie; quella che doveva sostituire resta', () => {
+    const now = (path: string, over: Partial<FolderFile> = {}) => at(path, { modified: 0, sha256: '', ...over })
+    const copying = [now('Leggere/a.pdf'), now('Leggere/b.pdf'), now('Riservati/c.cifrato', { size: 0, keyId: 'k' }), now('Leggere/d.pdf')]
     // d: con quel nome c'è un file di un'altra grandezza, che non può essere la nostra copia
-    const listed = [at('Leggere/a.pdf.parziale', { size: 3 }), at('Leggere/b.pdf'), at('Riservati/c.cifrato', { size: 88 }), at('Leggere/d.pdf', { size: 4 })]
-    const { files: there, leftovers } = settle(journal({ files }), listed)
-    expect(there).toEqual({})
+    const listed = [at('Leggere/a.pdf.parziale', { size: 3 }), at('Leggere/b.pdf'), at('Riservati/c.cifrato', { size: 88 }), at('Leggere/d.pdf', { size: 4 }), at('Leggere/c.pdf')]
+    const { files, leftovers } = settle(journal({ files: { c: at('Leggere/c.pdf') }, copying }), listed)
+    expect(files).toEqual({ c: at('Leggere/c.pdf') })
     expect(leftovers.map(f => f.path)).toEqual(['Leggere/a.pdf.parziale', 'Leggere/b.pdf', 'Riservati/c.cifrato'])
   })
 
@@ -148,10 +149,10 @@ describe('i conti e le scritte', () => {
   test('nuovi, da proteggere, e quanto pesano i nuovi', () => {
     const docs = [
       docRow({ id: 'nuovo', size: 10 }), docRow({ id: 'copiato' }), docRow({ id: 'svelato', reserved: true }), docRow({ id: 'protetto', reserved: true }),
-      docRow({ id: 'a-meta', size: 5 }), docRow({ id: 'fallito', size: 7 }), docRow({ id: 'perso', size: 1000 }),
+      docRow({ id: 'nuovo-2', size: 5 }), docRow({ id: 'fallito', size: 7 }), docRow({ id: 'perso', size: 1000 }),
     ]
     const j = journal({
-      files: { copiato: at('Leggere/c.pdf'), svelato: at('Leggere/s.pdf'), protetto: at('Riservati/p.cifrato', { keyId: 'k' }), 'a-meta': { ...at('Leggere/m.pdf'), pending: true } },
+      files: { copiato: at('Leggere/c.pdf'), svelato: at('Leggere/s.pdf'), protetto: at('Riservati/p.cifrato', { keyId: 'k' }) },
       plainNotes: ['n1', 'n2'],
       missed: { fallito: 'failed', perso: 'gone' },
     })

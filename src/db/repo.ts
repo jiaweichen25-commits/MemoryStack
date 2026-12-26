@@ -710,6 +710,11 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return db.documents.toArray()
     },
 
+    /** Vero se una scheda è riservata, anche nel Cestino; undefined se non esiste più. */
+    async isReserved(id: string): Promise<boolean | undefined> {
+      return (await db.documents.get(id))?.reserved
+    },
+
     /**
      * Unisce un backup ai dati che ci sono (core/restore.ts), in un'unica transazione: o entra tutto o non cambia niente. Dove le due versioni
      * sono diverse vale quella di `take`. Le impostazioni del backup entrano solo ad app vuota, e mai quelle che restano sul telefono.

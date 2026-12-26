@@ -3,7 +3,7 @@
  * riservato non compare: va in una parte a parte, che si scrive cifrata. Funzioni pure: leggere e scrivere i file tocca a ui/folderUpdate.ts.
  */
 import { type BackupData, BackupError, checkBackup, FOLDER_APP, SCHEMA_VERSION } from './export/backup'
-import { FOLDERS, type FolderFile, type Lock, PARTIAL_SUFFIX, SEALED_FOLDER } from './folderPlan'
+import { FOLDERS, type FolderFile, type IndexFile, type Lock, PARTIAL_SUFFIX, SEALED_FOLDER } from './folderPlan'
 
 export const INDEX = 'SessionTracker.json'
 export const PARTIAL = INDEX + PARTIAL_SUFFIX
@@ -11,11 +11,6 @@ export const README = 'LEGGIMI.txt'
 /** Il file che tiene la cartella fuori dalla Galleria; dentro c'è il folderId, così la si riconosce anche prima del primo indice. */
 export const MARK = '.nomedia'
 const FORMAT = 1
-
-/** Un file nell'indice. `was`: il percorso di prima, se manca ancora la rinomina: chi legge prova `path`, poi `was`. */
-export interface IndexFile extends FolderFile {
-  was?: string
-}
 
 export interface FolderIndex {
   app: typeof FOLDER_APP
@@ -27,7 +22,7 @@ export interface FolderIndex {
   /** Un backup normale, senza note e schede riservate. */
   data: BackupData
   files: Record<string, IndexFile>
-  /** I file ancora da togliere; con una password stanno nella parte cifrata, perché possono portare il nome di qualcosa di riservato. */
+  /** I file ancora da togliere. Con una password stanno solo nella parte cifrata, perché possono portare il nome di qualcosa di riservato; se non c'è, li sa il diario. */
   cleanup: FolderFile[]
   lock?: Lock
   /** Il file con la parte cifrata, se c'è. */
@@ -54,8 +49,7 @@ export function splitIndex(
   const secret = new Set(documents.map(d => d.id))
   if (!lock && notes.length + documents.length > 0) throw new Error('Qualcosa di riservato, e nessuna password')
   const pick = (reserved: boolean) => Object.fromEntries(Object.entries(files).filter(([id]) => secret.has(id) === reserved))
-  const hidden = lock !== null && cleanup.length > 0
-  const sealed = notes.length + documents.length > 0 || hidden ? { data: { notes, documents }, files: pick(true), cleanup } : null
+  const sealed = notes.length + documents.length > 0 ? { data: { notes, documents }, files: pick(true), cleanup } : null
   return {
     index: {
       app: FOLDER_APP,

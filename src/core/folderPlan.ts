@@ -17,9 +17,9 @@ export interface FolderFile {
   keyId?: string
 }
 
-/** Un file nel diario. `pending`: il percorso è stato segnato prima di creare il file, e la copia non è ancora confermata. */
-export interface JournalFile extends FolderFile {
-  pending?: true
+/** Un file nell'indice e nel diario. `was`: il percorso di prima, se manca ancora la rinomina: chi legge prova `path`, poi `was`. */
+export interface IndexFile extends FolderFile {
+  was?: string
 }
 
 /** La chiave principale chiusa dalla password: si può mettere nella cartella, senza password non serve a niente. La crea KeyLock.java. */
@@ -39,13 +39,17 @@ export interface FolderJournal {
   writerId: string
   lock: Lock | null
   /** Id della scheda → il suo file nella cartella. */
-  files: Record<string, JournalFile>
+  files: Record<string, IndexFile>
+  /** I file che si stanno scrivendo: si segnano prima di crearli, così una copia rimasta da un'interruzione si riconosce e si toglie. */
+  copying: FolderFile[]
   /** I file da togliere, appena l'indice non li nomina più. */
   cleanup: FolderFile[]
   /** Il file con i dati riservati, quello nominato dall'ultimo indice. */
   sealedData: string | null
   /** Le note che nell'ultimo indice sono in chiaro: se diventano riservate, sono da proteggere. */
   plainNotes: string[]
+  /** Quelle che nell'ultimo indice sono tra i riservati. */
+  sealedNotes: string[]
   /** Le schede il cui file non è entrato l'ultima volta: 'gone' se il file non c'è nemmeno nell'app. */
   missed: Record<string, 'gone' | 'failed'>
   /** Vero dall'inizio di un aggiornamento alla sua fine. */
@@ -112,24 +116,26 @@ function nameFits(path: string, doc: Document): boolean {
 
 /**
  * Confronta il diario con quello che c'è davvero. `files`: solo i file al loro posto e della grandezza giusta, gli altri si ricopiano.
- * `leftovers`: le copie rimaste a metà, da togliere subito. `cleanup`: ciò che era da togliere e c'è ancora; se non c'è più quel nome può essere già di un altro.
+ * `leftovers`: le copie rimaste a metà, da togliere. `cleanup`: ciò che era da togliere e c'è ancora; se non c'è più quel nome può essere già di un altro.
  */
 export function settle(journal: FolderJournal, listed: Listed[]): { files: Record<string, FolderFile>; leftovers: FolderFile[]; cleanup: FolderFile[] } {
   const byKey = new Map(listed.map(l => [pathKey(l.path), l]))
-  const files: Record<string, FolderFile> = {}
-  const leftovers: FolderFile[] = []
-  for (const [id, { pending, ...file }] of Object.entries(journal.files)) {
-    const found = byKey.get(pathKey(file.path))
-    // La grandezza di un cifrato si sa solo a copia finita, ma il suo nome a caso non può essere di nessun altro.
-    const ours = found !== undefined && (found.size === file.size || (pending === true && file.keyId !== undefined))
-    if (!pending) {
-      if (ours) files[id] = { ...file, path: found.path }
-      continue
-    }
-    const partial = byKey.get(pathKey(file.path + PARTIAL_SUFFIX))
-    for (const left of [partial, ours ? found : undefined]) if (left) leftovers.push({ ...file, ...left })
+  const at = (path: string, size: number): Listed | undefined => {
+    const found = byKey.get(pathKey(path))
+    return found?.size === size ? found : undefined
   }
-  return { files, leftovers, cleanup: journal.cleanup.filter(f => byKey.get(pathKey(f.path))?.size === f.size) }
+  const files: Record<string, FolderFile> = {}
+  for (const [id, { was, ...file }] of Object.entries(journal.files)) {
+    const found = at(file.path, file.size) ?? (was === undefined ? undefined : at(was, file.size))
+    if (found) files[id] = { ...file, path: found.path }
+  }
+  const leftovers: FolderFile[] = []
+  for (const file of journal.copying) {
+    // La grandezza di un cifrato si sa solo a copia finita, ma il suo nome a caso non può essere di nessun altro.
+    const whole = file.keyId === undefined ? at(file.path, file.size) : byKey.get(pathKey(file.path))
+    for (const left of [byKey.get(pathKey(file.path + PARTIAL_SUFFIX)), whole]) if (left) leftovers.push({ ...file, ...left })
+  }
+  return { files, leftovers, cleanup: journal.cleanup.filter(f => at(f.path, f.size)) }
 }
 
 /** Un file da copiare. `replaces`: la sua copia di prima, da togliere quando questa è nell'indice. */
@@ -182,7 +188,7 @@ export interface FolderCounts {
 
 /** I conti per il menù e la schermata, dal diario: senza guardare la cartella. Un file che non c'è nemmeno nell'app non è nuovo. */
 export function folderCounts(docs: Document[], reservedNoteIds: string[], journal: FolderJournal): FolderCounts {
-  const there = (d: Document) => journal.files[d.id] !== undefined && !journal.files[d.id].pending
+  const there = (d: Document) => journal.files[d.id] !== undefined
   const fresh = docs.filter(d => !there(d) && journal.missed[d.id] !== 'gone')
   const plain = new Set(journal.plainNotes)
   return {
