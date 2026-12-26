@@ -3,7 +3,7 @@
  * o Material You, di Android 12 e successivi). Da quel colore src/core/theme.ts ricava tutto lo schema di Material 3;
  * lo chiama src/platform/dynamicColor.ts all'avvio. Si registra in MainActivity.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.os.Build;
 import com.getcapacitor.JSObject;

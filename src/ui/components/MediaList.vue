@@ -10,6 +10,7 @@ import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { type DateKey, noteDate } from '../../core/dates'
 import type { Category, DocumentKind, DocumentOf } from '../../core/model'
 import { lockAvailable } from '../../platform/deviceLock'
+import { useBusy } from '../busy'
 import { type LayerName, useLayers } from '../layers'
 import { type ImportTarget, useMediaImport } from '../mediaImport'
 import { useRepo } from '../repo'
@@ -67,6 +68,7 @@ const slots = defineSlots<{
 const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
+const busy = useBusy()
 // Il pannello del documento: rinomina, categoria, elimina. Si apre tenendo premuta la riga.
 const documentSheet = useDocumentSheet()
 // Le schede; null finché il database non risponde (intanto niente stato vuoto).
@@ -135,9 +137,9 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Il «+»: con un import in corso, anche di un'altra sezione, lo dice e basta. Altrimenti i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
+/** Il «+»: con un import (anche di un'altra sezione), un backup o un ripristino in corso lo dice e basta. Altrimenti i file entrano nella categoria del filtro; dal filtro «Riservata» entrano riservati, e senza blocco schermo non si può. */
 async function add(): Promise<void> {
-  if (media.busy.value) snackbar.show("Un'importazione è già in corso.")
+  if (busy.work.value !== null) snackbar.show(busy.text())
   else if (filter.value !== RESERVED) emit('add', { categoryId: filter.value, reserved: false })
   else if (await lockAvailable()) emit('add', { categoryId: null, reserved: true })
   else snackbar.show('Imposta un blocco schermo per importare file riservati')

@@ -16,3 +16,4 @@ I documenti scritti con il metodo "superpowers": prima la spec, poi il piano, po
 | `handoff-2026-12-24-audio.md` | La 1.1, quarta parte: «Audio»; stato, come è fatta, crescita dell'APK, decisioni, revisione finale e prove sul telefono. Quelle che restano sono in `TODO-v1.1.md`. |
 | `handoff-2026-12-25-riservata.md` | «Riservata» in Leggere, Immagini e Audio; stato, come è fatta, cosa eredita Video, decisioni e revisione finale. Le prove sul telefono sono in `TODO-v1.1.md`. |
 | `handoff-2026-12-25-video.md` | La 1.1, quinta parte: «Video»; stato, come è fatta, cosa è stato misurato sull'emulatore, decisioni e revisione finale. Le prove sul Pixel sono in `TODO-v1.1.md`. |
+| `handoff-2026-12-26-backup-file.md` | La 1.1, ultima parte: «Backup»; stato, come è fatto, cosa è stato provato sull'emulatore, decisioni, revisione finale e difetti rimandati. Le prove sul Pixel sono in `TODO-v1.1.md`. |

@@ -3,7 +3,7 @@
  * tutti i dati, che arrivano identici. Un file sbagliato (JSON rotto, di un'altra app, di una versione
  * più nuova o con tabelle mancanti) è rifiutato con un messaggio chiaro e i dati restano intatti (Review Focus 3).
  */
-import { type BackupData, parseBackup, SCHEMA_VERSION, toJson } from '../../src/core/export/backup'
+import { type BackupData, BackupError, parseBackup, SCHEMA_VERSION, toJson } from '../../src/core/export/backup'
 import { audioRow, docRow, freshRepo, imageRow, putEntry, putImageRow, putTask, videoRow } from './helpers'
 
 // l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi
@@ -33,10 +33,10 @@ test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   const before = (await repo.exportData()).tasks.length
   // nell'ordine: JSON rotto, un'altra app, un numero invece di un oggetto, una versione più nuova, tabelle mancanti
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
-  expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup('42')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 10 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
+  expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di MemoryStack.')
+  expect(() => parseBackup('42')).toThrow('Questo file non è un backup di MemoryStack.')
+  expect(() => parseBackup(JSON.stringify({ app: 'MemoryStack', schemaVersion: 10 }))).toThrow("Questo backup viene da una versione più nuova dell'app.")
+  expect(() => parseBackup(JSON.stringify({ app: 'MemoryStack', schemaVersion: 1, tasks: [] }))).toThrow('Il file è danneggiato.')
   // il database non è cambiato
   expect((await repo.exportData()).tasks.length).toBe(before)
 })
@@ -61,7 +61,7 @@ test('un backup che passa i controlli ma non si può scrivere non cambia nulla',
 test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendono i valori nuovi (Review Focus 4)', async () => {
   const { repo } = await freshRepo()
   const v1 = {
-    app: 'SessionTracker', schemaVersion: 1, exportedAt: 1,
+    app: 'MemoryStack', schemaVersion: 1, exportedAt: 1,
     categories: [
       { id: 'c1', name: 'Studio', colorIndex: 1, order: 0, createdAt: 1, updatedAt: 1, deletedAt: null },
       { id: 'c2', name: 'Vecchia', colorIndex: 4, order: 1, createdAt: 1, updatedAt: 2, deletedAt: 2 },
@@ -83,7 +83,7 @@ test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendo
 test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important false, senza dndPromptShown', async () => {
   const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
   const v2 = {
-    app: 'SessionTracker', schemaVersion: 2, exportedAt: 1,
+    app: 'MemoryStack', schemaVersion: 2, exportedAt: 1,
     categories: [], entries: [], notes: [],
     tasks: [{ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', ...stamp }],
     settings: [{ key: 'reminderTime', value: '08:00' }, { key: 'dndPromptShown', value: true }],
@@ -97,7 +97,7 @@ test('Review Focus 5: un backup della 1.0 (schema 2) si importa con important fa
 
 test('Review Focus 5: anche un backup 3 non porta dndPromptShown all\'import', async () => {
   const data = parseBackup(JSON.stringify({
-    app: 'SessionTracker', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [],
+    app: 'MemoryStack', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [],
     settings: [{ key: 'dndPromptShown', value: true }],
   }))
   expect(data.settings).toEqual([])
@@ -121,10 +121,10 @@ test('una task importante va e torna con il backup', async () => {
 })
 
 // un backup vuoto della versione corrente, da cui partono i test dell'import
-const emptyBackup: BackupData = { app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [] }
+const emptyBackup: BackupData = { app: 'MemoryStack', schemaVersion: SCHEMA_VERSION, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [] }
 
 test('un backup 3 si importa con documents vuoto', () => {
-  const parsed = parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], settings: [] }))
+  const parsed = parseBackup(JSON.stringify({ app: 'MemoryStack', schemaVersion: 3, exportedAt: 1, categories: [], tasks: [], entries: [], notes: [], settings: [] }))
   expect(parsed.schemaVersion).toBe(9)
   expect(parsed.documents).toEqual([])
 })
@@ -271,4 +271,40 @@ test('un backup 8 si legge uguale: file riservati e categorie non cambiano', () 
   expect(parsed.schemaVersion).toBe(9)
   expect(parsed.documents).toEqual(documents)
   expect(parsed.categories).toEqual(categories)
+})
+
+test('importData tiene le impostazioni che restano sul telefono, e sostituisce le altre (M2)', async () => {
+  const { repo } = await freshRepo()
+  await repo.setSetting('dndPromptShown', true)
+  await repo.setSetting('folderJournal', { folderId: 'f' })
+  await repo.setSetting('lastFolderBackupAt', 5)
+  await repo.setSetting('reminderTime', '07:00')
+  await repo.setSetting('archiveAutoClean', '1y')
+  await repo.importData({ ...emptyBackup, settings: [{ key: 'archiveAutoClean', value: '3m' }] })
+  expect(await repo.getSetting('dndPromptShown', false)).toBe(true)
+  expect(await repo.getSetting('folderJournal', null)).toEqual({ folderId: 'f' })
+  expect(await repo.getSetting('lastFolderBackupAt', null)).toBe(5)
+  expect(await repo.getSetting('archiveAutoClean', 'off')).toBe('3m')
+  expect(await repo.getSetting('reminderTime', 'nessuno')).toBe('nessuno')
+})
+
+test('il diario della cartella e la sua data non escono con il backup', async () => {
+  const { repo } = await freshRepo()
+  await repo.setSetting('folderJournal', { folderId: 'f' })
+  await repo.setSetting('lastFolderBackupAt', 5)
+  await repo.setSetting('archiveAutoClean', '3m')
+  expect((await repo.exportData()).settings.map(s => s.key)).toEqual(['archiveAutoClean'])
+})
+
+test('un JSON di quando l\'app si chiamava SessionTracker si importa ancora, di qualunque versione', () => {
+  const tables = { categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [] }
+  for (const schemaVersion of [1, 3, SCHEMA_VERSION]) {
+    expect(parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion, exportedAt: 1, ...tables }))).toMatchObject({ app: 'MemoryStack', schemaVersion: SCHEMA_VERSION, exportedAt: 1 })
+  }
+})
+
+test('MemoryStack.json di una cartella di backup non si importa da solo', () => {
+  expect(() => parseBackup(JSON.stringify({ app: 'MemoryStack-cartella', format: 1 }))).toThrow(
+    new BackupError('Questo file fa parte di una cartella di backup: usa Backup → Ripristina.'),
+  )
 })

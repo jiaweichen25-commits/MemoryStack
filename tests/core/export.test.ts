@@ -23,7 +23,7 @@ const entry = (id: string, taskId: string, date: string, over: Partial<Entry> = 
 function withTitle(title: string): BackupData {
   const note: Note = { id: 'n1', title: '', text: 'Nota di prova', categoryId: null, reserved: false, ...stamp, createdAt: 5 }
   return {
-    app: 'SessionTracker',
+    app: 'MemoryStack',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: 0,
     categories: [studio],
@@ -75,7 +75,7 @@ test('PDF valido anche con emoji', async () => {
 
 /** Un backup vuoto, a cui `over` sostituisce le tabelle che servono. */
 const backupWith = (over: Partial<BackupData>): BackupData => ({
-  app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 0, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [], ...over,
+  app: 'MemoryStack', schemaVersion: SCHEMA_VERSION, exportedAt: 0, categories: [], tasks: [], entries: [], notes: [], documents: [], settings: [], ...over,
 })
 
 test('righe delle note: titolo e categoria, senza riservate né eliminate', () => {

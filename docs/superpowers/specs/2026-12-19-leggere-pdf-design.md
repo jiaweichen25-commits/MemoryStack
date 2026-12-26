@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Leggere (i PDF)
+# MemoryStack 1.1 — Leggere (i PDF)
 
 - Data: 2026-12-19
 - Stato: **approvata** dall'utente il 2026-12-19, dopo aver provato il mockup
@@ -29,7 +29,7 @@ A cosa serve: rileggere slide e dispense di studio sul telefono, tra una task e 
 - **Backup dei file pesanti**: parte successiva della 1.1. Il backup JSON di oggi **non** conterrà i PDF (§8).
 - **Annotazioni, evidenziazioni, firma, modifica del PDF.**
 - **Ricerca nel testo del PDF.** PDF.js la renderebbe possibile, ma l'utente non l'ha chiesta; si potrà aggiungere dopo senza rifare nulla.
-- **Aprire un PDF da fuori l'app** («Condividi con → SessionTracker»). Non chiesto.
+- **Aprire un PDF da fuori l'app** («Condividi con → MemoryStack»). Non chiesto.
 - **Un menù di opzioni che si apre da sinistra** dentro lo schermo intero. L'utente lo aveva accennato nel brainstorming precedente, poi ha chiesto il pulsantino al suo posto. Messo da parte. [utente]
 - **L'export in PDF** (schermata Esporta, `jspdf`) non cambia e resta separato: è un'altra cosa.
 

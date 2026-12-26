@@ -13,7 +13,7 @@
 
 **Stack:** quello attuale (Vue 3, TypeScript strict, Dexie 4, Vitest + happy-dom + fake-indexeddb, Capacitor 9), più `@capacitor/local-notifications`.
 
-**Spec:** `docs/superpowers/specs/2026-12-19-categorie-speciali-avvisi-design.md`, che estende `2026-12-11-note-categorie-icone-design.md` e `2026-12-09-sessiontracker-design.md`. Per l'ambiente Android leggere `docs/superpowers/handoff-2026-12-11.md` e `handoff-2026-12-11-note.md`.
+**Spec:** `docs/superpowers/specs/2026-12-19-categorie-speciali-avvisi-design.md`, che estende `2026-12-11-note-categorie-icone-design.md` e `2026-12-09-memorystack-design.md`. Per l'ambiente Android leggere `docs/superpowers/handoff-2026-12-11.md` e `handoff-2026-12-11-note.md`.
 
 ## Vincoli globali
 
@@ -29,7 +29,7 @@
   - «Aggiungi una scadenza per ricevere l'avviso»;
   - «Notifiche spente: attivale per ricevere l'avviso»;
   - avviso: titolo «Scade domani» o «Scade oggi», testo = titolo della task;
-  - dialog: «Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android.» con i pulsanti «Non ora» e «Apri Impostazioni»;
+  - dialog: «Per ricevere l'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android.» con i pulsanti «Non ora» e «Apri Impostazioni»;
   - Impostazioni: sezione «Avvisi», righe «Orario degli avvisi», «Avvisi con Non disturbare» («Consentiti» / «Non consentiti»), «Notifiche spente».
 - **Orario degli avvisi:** di base `'09:00'`, chiave `reminderTime`.
 - **Versioni:** Dexie versione 3; backup `SCHEMA_VERSION` 3, che accetta 1, 2 e 3.
@@ -191,10 +191,10 @@ git commit -m "feat: calcolo degli avvisi delle task importanti"
 **Files:**
 - Create:
   - `src/platform/reminders.ts`;
-  - `android/app/src/main/java/com/sessiontracker/app/ImportantChannelPlugin.java`.
+  - `android/app/src/main/java/com/memorystack/app/ImportantChannelPlugin.java`.
 - Modify:
   - `package.json` (dipendenza `@capacitor/local-notifications`, ultima versione compatibile con Capacitor 9);
-  - `android/app/src/main/java/com/sessiontracker/app/MainActivity.java` (registrazione del plugin);
+  - `android/app/src/main/java/com/memorystack/app/MainActivity.java` (registrazione del plugin);
   - `android/app/src/main/AndroidManifest.xml`: `POST_NOTIFICATIONS`, `ACCESS_NOTIFICATION_POLICY` e quello che il plugin ufficiale chiede per programmare gli avvisi.
 - Test: `tests/platform/reminders.test.ts`
 - Modify: `src/platform/README.md`, `tests/platform/README.md`, `android/README.md`

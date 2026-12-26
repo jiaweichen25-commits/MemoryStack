@@ -1,5 +1,5 @@
 <!--
-  Un'icona dell'app: di solito un glifo di Material Symbols; per i nomi in DRAWN un disegno fatto per SessionTracker, con la stessa
+  Un'icona dell'app: di solito un glifo di Material Symbols; per i nomi in DRAWN un disegno fatto per MemoryStack, con la stessa
   griglia da 24 e, se non è detto altro, lo stesso tratto da 2. Ha sempre la classe `ms` ed è grande quanto il carattere, quindi si usa allo stesso modo.
   La usano il menù, gli stati vuoti, il lettore degli audio, le anteprime che mancano e il Cestino.
 -->

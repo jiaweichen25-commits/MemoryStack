@@ -3,8 +3,11 @@
  * riporto, spunta, riordino, Più avanti, Cestino, Archivio, backup. Le azioni annullabili restituiscono il loro Undo.
  * Lo crea main.ts; l'interfaccia lo prende con useRepo() (ui/repo.ts).
  */
+import type { Table } from 'dexie'
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
-import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
+import { type BackupData, LOCAL_SETTINGS, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
+import { noteLabel } from '../core/noteLabel'
+import { isEmpty, merge, type Take, type Tables } from '../core/restore'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
@@ -27,20 +30,10 @@ export type ArchiveAutoClean = 'off' | '1m' | '3m' | '1y'
 const DAY_MS = 86_400_000
 /** Dopo 30 giorni nel Cestino un elemento si elimina per sempre. */
 const TRASH_DAYS = 30
-const NOTE_LABEL_MAX = 40
 /** Il nome di un documento si taglia qui: è un'etichetta, e l'elenco non deve diventare illeggibile per un nome di file assurdo. */
 const DOCUMENT_NAME_MAX = 80
 /** I mesi di ogni scelta della pulizia automatica; 0 = spenta. */
 const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
-
-/** Il testo di una nota nel Cestino, tagliato a 40 caratteri. */
-const noteLabel = (text: string) => (text.length > NOTE_LABEL_MAX ? `${text.slice(0, NOTE_LABEL_MAX).trimEnd()}…` : text)
-
-/** Il nome di una nota riservata senza titolo (arriva solo da dati incoerenti): il testo non si mostra mai. */
-const RESERVED_LABEL = 'Nota riservata'
-
-/** L'etichetta di una nota nel Cestino: il titolo se c'è; altrimenti l'inizio del testo, ma mai per una riservata. */
-const noteTrashLabel = (n: Note) => n.title || (n.reserved ? RESERVED_LABEL : noteLabel(n.text))
 
 /** Una nota come la compila il pannello: titolo ('' se manca), testo, categoria e riservata; titolo e testo senza spazi in testa e in coda. */
 export interface NewNote {
@@ -108,6 +101,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return { id: crypto.randomUUID(), createdAt: t, updatedAt: t, deletedAt: null }
   }
 
+  /** Tutte le righe, impostazioni a parte. */
+  const tables = async (): Promise<Tables> => ({
+    categories: await db.categories.toArray(),
+    tasks: await db.tasks.toArray(),
+    entries: await db.entries.toArray(),
+    notes: await db.notes.toArray(),
+    documents: await db.documents.toArray(),
+  })
+
   /** Il posto dopo l'ultima voce da fare di un giorno. */
   async function nextOpenPosition(date: DateKey): Promise<number> {
     const open = (await db.entries.where('date').equals(date).toArray()).filter(e => alive(e) && !e.done)
@@ -165,7 +167,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       .map(t => ({ kind: 'task', id: t.id, label: t.title, deletedAt: t.deletedAt as number }))
     const notes: TrashItem[] = (await db.notes.toArray())
       .filter(n => n.deletedAt !== null)
-      .map(n => ({ kind: 'note', id: n.id, label: noteTrashLabel(n), deletedAt: n.deletedAt as number }))
+      .map(n => ({ kind: 'note', id: n.id, label: noteLabel(n), deletedAt: n.deletedAt as number }))
     const documents: TrashItem[] = (await db.documents.toArray())
       .filter(d => d.deletedAt !== null)
       .map(d => ({ kind: 'document', documentKind: d.kind, id: d.id, label: d.name, deletedAt: d.deletedAt as number }))
@@ -504,6 +506,11 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive).map(({ text, ...rest }) => ({ ...rest, preview: rest.reserved ? '' : text }))
     },
 
+    /** Gli id di tutte le note riservate, anche nel Cestino: per il conto di ciò che nella cartella di backup è ancora da proteggere. */
+    async reservedNoteIds(): Promise<string[]> {
+      return (await db.notes.toArray()).filter(n => n.reserved).map(n => n.id)
+    },
+
     /** Una nota intera, se non è eliminata. Per una nota riservata l'interfaccia la chiede solo dopo impronta o PIN. */
     async getNote(id: string): Promise<Note | undefined> {
       const note = await db.notes.get(id)
@@ -655,14 +662,10 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /** Tutti i dati per il backup, record eliminati compresi, così importandolo torna tutto esattamente com'era. Le impostazioni che restano sul telefono non ci sono. */
     async exportData(): Promise<BackupData> {
       return {
-        app: 'SessionTracker',
+        app: 'MemoryStack',
         schemaVersion: SCHEMA_VERSION,
         exportedAt: now(),
-        categories: await db.categories.toArray(),
-        tasks: await db.tasks.toArray(),
-        entries: await db.entries.toArray(),
-        notes: await db.notes.toArray(),
-        documents: await db.documents.toArray(),
+        ...(await tables()),
         settings: portableSettings(await db.settings.toArray()),
       }
     },
@@ -680,6 +683,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
      * telefono nomina ancora gli stessi file, e nessun documento deve andare perso.
      * I documenti che nel backup sono nel Cestino ripartono da 30 giorni interi: con la data di allora la pulizia che segue
      * l'import cancellerebbe subito il file di un documento che intanto era stato ripristinato (spec Immagini §8).
+     * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) non si toccano: tra loro c'è la cartella di backup.
      * Un file che su questo telefono è riservato lo resta, anche se il backup è più vecchio: il file è già qui, e si aprirebbe senza impronta.
      */
     async importData(data: BackupData): Promise<string[]> {
@@ -687,16 +691,56 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const present = await db.documents.toArray()
         const prima = present.map(d => d.fileName)
         const riservati = new Set(present.filter(d => d.reserved).map(d => d.fileName))
-        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear(), db.settings.clear()])
+        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear()])
+        await db.settings.filter(s => !LOCAL_SETTINGS.includes(s.key)).delete()
         await db.categories.bulkAdd(data.categories)
         await db.tasks.bulkAdd(data.tasks)
         await db.entries.bulkAdd(data.entries)
         await db.notes.bulkAdd(data.notes)
         const t = now()
         await db.documents.bulkAdd(data.documents.map(d => ({ ...d, deletedAt: d.deletedAt === null ? null : t, reserved: d.reserved || riservati.has(d.fileName) })))
-        await db.settings.bulkAdd(data.settings)
+        await db.settings.bulkAdd(portableSettings(data.settings))
         const nominati = new Set(data.documents.map(d => d.fileName))
         return prima.filter(f => !nominati.has(f))
+      })
+    },
+
+    /** Vero se nell'app non c'è niente da perdere (core/restore.ts). */
+    async isEmpty(): Promise<boolean> {
+      return isEmpty(await tables())
+    },
+
+    /** Tutte le schede, anche quelle nel Cestino: il loro file resta, e quindi sta nel backup. */
+    async allDocuments(): Promise<Document[]> {
+      return db.documents.toArray()
+    },
+
+    /** Vero se una scheda è riservata, anche nel Cestino; undefined se non esiste più. */
+    async isReserved(id: string): Promise<boolean | undefined> {
+      return (await db.documents.get(id))?.reserved
+    },
+
+    /**
+     * Unisce un backup ai dati che ci sono (core/restore.ts), in un'unica transazione: o entra tutto o non cambia niente. Dove le due versioni
+     * sono diverse vale quella di `take`. Le impostazioni del backup entrano solo ad app vuota, e mai quelle che restano sul telefono.
+     */
+    async mergeBackup(data: BackupData, take: Take): Promise<void> {
+      await db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {
+        const before = await tables()
+        const after = merge(before, data, take, now())
+        if (isEmpty(before)) await db.settings.bulkPut(portableSettings(data.settings))
+        // Si scrive solo ciò che cambia: le anteprime di tutte le schede pesano.
+        const write = async <T extends { id: string }>(table: Table<T, string>, old: T[], rows: T[]) => {
+          const same = new Set(old)
+          const kept = new Set(rows.map(r => r.id))
+          await table.bulkDelete(old.filter(r => !kept.has(r.id)).map(r => r.id))
+          await table.bulkPut(rows.filter(r => !same.has(r)))
+        }
+        await write(db.categories, before.categories, after.categories)
+        await write(db.tasks, before.tasks, after.tasks)
+        await write(db.entries, before.entries, after.entries)
+        await write(db.notes, before.notes, after.notes)
+        await write(db.documents, before.documents, after.documents)
       })
     },
 

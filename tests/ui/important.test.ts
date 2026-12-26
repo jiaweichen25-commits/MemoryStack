@@ -36,7 +36,7 @@ afterEach(() => {
   env.dndAllowed.mockResolvedValue(false)
 })
 
-const DND_TEXT = 'Per ricevere l\'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android.'
+const DND_TEXT = 'Per ricevere l\'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android.'
 
 // L'interruttore «Importante» del pannello.
 const importantSwitch = (w: VueWrapper) => sheet(w).findAll('[role="switch"]').find(s => s.text().startsWith('Importante')) as DOMWrapper<HTMLElement>

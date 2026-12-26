@@ -4,7 +4,7 @@
  * annullare, e lascia sempre 200 MB liberi. Se non finisce, il pezzo copiato si cancella subito.
  * Lo chiamano src/platform/videos.ts e orientation.ts; si registra in MainActivity. Gli indirizzi dei video li serve VideoFiles.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;

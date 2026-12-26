@@ -81,7 +81,7 @@ Unita in `main` il 2026-12-24. Le misure e le decisioni sono in `docs/superpower
 
 **Difetto minore di Immagini** (dalla revisione finale, rimandato):
 
-- [ ] **I1:** importando un backup mentre un import di più immagini è ancora in corso, la conferma può contare meno file di quelli che verranno eliminati: quelli entrati con il dialog aperto non ci sono. Correzione: in `SettingsScreen.vue`, non cominciare finché `useMediaImport().busy` è vero, dicendolo all'utente.
+- [x] **I1** (corretto il 2026-12-26 con il backup dei file: un lavoro alla volta, `src/ui/busy.ts`): importando un backup mentre un import di più immagini è ancora in corso, la conferma può contare meno file di quelli che verranno eliminati: quelli entrati con il dialog aperto non ci sono. Correzione: in `SettingsScreen.vue`, non cominciare finché `useMediaImport().busy` è vero, dicendolo all'utente.
 
 ### Audio (1.1 quarta parte)
 
@@ -152,6 +152,46 @@ Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-vi
 - [ ] **V1:** il messaggio alla fine di un import dura 4,5 secondi anche a schermo spento: se l'import si ferma a metà mentre non si guarda, non si legge quali video mancano. Correzione: in `src/ui/mediaImport.ts`, aspettare che l'app sia in vista prima di mostrarlo.
 - [ ] **V2:** a schermo intero, con i comandi spariti, TalkBack non ha niente da toccare per farli tornare. Dove: `src/ui/screens/VideoPlayerScreen.vue`.
 
+### Backup dei file (1.1 ultima parte)
+
+Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. **Sul Pixel (Android 17) sono provati, il 26 dicembre 2026, il primo backup e il ripristino di un PDF di prova da 200 KB; con i file veri ancora no.** Tenere gli originali dei file finché questa parte non è finita.
+
+**Prima, senza rischi per i dati dell'app** (il backup li legge soltanto):
+
+- [ ] **Il nome nuovo:** l'app si chiama MemoryStack e per Android è un'altra app (`com.memorystack.app`), vuota, accanto a SessionTracker (`com.sessiontracker.app`). Vanno ridati i permessi: avvisi, «Non disturbare», impronta.
+- [x] **Le task e le note di prima:** importate dal JSON di SessionTracker. Dei file sono arrivate solo le 43 schede: PDF, immagini, audio e video sono ancora soltanto in SessionTracker, e l'utente non vuole copiarli in blocco.
+- [ ] **SessionTracker si toglie per ultima,** solo quando in MemoryStack c'è tutto: togliendola si cancellano i suoi dati e i suoi file. Lo decide l'utente.
+- [x] **Primo backup** in `Backup/MemoryStack`, scelta direttamente dall'utente: che l'app crei da sola `MemoryStack` scegliendo `Backup` non è ancora stato visto sul Pixel. Impronta e password messe dall'utente, una nota riservata finita solo nella parte cifrata, nessun suo testo né il suo id in `MemoryStack.json` o `LEGGIMI.txt`, nessun errore.
+- [ ] **Primo backup con file veri:** nomi dei file nella cartella e tempo per 1 GB.
+- [ ] **I file si aprono dal gestore file,** e in Riservati non si legge né un nome né un contenuto.
+- [ ] **Secondo backup senza novità:** pochi secondi, niente ricopiato. Con un file nuovo, copia solo quello.
+- [ ] **«Annulla» a metà e app chiusa a metà:** la schermata dice che quello di prima è buono, e rifacendolo si completa.
+- [ ] **Schermo spento durante un backup lungo,** e app in secondo piano: continua?
+- [ ] **Un file già salvato reso riservato:** avviso, «1 da proteggere», e dopo l'aggiornamento la copia in chiaro non c'è più.
+- [ ] **Cambia password.**
+- [ ] **Cartella su una chiavetta USB,** se c'è: scelta, backup, chiavetta staccata a metà.
+- [ ] **Copiata sul computer e rimessa sul telefono,** scelta di nuovo: riconosciuta, niente ricopiato.
+- [x] **Ripristino di un solo file di prova,** generato apposta: aggiornamento con un tocco, senza impronta né password; copia nella cartella identica; eliminato per sempre, «Ripristina» l'ha riportato identico, scheda compresa. Note, task e le altre 43 schede uguali prima e dopo. Tolto di nuovo dall'app, l'aggiornamento ha tolto anche la sua copia.
+- [ ] **Aspetto,** chiaro e scuro, e carattere grande.
+
+**Per ultime, sui dati veri** (solo quando lo decide l'utente). Chiudono anche le due prove del backup rimaste aperte per Leggere e Immagini:
+
+- [ ] **1. La copia dei dati dell'app sul computer,** con l'app chiusa. Con l'APK di debug, da Git Bash: `adb exec-out run-as com.memorystack.app tar cf - . > memorystack-dati.tar`, poi `tar tf memorystack-dati.tar` deve elencare i file di `files/documents` e il database in `app_webview`. Attenzione: è tutto in chiaro, riservati compresi. Non andare avanti se la copia non è completa.
+- [ ] **2. La cartella di backup copiata anche lei sul computer.**
+- [ ] **3. Esporta → JSON e Importa backup** con quel file: i file ci sono e si aprono, nessun «File mancante», e la cartella di backup è ancora quella.
+- [ ] **4. Ripristina** sull'app con i dati: «All'app non manca niente.» Eliminato per sempre un file di prova, torna.
+- [ ] **5. Il giro completo:** togliere l'app, reinstallarla, «Ripristina da un backup», password. Tutto com'era, riservati compresi.
+
+**Difetti minori del backup** (dalla revisione finale, rimandati):
+
+- [ ] **B1:** un file cancellato a mano dalla cartella proprio durante l'aggiornamento lo ferma a cose quasi finite; il giro dopo si sistema. Dove: `remove` in `BackupFolderPlugin.java`.
+- [ ] **B2:** se il telefono finisce la memoria durante un'operazione, il lavoro resta «in corso» finché non si riapre l'app. Dove: `run` in `BackupFolderPlugin.java`, che prende solo `Exception`.
+- [ ] **B3:** «Annulla» toccato nell'istante tra due file può valere solo dopo il file seguente. Dove: `updateFolder`, prima di `copyIn`.
+- [ ] **B4:** un nome lungo tagliato a metà di un'emoji può dare un carattere strano nel nome del file. Dove: `stemOf` in `src/core/folderPlan.ts`.
+- [ ] **B5:** se la cartella sparisce proprio mentre si cambia la password, «La password non è cambiata.» può essere falso. In quel caso vale quella nuova, e al giro dopo l'app se ne accorge.
+- [ ] **B6:** se torna una copia vecchia della cartella e insieme il telefono ha perso la chiave, una vecchia copia in chiaro che solo la parte cifrata conosceva può restare lì.
+- [ ] **B7:** se il primo backup si interrompe prima dell'indice e poi la cartella si sceglie di nuovo da un altro posto, l'app non la riconosce e ricomincia da capo; i file già copiati restano lì come doppioni. Visto sul Pixel: Android riscrive `.nomedia` con il percorso della cartella, quindi l'id che ci mette l'app non dura. Con l'indice già scritto non cambia niente. Correzione: tenere l'id in un altro file. Dove: `take` in `src/ui/folderBackup.ts` e `isMark` in `FolderTree.java`.
+
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 
 **Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
@@ -175,7 +215,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] **M1:** «Avvisi con Non disturbare» può dire «Consentiti» anche se il canale non scavalca «Non disturbare».
   - Quando succede: l'utente ha cambiato le opzioni del canale (per esempio il suono) prima di dare l'accesso.
   - Correzione: usare solo `canBypassDnd()` del canale, in `ImportantChannelPlugin.java`.
-- [ ] **M2:** un import di backup cancella `dndPromptShown` del telefono, quindi il dialog di «Non disturbare» può ricomparire una volta.
+- [x] **M2** (corretto il 2026-12-26 con il backup dei file): un import di backup cancella `dndPromptShown` del telefono, quindi il dialog di «Non disturbare» può ricomparire una volta.
   - Correzione: in `importData` (`src/db/repo.ts`), tenere le impostazioni locali.
 - [ ] **M3:** toccare un avviso chiude i livelli, ma non porta alla tab di oggi se la Giornata era su ieri.
   - Dove: `src/ui/reminderSync.ts`.
@@ -200,7 +240,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-24. Spec: `docs/superpowers/specs/2026-12-24-audio-design.md`; piano: `docs/superpowers/plans/2026-12-24-audio.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-24-audio.md`. Restano alcune prove sul telefono, qui sopra.
 - [x] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-25. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
 - [x] Video — spec, piano e sviluppo fatti, unita in `main` il 2026-12-26. Spec: `docs/superpowers/specs/2026-12-25-video-design.md`; piano: `docs/superpowers/plans/2026-12-25-video.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-video.md`. Restano le prove sul telefono, qui sopra.
-- [ ] Backup dei file pesanti
+- [x] Backup dei file — spec, piano e sviluppo fatti il 2026-12-26 sul branch `claude/backup-file-2f5a99`, unito in `main` lo stesso giorno. Spec: `docs/superpowers/specs/2026-12-26-backup-file-design.md`; piano: `docs/superpowers/plans/2026-12-26-backup-file.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. Restano le prove sul telefono, qui sopra.
 
 ## Pulizia (non riguarda l'app)
 

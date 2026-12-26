@@ -1,4 +1,4 @@
-# SessionTracker — Design v1
+# MemoryStack — Design v1
 
 - Data: 2026-12-09 (aggiornato il 2026-12-10 con le risposte alla revisione)
 - Stato: **approvata** dall'utente il 2026-12-10, comprese le scelte segnate [proposta]

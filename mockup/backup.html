@@ -1,0 +1,554 @@
+<!doctype html>
+<!--
+  Mockup cliccabile del backup dei file (MemoryStack 1.1, ultima parte): la schermata «Backup», la cartella da scegliere, la password dei
+  riservati, l'avanzamento con «Annulla», il promemoria nel menù, il ripristino e gli errori principali. Serve a provare aspetto e comportamento
+  prima di costruire e non fa parte dell'app. File, cartelle, selettore e impronta sono finti: non legge e non scrive niente.
+  Riferimento: docs/superpowers/specs/2026-12-26-backup-file-design.md. Si apre con un server statico sulla cartella;
+  ?situazione=prima|nuovi|vecchio|posto|nuovo, tema=scuro, menu=1.
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backup · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..700,0..1,0&display=block">
+<style>
+/* I token di Material 3, gli stessi di mockup/index.html */
+:root{
+  color-scheme:light;
+  --primary:#6750A4;--on-primary:#FFFFFF;--primary-container:#EADDFF;--on-primary-container:#4F378B;
+  --secondary-container:#E8DEF8;--on-secondary-container:#4A4458;
+  --error:#B3261E;--warn:#8A5100;
+  --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;
+  --surface-c-low:#F7F2FA;--surface-c:#F3EDF7;--surface-c-high:#ECE6F0;--surface-c-highest:#E6E0E9;
+  --outline:#79747E;--outline-variant:#CAC4D0;
+  --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
+  --scrim:rgba(0,0,0,.32);
+  --cat-1:#2E7D32;--cat-2:#1A73E8;--cat-3:#C75D00;--cat-4:#00796B;--cat-5:#C2185B;--cat-6:#7B5800;--cat-7:#3F51B5;--cat-8:#80868B;
+  --cat-9:#7A9400;--cat-10:#0089A8;--cat-11:#8E24AA;--cat-12:#D417E0;--cat-13:#1D1B20;
+  --stage:#E4DEE8;
+  --ease-emph:cubic-bezier(.05,.7,.1,1);--ease-std:cubic-bezier(.2,0,0,1);
+  --nav-h:24px;--bar-bg:var(--surface);
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
+  --secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
+  --error:#F2B8B5;--warn:#FFB869;
+  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
+  --surface-c-low:#1D1B20;--surface-c:#211F26;--surface-c-high:#2B2930;--surface-c-highest:#36343B;
+  --outline:#938F99;--outline-variant:#49454F;
+  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
+  --scrim:rgba(0,0,0,.5);
+  --cat-1:#81C995;--cat-2:#8AB4F8;--cat-3:#FCAD70;--cat-4:#4DD0C4;--cat-5:#F48FB1;--cat-6:#E2C36B;--cat-7:#9FA8DA;--cat-8:#9AA0A6;
+  --cat-9:#D4F04A;--cat-10:#4DD9FF;--cat-11:#C77DFF;--cat-12:#F564FF;--cat-13:#FFFFFF;
+  --stage:#0C0B0F;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 14px/20px Roboto,system-ui,sans-serif;background:var(--stage);color:var(--on-surface);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+[hidden]{display:none!important}
+.no-motion *,.no-motion *::before,.no-motion *::after{transition:none!important;animation:none!important}
+
+/* Il telefono sul desktop, a tutto schermo sul telefono */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:64px;padding:16px 32px}
+.device{position:relative;flex:none;width:406px;height:860px;padding:8px;border-radius:44px;background:#1B1A1E;box-shadow:0 30px 60px -18px rgba(29,27,32,.45),0 2px 8px rgba(29,27,32,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
+.screen-clip{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden}
+.controls{width:300px;flex:none}
+.controls h1{margin:0 0 8px;font:400 28px/36px Roboto}
+.controls p{margin:0 0 24px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.grp{margin:0 0 22px;padding:0;border:0}
+.lbl{display:block;margin:0 0 10px;font:500 14px/20px Roboto}
+.seg{display:flex}
+.seg button{flex:1;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--outline);margin-left:-1px;font:500 13px/18px Roboto}
+.seg button:first-child{margin-left:0;border-radius:20px 0 0 20px}
+.seg button:last-child{border-radius:0 20px 20px 0}
+.seg button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.hint{margin:0;font:400 13px/18px Roboto;color:var(--on-surface-variant)}
+.hint b{font-weight:500;color:var(--on-surface)}
+@media (max-width:860px){.controls{display:none}}
+/* A tutto schermo sul telefono, anche girato: in orizzontale la larghezza supera i 500px ma l'altezza no */
+@media (max-width:500px),(max-height:500px){
+  :root{--nav-h:0px}
+  .stage{display:block;padding:0}
+  .device{width:100vw;height:100vh;height:100dvh;padding:0;border-radius:0;background:none;box-shadow:none}
+  .screen-clip{border-radius:0}
+  .statusbar,.navbar{display:none!important}
+}
+
+/* Guscio dell'app */
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);overflow:hidden}
+.statusbar{flex:none;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 26px;font:500 14px/20px Roboto;background:var(--bar-bg);transition:opacity .2s}
+.sb-icons{display:flex;gap:4px}
+.sb-icons .ms{font-size:16px}
+.screens{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface)}
+.navbar{flex:none;height:var(--nav-h);display:grid;place-items:center;background:var(--surface);transition:opacity .2s}
+.navbar span{width:108px;height:4px;border-radius:2px;background:var(--on-surface)}
+.topbar{flex:none;height:64px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--bar-bg)}
+.title{flex:1;min-width:0;margin:0 0 0 4px;font:400 22px/28px Roboto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on-surface)}
+.icon-btn::before{content:"";position:absolute;inset:4px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .15s}
+.icon-btn:hover::before{opacity:.08}
+.icon-btn:active::before{opacity:.12}
+
+/* Elenco */
+.content{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.pane{padding:8px 0 104px;min-height:100%}
+.list{list-style:none;margin:0;padding:0}
+.row{position:relative;display:flex;align-items:center;min-height:56px;background:var(--surface)}
+.row::after{content:"";position:absolute;inset:0;background:var(--on-surface);opacity:0;pointer-events:none;transition:opacity .15s}
+.row:hover::after{opacity:.05}
+.row-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 16px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.headline{font:400 16px/24px Roboto}
+.supporting{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;margin-top:2px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.meta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.meta .ms{font-size:16px}
+.mark{font-size:16px;line-height:1;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20}
+.meta .mark{margin-right:2px}
+.missing{color:var(--error)}
+.chips{display:flex;gap:8px;margin:0;padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--outline);border-radius:8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.chip::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.chip:hover::before{opacity:.08}
+.chip .ms{font-size:18px}
+.chip .chk{display:none}
+.chip[aria-pressed=true]{padding-left:8px;border-color:transparent;background:var(--secondary-container);color:var(--on-secondary-container)}
+.chip[aria-pressed=true] .chk{display:inline-block}
+.empty{display:grid;justify-items:center;gap:8px;padding:112px 40px 0;text-align:center;color:var(--on-surface-variant)}
+.empty .ms{font-size:40px}
+.empty h2{margin:8px 0 0;font:400 22px/28px Roboto;color:var(--on-surface)}
+.empty p{margin:0;max-width:30ch}
+.fab{position:absolute;right:16px;bottom:16px;z-index:5;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-container);color:var(--on-primary-container);box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)}
+.fab::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.fab:active::before{opacity:.12}
+
+/* Menù */
+.scrim{position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.scrim.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;width:320px;max-width:calc(100% - 56px);display:flex;flex-direction:column;padding:12px 12px calc(var(--nav-h) + 12px);background:var(--surface-c-low);border-radius:0 16px 16px 0;transform:translateX(-100%);visibility:hidden;transition:transform .25s var(--ease-emph),visibility 0s linear .25s}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s var(--ease-emph),visibility 0s}
+.drawer-head{padding:20px 16px 16px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 24px 0 16px;border-radius:28px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.nav-item::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.nav-item:hover::before{opacity:.08}
+.nav-item.active{background:var(--secondary-container);color:var(--on-secondary-container)}
+.nav-label{flex:1;min-width:0;display:flex;flex-direction:column}
+.nav-label small{font:400 12px/16px Roboto;color:var(--on-surface-variant)}
+.divider{height:1px;margin:8px 12px;background:var(--outline-variant)}
+.grow{flex:1}
+
+/* Pannello e snackbar */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;padding:0 16px calc(var(--nav-h) + 8px);background:var(--surface-c-low);border-radius:28px 28px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .25s var(--ease-std),visibility 0s linear .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .35s var(--ease-emph),visibility 0s}
+.sheet-grab{width:32px;height:4px;margin:16px auto 8px;border-radius:2px;background:var(--outline-variant)}
+.sheet h2{margin:4px 8px 16px;font:400 22px/28px Roboto}
+.act{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:0 8px;border-radius:12px;font:400 16px/24px Roboto}
+.act:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.act .ms{color:var(--on-surface-variant)}
+.act.danger,.act.danger .ms{color:var(--error)}
+.snackbar{position:absolute;left:8px;right:8px;bottom:calc(var(--nav-h) + 8px);z-index:25;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 16px;border-radius:4px;background:var(--inverse-surface);color:var(--inverse-on-surface);box-shadow:0 2px 6px 2px rgba(0,0,0,.15);transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s linear .25s}
+.snackbar.show{transform:none;opacity:1;visibility:visible;transition:transform .25s var(--ease-emph),opacity .2s,visibility 0s}
+.snack-action{flex:none;margin-left:auto;height:40px;padding:0 12px;border-radius:20px;font:500 14px/20px Roboto;color:var(--inverse-primary)}
+/* Importazione in corso */
+.prog{margin:0 16px 8px;padding:12px 16px;border-radius:12px;background:var(--surface-c)}
+.prog-bar{height:4px;margin-top:8px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}
+
+/* Il pannello del nome */
+.handle{width:32px;height:4px;margin:16px auto 12px;border-radius:2px;background:var(--on-surface-variant);opacity:.4}
+.field{position:relative;display:block;margin:0 8px 20px}
+.field input{display:block;width:100%;height:56px;padding:15px 16px;border:1px solid var(--outline);border-radius:4px;background:transparent;color:var(--on-surface);font:400 16px/24px Roboto;outline:0}
+.field input:focus{border:2px solid var(--primary);padding:14px 15px}
+.field>span{position:absolute;left:12px;top:16px;padding:0 4px;font:400 16px/24px Roboto;color:var(--on-surface-variant);background:var(--surface-c-low);pointer-events:none;transform-origin:left top;transition:transform .15s var(--ease-std),color .15s}
+.field input:focus+span,.field input:not(:placeholder-shown)+span{transform:translateY(-24px) scale(.75)}
+.field input:focus+span{color:var(--primary)}
+.field-help{margin:-12px 16px 20px;font:400 12px/16px Roboto;color:var(--on-surface-variant);overflow-wrap:anywhere}
+.label{margin:0 8px 8px;font:500 14px/20px Roboto;color:var(--on-surface-variant)}
+.sheet .chips{flex-wrap:wrap;padding:0;margin:0 8px 16px}
+.chip.assist{padding-left:8px;color:var(--on-surface)}
+.chip.assist .ms{color:var(--primary)}
+.sheet-acts{margin:0 0 8px;border-top:1px solid var(--outline-variant);padding-top:8px}
+.sheet-foot{display:flex;justify-content:flex-end;gap:8px;padding:4px 8px 8px}
+.btn{position:relative;height:40px;padding:0 24px;border-radius:20px;font:500 14px/20px Roboto}
+.btn.text{padding:0 12px;color:var(--primary)}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn:disabled{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
+
+/* Impronta e Home, finte */
+.finger,.home{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:var(--scrim)}
+.finger>div{width:min(312px,88%);padding:24px;border-radius:28px;background:var(--surface-c-high);text-align:center}
+.finger h2{margin:0 0 16px;font:400 22px/28px Roboto;overflow-wrap:anywhere}
+.finger #fingerOk{width:72px;height:72px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container)}
+.finger #fingerOk .ms{font-size:40px;display:block;text-align:center}
+
+/* ---------- Solo di Backup ---------- */
+.content{scrollbar-width:none}
+.pane{padding:8px 0 24px}
+.empty{padding-top:88px}
+.empty .btn{margin-top:16px}
+.empty .btn+.btn{margin-top:0}
+/* Il riquadro: quando, cosa manca, il pulsante */
+.card{margin:0 16px 8px;padding:20px 16px 16px;border-radius:12px;background:var(--surface-c)}
+.card h2{margin:0;font:400 22px/28px Roboto}
+.card h2.stale,.nav-label small.stale{color:var(--warn)}
+.card>p{margin:4px 0 0;color:var(--on-surface-variant);overflow-wrap:anywhere}
+.card>.btn{display:block;margin-top:16px}
+.card .bad{display:flex;gap:8px;margin-top:12px;color:var(--error)}
+.card .bad .ms{font-size:20px}
+.card .prog-bar{margin-top:16px}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin:8px -4px -8px 0;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
+.set-row{position:relative;display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:8px 24px 8px 16px}
+.set-row::before,.btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
+.set-row:hover::before,.btn:hover::before{opacity:.08}
+.set-row:disabled{opacity:.38;cursor:default}
+.set-row .ms{color:var(--on-surface-variant)}
+.set-text{flex:1;min-width:0;display:flex;flex-direction:column;font:400 16px/24px Roboto}
+.set-text small{font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.set-note{margin:0;padding:8px 16px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.sheet-text{margin:-8px 8px 20px;color:var(--on-surface-variant)}
+.field-help{min-height:16px}
+.field.pw input{padding-right:56px}
+.field.pw .icon-btn{position:absolute;right:4px;top:4px;color:var(--on-surface-variant)}
+.warnbox{display:flex;gap:12px;margin:0 8px 16px;padding:12px 16px;border-radius:12px;background:var(--surface-c-high)}
+.warnbox .ms{color:var(--warn)}
+.radio{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 8px;font:400 16px/24px Roboto;cursor:pointer}
+.radio input{appearance:none;flex:none;width:20px;height:20px;margin:0 2px;border:2px solid var(--on-surface-variant);border-radius:50%;display:grid;place-items:center}
+.radio input::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary);transform:scale(0)}
+.radio input:checked{border-color:var(--primary)}
+.radio input:checked::before{transform:none}
+.gap{height:16px}
+.btn.wide{display:block;margin:-8px 0 8px}
+.over-sheet{z-index:30}
+.dialog{position:absolute;left:50%;top:50%;z-index:31;width:312px;max-width:calc(100% - 48px);padding:24px 24px 12px;background:var(--surface-c-high);border-radius:28px;transform:translate(-50%,-50%) scale(.92);opacity:0;visibility:hidden;transition:transform .2s var(--ease-std),opacity .15s,visibility 0s linear .2s}
+.dialog.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .3s var(--ease-emph),opacity .2s,visibility 0s}
+.dialog p{margin:0 0 20px;color:var(--on-surface-variant)}
+.dialog-foot{display:flex;justify-content:flex-end;gap:8px}
+/* Il selettore di Android, finto */
+.android{position:absolute;inset:0;z-index:50;padding:32px 0;background:var(--surface);font:400 16px/24px Roboto}
+.android header{display:flex;align-items:center;gap:16px;height:64px;padding:0 16px;font:400 20px/28px Roboto;cursor:pointer}
+.android header b{font-weight:400}
+.android p{margin:0;padding:0 16px 16px;font-size:14px;color:var(--on-surface-variant)}
+.android button{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:0 16px}
+.android button:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.android button:disabled{opacity:.45;cursor:default}
+.android small{display:block;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
+.finger p{margin:16px 0 0;color:var(--on-surface-variant)}
+/* I comandi accanto al telefono */
+.controls{max-height:100vh;overflow-y:auto;scrollbar-width:none;padding:16px 0}
+.controls p{margin-bottom:16px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks button{min-height:36px;padding:6px 14px;border:1px solid var(--outline);border-radius:8px;font:500 13px/18px Roboto}
+.picks button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container);border-color:transparent}
+.tree{margin:0;padding:12px 16px;border-radius:12px;background:var(--surface-c);font:400 12px/18px ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:860px){.stage{flex-direction:column;min-height:0}.controls{display:block;max-height:none;width:100%;max-width:406px}}
+@media (max-width:500px){.controls{padding:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="device">
+   <div class="screen-clip">
+    <div class="app" id="app">
+      <div class="statusbar" aria-hidden="true"><span>18:42</span><span class="sb-icons"><span class="ms fill">signal_cellular_alt</span><span class="ms fill">wifi</span><span class="ms fill">battery_full</span></span></div>
+      <div class="screens">
+        <section class="screen" aria-label="Backup">
+          <header class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Apri il menù"><span class="ms" aria-hidden="true">menu</span></button><h1 class="title">Backup</h1></header>
+          <div class="content"><div class="pane" id="pane"></div></div>
+        </section>
+      </div>
+      <div class="navbar" aria-hidden="true"><span></span></div>
+
+      <div class="scrim" id="scrim"></div>
+      <nav class="drawer" id="drawer" aria-label="Menù" inert>
+        <div class="drawer-head">MemoryStack</div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">task_alt</span><span class="nav-label">Giornata</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">update</span><span class="nav-label">Più avanti</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">ink_pen</span><span class="nav-label">Note</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">shelves</span><span class="nav-label">Archivio</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">auto_stories</span><span class="nav-label">Leggere</span></button>
+        <button class="nav-item"><span class="ms" aria-hidden="true">photo_library</span><span class="nav-label">Immagini</span></button>
+        <button class="nav-item"><svg class="ms" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12l9-6z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6a8.5 8.5 0 0 1 0 12"/></svg><span class="nav-label">Audio</span></button>
+        <button class="nav-item"><svg class="ms" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM7 9.5V7h2.5M14.5 7H17v2.5M17 14.5V17h-2.5M9.5 17H7v-2.5"/><path d="M12 9.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2z" fill="currentColor" stroke="none"/></svg><span class="nav-label">Video</span></button>
+        <div class="divider" role="separator"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta</span></button>
+        <button class="nav-item active" aria-current="page" id="navBackup"><span class="ms fill" aria-hidden="true">folder_copy</span><span class="nav-label">Backup<small id="navText"></small></span></button>
+        <div class="grow"></div>
+        <button class="nav-item"><span class="ms" aria-hidden="true">settings</span><span class="nav-label">Impostazioni</span></button>
+      </nav>
+
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" inert></section>
+      <div class="snackbar" id="snackbar" role="status"><span id="snackText"></span></div>
+      <div class="scrim over-sheet" id="dlgScrim"></div>
+      <section class="dialog" id="dialog" role="alertdialog" aria-modal="true" inert><p id="dlgText"></p><div class="dialog-foot"><button class="btn text" id="dlgNo"></button><button class="btn text" id="dlgYes"></button></div></section>
+
+      <!-- Il selettore di cartelle di Android e la richiesta dell'impronta: finti, qui solo per provare il giro -->
+      <section class="android" id="picker" hidden></section>
+      <div class="finger" id="finger" hidden><div><h2 id="fingerText"></h2><button id="fingerOk" aria-label="Impronta riconosciuta"><span class="ms">fingerprint</span></button><p>Tocca per fingere l'impronta</p></div></div>
+    </div>
+   </div>
+  </div>
+
+  <aside class="controls">
+    <h1>Backup dei file</h1>
+    <p>Scegli una situazione, poi usa il telefono: tutto si tocca. In basso vedi cosa c'è davvero nella cartella.</p>
+    <div class="grp"><span class="lbl">Situazione</span><div class="picks" id="scenes"></div></div>
+    <div class="grp"><span class="lbl">Prossimo problema</span><div class="picks" id="faults"></div></div>
+    <div class="grp"><span class="lbl">Prova anche</span><div class="picks"><button id="mkReserved">Rendi riservato «Buste paga»</button><button id="theme">Tema scuro</button></div></div>
+    <div class="grp"><span class="lbl">Nella cartella</span><pre class="tree" id="tree"></pre></div>
+  </aside>
+</main>
+<script>
+/* ---------- Dati finti ---------- */
+const $ = id => document.getElementById(id)
+const F = (name, dir, mb, reserved = false) => ({ name, dir, mb, reserved, inFolder: null, inApp: true })
+const sample = () => [
+  F('Dispensa reti.pdf', 'Leggere', 76), F('Buste paga.pdf', 'Leggere', 2), F('Appunti fisica.pdf', 'Leggere', 14),
+  F('Lavagna 12 dic.jpg', 'Immagini', 5), F('Tessera sanitaria.jpg', 'Immagini', 3, true),
+  F('Podcast episodio 12.mp3', 'Audio', 48), F('Lezione 3.m4a', 'Audio', 61),
+  F('Laboratorio.mp4', 'Video', 1240), F('Colloquio.mp4', 'Video', 410, true),
+]
+const CODE = ['8f3a07d2c1', '51be9940aa', 'c07d3e18f6', '2d96ab7703']
+let S
+const fresh = over => ({ files: sample(), configured: false, place: null, days: null, password: null, fault: null, problem: null, run: null, appEmpty: false, missed: [], ...over })
+const inAll = (files, except = []) => files.map(f => (except.includes(f.name) ? f : { ...f, inFolder: f.reserved ? 'sealed' : 'plain' }))
+const SCENES = {
+  prima: ['Prima volta', () => fresh()],
+  nuovi: ['File nuovi da copiare', () => fresh({ configured: true, place: 'Documenti', days: 3, password: 'esempio1', files: inAll(sample(), ['Laboratorio.mp4', 'Lezione 3.m4a', 'Colloquio.mp4']) })],
+  vecchio: ['Non lo fai da un mese', () => fresh({ configured: true, place: 'Documenti', days: 31, password: 'esempio1', files: inAll(sample(), ['Laboratorio.mp4']) })],
+  posto: ['Tutto a posto', () => fresh({ configured: true, place: 'Chiavetta USB', days: 0, password: 'esempio1', files: inAll(sample()) })],
+  nuovo: ['Telefono nuovo, app vuota', () => fresh({ appEmpty: true, files: inAll(sample()).map(f => ({ ...f, inApp: false })) })],
+}
+const FAULTS = { spazio: 'Spazio insufficiente', sparita: 'Cartella spostata', file: 'Un file non si copia', tanti: 'Molti file da togliere', vuota: "L'app si è svuotata" }
+
+/* ---------- Conti e frasi ---------- */
+const size = mb => (mb < 1000 ? `${mb} MB` : `${(mb / 1000).toFixed(1).replace('.', ',')} GB`)
+const todo = () => S.files.filter(f => f.inApp && !f.inFolder)
+const toProtect = () => S.files.filter(f => f.reserved && f.inFolder === 'plain')
+const sum = list => list.reduce((n, f) => n + f.mb, 0)
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
+const when = () => (S.days === null ? 'Nessun backup ancora' : `Ultimo backup: ${S.days === 0 ? 'oggi' : S.days === 1 ? 'ieri' : `${S.days} giorni fa`}`)
+const pending = () => [todo().length && plural(todo().length, 'file nuovo', 'file nuovi'), toProtect().length && `${toProtect().length} da proteggere`].filter(Boolean)
+/** Una cartella che ha già il nome dell'app si usa così com'è; nelle altre l'app crea la sua. */
+const whereText = place => (/memorystack/i.test(place) ? place : `MemoryStack, in ${place}`)
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const icon = (n, cls = '') => `<span class="ms ${cls}" aria-hidden="true">${n}</span>`
+
+/* ---------- La schermata ---------- */
+function draw() {
+  const p = $('pane')
+  if (!S.configured && !S.run) {
+    p.innerHTML = `<div class="empty">${icon('folder_copy')}<h2>Una copia fuori dall'app</h2><p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza MemoryStack.</p>
+      <button class="btn filled" data-do="choose">Scegli la cartella</button><button class="btn text" data-do="restoreFrom">Ripristina da un backup</button></div>`
+  } else {
+    const n = pending(), copied = S.files.filter(f => f.inFolder)
+    let card
+    if (S.run) {
+      card = `<h2>${S.run.title}</h2><p id="runText"></p><div class="prog-bar"><i id="runBar"></i></div><div class="card-foot"><span id="runCount"></span><button class="btn text" data-do="cancel">Annulla</button></div>`
+    } else if (S.problem === 'sparita') {
+      card = `<h2>${when()}</h2><p class="bad">${icon('error')}<span>La cartella non si trova. Rimettila dov'era, o sceglila di nuovo.</span></p><button class="btn filled" data-do="choose">Scegli la cartella</button>`
+    } else {
+      const bad = S.missed.length ? `<p class="bad">${icon('error')}<span>1 file non è nel backup: «${S.missed[0]}».</span></p>` : S.problem === 'interrotto' ? `<p class="bad">${icon('error')}<span>${S.days === null ? 'Backup non finito' : 'Backup interrotto'}: ${todo().length === 1 ? 'manca 1 file' : `mancano ${todo().length} file`}.${S.days === null ? '' : ' Quello di prima è ancora buono.'}</span></p>` : S.problem ? `<p class="bad">${icon('error')}<span>${S.problem}</span></p>` : ''
+      card = `<h2 class="${S.days === null || S.days > 14 ? 'stale' : ''}">${when()}</h2><p>${n.length ? `${n.join(' · ')}${todo().length ? `, ${size(sum(todo()))}` : ''}` : 'Tutti i file sono nella cartella.'}</p>${bad}<button class="btn filled" data-do="update">Aggiorna backup</button>`
+    }
+    const dis = S.run ? 'disabled' : ''
+    p.innerHTML = `<div class="card">${card}</div>
+      <button class="set-row" data-do="choose" ${dis}>${icon('folder')}<span class="set-text">Cartella<small>${whereText(S.place ?? 'Documenti')}${copied.length ? ` · ${copied.length} file, ${size(sum(copied))}` : ''}</small></span></button>
+      ${S.password ? `<button class="set-row" data-do="password" ${dis}>${icon('key')}<span class="set-text">Cambia password<small>Apre i contenuti riservati del backup</small></span></button>` : ''}
+      <button class="set-row" data-do="restore" ${dis || (copied.length ? '' : 'disabled')}>${icon('settings_backup_restore')}<span class="set-text">Ripristina<small>Rimette nell'app quello che manca</small></span></button>
+      ${S.place === 'Documenti' ? '<p class="set-note">La cartella è su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.</p>' : ''}`
+  }
+  $('navText').textContent = S.run ? `${S.run.title.replace('…', '')}… ${Math.round(S.run.at * 100)}%` : [when(), ...(S.configured ? pending() : [])].join(' · ')
+  $('navText').className = S.days === null || S.days > 14 ? 'stale' : ''
+  drawTree()
+  for (const [k, b] of Object.entries(faultBtns)) b.setAttribute('aria-pressed', S.fault === k)
+}
+function drawTree() {
+  const there = S.files.filter(f => f.inFolder)
+  if (!there.length) { $('tree').textContent = S.configured ? '(ancora vuota)' : '(nessuna cartella)'; return }
+  const lines = ['MemoryStack/', '  LEGGIMI.txt', ...(S.days === null ? [] : ['  MemoryStack.json'])]
+  for (const d of ['Leggere', 'Immagini', 'Audio', 'Video']) {
+    const l = there.filter(f => f.dir === d && f.inFolder === 'plain')
+    if (l.length) lines.push(`  ${d}/`, ...l.map(f => `    ${f.name}`))
+  }
+  const sealed = there.filter(f => f.inFolder === 'sealed')
+  if (sealed.length) lines.push('  Riservati/', ...[...sealed, ...(S.days === null ? [] : [0])].map((_, i) => `    ${CODE[i]}….cifrato`))
+  $('tree').textContent = lines.join('\n')
+}
+
+/* ---------- Pezzi dell'app: messaggi, dialog, pannello, impronta ---------- */
+let snackT
+function snack(t) { $('snackText').textContent = t; $('snackbar').classList.add('show'); clearTimeout(snackT); snackT = setTimeout(() => $('snackbar').classList.remove('show'), 4500) }
+const show = (el, on) => { el.classList.toggle('show', on); el.classList.toggle('open', on); el.inert = !on }
+function ask(text, yes, no = 'Annulla') {
+  $('dlgText').textContent = text; $('dlgYes').textContent = yes; $('dlgNo').textContent = no
+  show($('dialog'), true); $('dlgScrim').classList.add('show')
+  return new Promise(res => {
+    const end = v => { show($('dialog'), false); $('dlgScrim').classList.remove('show'); res(v) }
+    $('dlgYes').onclick = () => end(true); $('dlgNo').onclick = $('dlgScrim').onclick = () => end(false)
+  })
+}
+function finger(text) {
+  $('fingerText').textContent = text; $('finger').hidden = false
+  return new Promise(res => { $('fingerOk').onclick = e => { e.stopPropagation(); $('finger').hidden = true; res(true) }; $('finger').onclick = () => { $('finger').hidden = true; res(false) } })
+}
+let sheetEnd
+function sheet(html) { $('sheet').innerHTML = `<div class="handle" aria-hidden="true"></div>${html}`; show($('sheet'), true); $('scrim').classList.add('show'); return new Promise(res => (sheetEnd = res)) }
+function endSheet(v) { show($('sheet'), false); $('scrim').classList.remove('show'); sheetEnd?.(v); sheetEnd = null }
+const pwField = (id, label) => `<label class="field pw"><input id="${id}" type="password" placeholder=" " autocomplete="new-password"><span>${label}</span><button type="button" class="icon-btn" data-eye="${id}" aria-label="Mostra la password">${icon('visibility')}</button></label>`
+
+/** La password, scritta due volte. */
+function askPassword(change) {
+  const done = sheet(`<h2 id="sheetTitle">${change ? 'Nuova password' : 'Password per i riservati'}</h2>
+    <p class="sheet-text">Nella cartella, i contenuti riservati si aprono solo con questa password.</p>
+    ${pwField('pw1', 'Password')}${pwField('pw2', 'Ripeti la password')}<p class="field-help" id="pwHelp">Almeno 8 caratteri</p>
+    <p class="warnbox">${icon('warning')}<span>Se la perdi, nessuno può recuperarla: scrivila in un posto sicuro.</span></p>
+    <div class="sheet-foot"><button class="btn text" data-end="">Annulla</button><button class="btn filled" id="pwOk" disabled>Salva</button></div>`)
+  const check = () => {
+    const a = $('pw1').value, b = $('pw2').value
+    $('pwHelp').textContent = a.length < 8 ? 'Almeno 8 caratteri' : b && a !== b ? 'Le due password sono diverse' : ''
+    $('pwHelp').classList.toggle('missing', a.length >= 8 && !!b && a !== b)
+    $('pwOk').disabled = a.length < 8 || a !== b
+  }
+  $('pw1').oninput = $('pw2').oninput = check
+  $('pwOk').onclick = () => endSheet($('pw1').value)
+  return done
+}
+
+/** Il selettore di Android: Download non si può scegliere, una cartella contiene già un backup. */
+function pick() {
+  const el = $('picker'); el.hidden = false
+  const row = (n, i, extra = '') => `<button data-f="${n}">${icon(i)}<span>${n}${extra}</span></button>`
+  el.innerHTML = `<header>${icon('arrow_back')}<b>Scegli una cartella</b></header><p>È il selettore di Android: qui è finto.</p>${row('Documenti', 'folder')}${row('Backup', 'folder', '<small>nuova, creata da te</small>')}${row('Chiavetta USB', 'usb')}${row('Vecchio telefono', 'folder', '<small>contiene già un backup</small>')}<button disabled>${icon('folder_off')}<span>Download<small>Android non la lascia usare</small></span></button>`
+  return new Promise(res => {
+    el.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { el.hidden = true; res(b.dataset.f) } else if (e.target.closest('header')) { el.hidden = true; res(null) } }
+  })
+}
+
+/* ---------- Azioni ---------- */
+async function choose() {
+  const f = await pick(); if (!f) return
+  if (f === 'Vecchio telefono') {
+    if (await ask("Qui c'è già un backup del 20 dicembre 2026, con 9 file. L'app non ci scrive sopra.", 'Ripristina', "Scegli un'altra")) return restore(true)
+    return choose()
+  }
+  const back = S.problem === 'sparita'
+  if (S.configured && !back && f !== S.place) S.files.forEach(x => (x.inFolder = null))
+  Object.assign(S, { configured: true, place: f, problem: null })
+  snack(back ? 'Cartella ritrovata.' : `Il backup andrà nella cartella ${whereText(f)}.`)
+  draw()
+}
+async function update() {
+  if (S.fault === 'sparita') { S.problem = 'sparita'; S.fault = null; return draw() }
+  if (S.fault === 'spazio') { S.problem = `Spazio insufficiente: servono ${size(sum(todo()) + 200)}, liberi 900 MB.`; S.fault = null; return draw() }
+  if (S.fault === 'vuota') { S.fault = null; draw(); if (await ask("L'app è vuota, ma nella cartella c'è un backup del 23 dicembre 2026, con 9 file. Aggiornandolo andrebbe perso.", 'Ripristina')) { S.files.forEach(f => (f.inApp = !f.inFolder)); S.appEmpty = true; await restore(false); S.appEmpty = false } return }
+  if (S.fault === 'tanti') { S.fault = null; draw(); if (!(await ask("Dalla cartella verranno tolti 120 file e 34 note che non sono più nell'app.", 'Togli'))) return }
+  if (!S.password && S.files.some(f => f.reserved && f.inApp)) { if (!(await finger('Proteggi i contenuti riservati del backup'))) return; const pw = await askPassword(false); if (!pw) return; S.password = pw }
+  S.problem = null; S.missed = []
+  const bad = S.fault === 'file' ? todo().find(f => !f.reserved) : null; S.fault = null
+  const work = [...toProtect(), ...todo()]
+  const ok = await run('Backup in corso…', work, 'Copio', f => { if (f !== bad) f.next = f.reserved ? 'sealed' : 'plain' })
+  // I file già copiati restano; l'indice, e quindi la data, si scrive solo alla fine.
+  S.files.forEach(f => { if (f.next && (ok || !f.inFolder)) f.inFolder = f.next; delete f.next })
+  if (ok) { S.days = 0; if (bad) S.missed = [bad.name.replace(/\.\w+$/, '')]; snack(bad ? 'Backup aggiornato, ma 1 file non è entrato.' : 'Backup aggiornato.') } else S.problem = 'interrotto'
+  draw()
+}
+/** Un lavoro finto di qualche secondo, con l'avanzamento sui MB. */
+function run(title, work, verb, each) {
+  S.run = { title, at: 0, stop: false }; draw()
+  const mine = S // cambiando situazione il lavoro finto si ferma e basta
+  const total = sum(work) || 1; let i = 0, done = 0
+  return new Promise(res => {
+    const tick = () => {
+      if (S !== mine) return
+      if (S.run.stop || i >= work.length) { const ok = !S.run.stop; S.run = null; return res(ok) }
+      const f = work[i]
+      done = Math.min(done + total / 45, sum(work.slice(0, i + 1)))
+      S.run.at = done / total
+      $('runText').textContent = f.reserved ? `${verb} un file riservato…` : `${verb} «${f.name.replace(/\.\w+$/, '')}»…`
+      $('runCount').textContent = `${i + 1} di ${work.length}`
+      $('runBar').style.width = `${S.run.at * 100}%`
+      $('navText').textContent = `${title.replace('…', '')}… ${Math.round(S.run.at * 100)}%`
+      if (done >= sum(work.slice(0, i + 1)) - 0.01) { each(f); i++ }
+      setTimeout(tick, 110)
+    }
+    tick()
+  })
+}
+/** Il ripristino: riepilogo, password se il telefono non ha la chiave, diversi, poi i file. */
+async function restore(foreign) {
+  const list = foreign ? inAll(sample()) : S.files.filter(f => f.inFolder)
+  const missing = foreign ? list.filter(f => !S.files.some(x => x.name === f.name && x.inApp)) : list.filter(f => !f.inApp)
+  const need = foreign || !S.password
+  const differ = !S.appEmpty
+  const lost = missing.length ? `${plural(missing.length, 'file', 'file')} (${size(sum(missing))}), 12 note e 4 task` : '2 note e 1 task'
+  const done = sheet(`<h2 id="sheetTitle">Backup del ${foreign ? '20' : '23'} dicembre 2026</h2>
+    <p class="sheet-text">${S.appEmpty ? `Torna tutto com'era: ${lost}.` : `All'app mancano ${lost}. Quello che c'è già resta.`}</p>
+    ${differ ? `<div class="label">3 elementi sono diversi da quelli del backup</div><p class="sheet-text">«Lista della spesa», «Dispensa reti» e «Chiamare Anna»</p>
+    <label class="radio"><input type="radio" name="d" checked>Tieni quelli dell'app</label><label class="radio"><input type="radio" name="d">Metti quelli del backup</label>` : ''}
+    ${need ? `<div class="gap"></div>${pwField('rpw', 'Password dei riservati')}<p class="field-help" id="pwHelp">Nel mockup è «esempio1»</p>` : ''}
+    ${need ? '<button class="btn text wide" data-end="skip">Ripristina senza i riservati</button>' : ''}
+    <div class="sheet-foot"><button class="btn text" data-end="">Annulla</button><button class="btn filled" id="rGo">Ripristina</button></div>`)
+  $('rGo').onclick = () => {
+    if (need && $('rpw').value !== 'esempio1') { $('pwHelp').textContent = 'Password sbagliata. Non è cambiato niente.'; $('pwHelp').classList.add('missing'); return }
+    endSheet('all')
+  }
+  const mode = await done; if (!mode) return
+  const work = missing.filter(f => mode === 'all' || !f.reserved)
+  const was = S.configured
+  S.configured = true
+  if (!was && mode === 'all') { S.place = 'Vecchio telefono'; S.password = 'esempio1' }
+  const ok = !work.length || (await run('Ripristino in corso…', work, 'Riporto', f => (f.inApp = true)))
+  if (foreign) {
+    const got = work.filter(f => f.inApp || ok).map(f => ({ ...f, inApp: true }))
+    if (S.appEmpty) S.files = mode === 'all' ? list.map(f => ({ ...f, inApp: ok || f.inApp })) : got.map(f => ({ ...f, inFolder: null }))
+  }
+  if (foreign && !S.appEmpty && !was && mode === 'all') S.files.forEach(f => (f.inFolder = f.reserved ? 'sealed' : 'plain'))
+  if (!was) { S.configured = mode === 'all'; S.days = mode === 'all' ? 6 : null; S.appEmpty = false }
+  draw()
+  snack(!ok ? 'Ripristino interrotto. Rifallo per completarlo.' : work.length ? `Ripristinati ${work.length} file${mode === 'skip' ? ', senza i riservati' : ''}.` : 'Ripristinate 2 note e 1 task.')
+}
+
+/* ---------- Tocchi ---------- */
+const DO = {
+  choose, update,
+  cancel: () => (S.run.stop = true),
+  restore: () => restore(false),
+  restoreFrom: async () => { const f = await pick(); if (f === 'Vecchio telefono') restore(true); else if (f) snack("Qui non c'è un backup di MemoryStack.") },
+  password: async () => { if (!(await finger('Cambia la password del backup'))) return; const pw = await askPassword(true); if (pw) { S.password = pw; snack('Password cambiata.') } },
+}
+$('pane').onclick = e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do]() }
+$('sheet').onclick = e => {
+  const eye = e.target.closest('[data-eye]')
+  if (eye) { e.preventDefault(); const i = $(eye.dataset.eye), hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; eye.firstChild.textContent = hidden ? 'visibility_off' : 'visibility' }
+  const end = e.target.closest('[data-end]'); if (end) endSheet(end.dataset.end)
+}
+const menu = on => { show($('drawer'), on); $('scrim').classList.toggle('show', on) }
+$('menuBtn').onclick = () => menu(true)
+$('navBackup').onclick = () => menu(false)
+$('scrim').onclick = () => (sheetEnd ? endSheet('') : menu(false))
+
+const sceneBtns = {}, faultBtns = {}
+function scene(k) { $('snackbar').classList.remove('show'); if (sheetEnd) endSheet(''); $('picker').hidden = true; S = SCENES[k][1](); for (const [n, b] of Object.entries(sceneBtns)) b.setAttribute('aria-pressed', n === k); draw() }
+for (const [k, [label]] of Object.entries(SCENES)) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => scene(k); $('scenes').append(b); sceneBtns[k] = b }
+for (const [k, label] of Object.entries(FAULTS)) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { S.fault = S.fault === k ? null : k; draw() }; $('faults').append(b); faultBtns[k] = b }
+$('mkReserved').onclick = () => { const f = S.files.find(x => x.name === 'Buste paga.pdf'); if (!f || f.reserved || S.run) return; f.reserved = true; draw(); if (f.inFolder) snack('Nella cartella di backup resta in chiaro fino al prossimo aggiornamento.') }
+$('theme').onclick = () => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : ''; $('theme').setAttribute('aria-pressed', dark) }
+
+const q = new URLSearchParams(location.search)
+if (q.get('tema') === 'scuro') $('theme').click()
+scene(SCENES[q.get('situazione')] ? q.get('situazione') : 'prima')
+if (q.get('menu')) menu(true)
+</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import { dndAllowed, notificationsAllowed, openDndSettings, openNotificationSett
 import { bootstrap } from '../bootstrap'
 import IconColorPicker from '../components/IconColorPicker.vue'
 import TopBar from '../components/TopBar.vue'
+import { useBusy } from '../busy'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { DEFAULT_REMINDER_TIME } from '../reminderSync'
@@ -35,6 +36,7 @@ const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const confirm = useConfirm()
+const busy = useBusy()
 const player = usePlayer()
 // Id unici per i pulsanti radio: il nome comune del gruppo e l'id del titolo che lo descrive (aria-labelledby).
 const cleanName = useId()
@@ -97,7 +99,10 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Legge il file scelto; uno non valido viene rifiutato con il motivo, uno valido sostituisce tutto dopo una conferma. */
+/**
+ * Legge il file scelto; uno non valido viene rifiutato con il motivo, uno valido sostituisce tutto dopo una conferma.
+ * Non parte con un altro lavoro in corso, e finché non ha finito non ne comincia uno: la conferma conta i file che si perderebbero.
+ */
 async function importFile(e: Event): Promise<void> {
   // L'evento arriva dal campo file nascosto nella riga "Scegli un file JSON".
   const input = e.target as HTMLInputElement
@@ -105,6 +110,17 @@ async function importFile(e: Event): Promise<void> {
   // Svuota il campo, così si può scegliere di nuovo lo stesso file.
   input.value = ''
   if (!file) return
+  const free = busy.claim('json')
+  if (!free) return snackbar.show(busy.text())
+  try {
+    await importData(file)
+  } finally {
+    free()
+  }
+}
+
+/** Il lavoro di importFile, con il posto già preso. */
+async function importData(file: File): Promise<void> {
   let data
   try {
     data = parseBackup(await file.text())
@@ -193,7 +209,7 @@ async function replaceData(data: BackupData): Promise<void> {
         <h2 class="subhead">Informazioni</h2>
         <div class="set-row set-info">
           <span class="ms" aria-hidden="true">info</span>
-          <span class="set-text">SessionTracker<small>Versione {{ VERSION }} · i dati restano su questo telefono</small></span>
+          <span class="set-text">MemoryStack<small>Versione {{ VERSION }} · i dati restano su questo telefono</small></span>
         </div>
       </div>
     </div>
@@ -207,11 +223,4 @@ async function replaceData(data: BackupData): Promise<void> {
 /* La riga Informazioni non si tocca: niente cursore a mano né velo al tocco */
 .set-info{cursor:default}
 .set-info::before{display:none}
-/* Pulsanti radio della pulizia automatica, disegnati a mano nello stile Material 3 */
-.radio{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 16px;font:400 16px/24px Roboto;color:var(--on-surface);cursor:pointer}
-.radio input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0 2px;border:2px solid var(--on-surface-variant);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
-.radio input::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .15s var(--ease-std)}
-.radio input:checked{border-color:var(--primary)}
-.radio input:checked::before{transform:scale(1)}
-.radio input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 </style>

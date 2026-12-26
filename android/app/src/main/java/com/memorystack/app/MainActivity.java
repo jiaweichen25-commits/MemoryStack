@@ -2,11 +2,11 @@
  * L'unica schermata Android dell'app: la WebView di Capacitor che carica il sito in dist/.
  * Registra i plugin DynamicColor (il colore dello sfondo del telefono), DeviceLock (impronta o PIN per i contenuti riservati),
  * ImportantChannel (il canale degli avvisi delle task importanti), AudioPlayer (gli audio, che suona AudioService), Video (scelta, copia e schermo dei video)
- * e AppIcon (il colore dell'icona),
+ * AppIcon (il colore dell'icona) e BackupFolder (la cartella di backup),
  * e fa disegnare l'app fino ai bordi dello schermo;
  * lo spazio delle barre di sistema lo lasciano gli stili (--status-h e --nav-h in src/styles/tokens.css).
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AudioPlayerPlugin.class);
         registerPlugin(VideoPlugin.class);
         registerPlugin(AppIconPlugin.class);
+        registerPlugin(BackupFolderPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

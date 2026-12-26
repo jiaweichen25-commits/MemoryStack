@@ -8,6 +8,7 @@ import { nextTick } from 'vue'
 import { enableAutoUnmount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { toJson } from '../../src/core/export/backup'
 import { saveAndShare } from '../../src/platform/files'
+import { useBusy } from '../../src/ui/busy'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { freshRepo, putImageRow, putTask } from '../db/helpers'
@@ -179,6 +180,32 @@ describe('Impostazioni', () => {
     expect(stack()).toEqual(['settings'])
     expect((await repo.exportData()).tasks.length).toBe(before)
   })
+
+  test('con un import di file in corso il backup non si importa, e si dice perché (I1)', async () => {
+    const other = await freshRepo()
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    const free = useBusy().claim('import')!
+    await chooseFile(wrapper, toJson(await other.repo.exportData()))
+    await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain("Un'importazione è già in corso."))
+    expect(stack()).toEqual(['settings'])
+    free()
+  })
+
+  test('finché la domanda di «Importa backup» è aperta nessun altro import comincia, e poi sì', async () => {
+    const other = await freshRepo()
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    await chooseFile(wrapper, toJson(await other.repo.exportData()))
+    await vi.waitFor(() => expect(stack()).toEqual(['settings', 'dialog']))
+    expect(useBusy().claim('import')).toBeNull()
+    await byText(dialog(wrapper), 'button', 'Annulla').trigger('click')
+    await vi.waitFor(() => expect(useBusy().work.value).toBeNull())
+    // Anche un file rotto libera il posto.
+    await chooseFile(wrapper, '{')
+    await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Il file è danneggiato.'))
+    expect(useBusy().work.value).toBeNull()
+  })
 })
 
 describe('Cestino', () => {
@@ -222,22 +249,22 @@ describe('Esporta', () => {
 
     // CSV, poi PDF: saveAndShare riceve nome, tipo e contenuto del file.
     await items[1].trigger('click')
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.csv', 'text/csv', expect.stringContaining('Giorno;Task')))
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.csv', 'text/csv', expect.stringContaining('Giorno;Task')))
     await items[0].trigger('click')
     // il PDF carica jsPDF e si costruisce: con il computer carico può volerci più del secondo di vi.waitFor
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.pdf', 'application/pdf', expect.any(Blob)), { timeout: 5000 })
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.pdf', 'application/pdf', expect.any(Blob)), { timeout: 5000 })
 
     // Backup JSON: dopo, "Ultimo backup: oggi" compare qui e nel menù.
     await items[2].trigger('click')
     await vi.waitFor(() =>
-      expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.stringContaining('"app": "SessionTracker"')),
+      expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.json', 'application/json', expect.stringContaining('"app": "MemoryStack"')),
     )
     await vi.waitFor(() => expect(items[2].text()).toContain('Ultimo backup: oggi'))
     pressBack()
     await nextTick()
     await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-    const exportItem = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Esporta')!
-    expect(exportItem.get('small').text()).toBe('Ultimo backup: oggi')
+    const backupItem = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Backup')!
+    expect(backupItem.get('small').text()).toBe('Ultimo backup: oggi')
   })
 
   test('se la condivisione non va a buon fine, il backup non risulta fatto', async () => {
@@ -266,7 +293,7 @@ describe('Esporta', () => {
     expect(useSnackbar().state.visible).toBe(false)
     // Riconosciuti: il backup si fa.
     await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.any(String)))
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.json', 'application/json', expect.any(String)))
   })
 
   test('backup JSON con un solo file riservato: chiede impronta o PIN; annullando non si fa', async () => {

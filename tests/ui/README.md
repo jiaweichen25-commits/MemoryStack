@@ -10,6 +10,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
+| `busy.test.ts` | Un lavoro alla volta: il secondo non parte, e il motivo giusto per ognuno. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
 | `read-menu.test.ts` | Le voci «Leggere», «Immagini» e «Audio» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |
@@ -20,6 +21,12 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
 | `video-screen.test.ts` | La schermata «Video»: la voce del menù con la pellicola mai riempita, anteprima, durata e data nelle righe, stati vuoti, «File mancante», il video riservato, «Modifica video» e il tocco che apre il lettore. |
+| `backup-screen.test.ts` | La schermata Backup: scelta della cartella, avanzamento, scritte che restano, cartella sparita o di un altro telefono, promemoria nel menù, lavori che si escludono. |
+| `backup-password.test.ts` | La password dei riservati: quando si chiede, il pannello, la chiave persa, «Non la ricordo», il cambio. |
+| `fakeFolder.ts` | Una cartella di backup in memoria: nomi che si scontrano come su Android, cifrati finti, e un punto a scelta in cui si spegne tutto. |
+| `folder-restore.test.ts` | Il ripristino, dalla schermata: riepilogo, password, cose diverse, file assenti o rovinati, interruzione, e quando la cartella diventa quella dell'app. |
+| `folder-update.test.ts` | «Aggiorna backup»: cosa si copia, cifra, rinomina e toglie, le domande, gli errori, le modifiche fatte mentre copia. |
+| `folder-crash.test.ts` | L'aggiornamento interrotto in ogni punto, anche due volte di fila: la cartella resta ripristinabile e poi si sistema. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |
 | `long-press.test.ts` | La pressione lunga sulle righe: non si annulla su `pointercancel`, si annulla su uno spostamento vero o sullo scorrimento, ferma il menù contestuale e non lascia passare il clic che segue. |
 | `document-sheet.test.ts` | Il pannello di un PDF: si apre tenendo premuta la riga, rinomina, «Nuova» tra le categorie di Leggere, una categoria modificata ed eliminata dal suo chip, elimina con «Annulla», e una riga «File mancante» che si elimina lo stesso. |

@@ -9,10 +9,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.sessiontracker.app"
+    namespace = "com.memorystack.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.sessiontracker.app"
+        applicationId "com.memorystack.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
@@ -42,6 +42,8 @@ dependencies {
     implementation "androidx.media3:media3-session:$media3Version"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    // Solo nei test: controlla che i file riservati (SealedStream.java) siano nel formato di Tink. Nell'app non entra.
+    testImplementation "com.google.crypto.tink:tink:1.7.0"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

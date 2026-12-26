@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import type { DocumentKind } from '../../core/model'
+import { warnIfPlain } from '../folderBackup'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { usePlayer } from '../player'
@@ -49,6 +50,8 @@ const name = shallowRef('')
 const category = shallowRef<string | null>(null)
 // Un file nuovo dal filtro «Riservata» parte riservato, con le protezioni subito accese; senza blocco schermo lo spegne ReservedSwitch.
 const reserved = shallowRef(draft?.reserved ?? false)
+/** Com'era all'apertura del pannello. */
+let wasReserved = false
 /** L'anteprima accanto al titolo, solo per le immagini e i video. */
 const thumb = shallowRef<string | null>(null)
 /** Vero quando la scheda è arrivata dal database: prima il pannello non accetta input, o un tocco finirebbe sotto i dati che stanno per arrivare. */
@@ -83,7 +86,7 @@ onMounted(async () => {
   }
   name.value = doc.name
   category.value = doc.categoryId
-  reserved.value = doc.reserved
+  reserved.value = wasReserved = doc.reserved
   if ('thumb' in doc) thumb.value = doc.thumb
   ready.value = true
 })
@@ -107,6 +110,7 @@ async function save(force = false): Promise<void> {
   if (!documentId) return
   emit('close', force)
   await repo.updateDocument(documentId, { name: name.value.trim(), categoryId: category.value, reserved: reserved.value })
+  if (reserved.value && !wasReserved) await warnIfPlain(repo, documentId)
 }
 
 /** Elimina senza chiedere: il documento va nel Cestino e la snackbar offre "Annulla". Il file resta finché il Cestino non si svuota. */

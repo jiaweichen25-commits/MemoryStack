@@ -3,7 +3,7 @@
  * o PIN con la richiesta di sistema di Android (BiometricPrompt di AndroidX) e protegge lo schermo (FLAG_SECURE: niente
  * screenshot, anteprima coperta tra le app recenti). Lo chiama src/platform/deviceLock.ts; si registra in MainActivity.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.app.KeyguardManager;
 import android.content.Context;
@@ -41,7 +41,7 @@ public class DeviceLockPlugin extends Plugin {
     /** Mostra la richiesta di sistema con `reason` come titolo; risponde { ok: true } se riconosciuto, { ok: false } se annullato o fallito. */
     @PluginMethod
     public void authenticate(PluginCall call) {
-        String reason = call.getString("reason", "SessionTracker");
+        String reason = call.getString("reason", "MemoryStack");
         getActivity().runOnUiThread(() -> {
             // Con l'app già in secondo piano BiometricPrompt non mostra niente e non risponde mai: l'app resterebbe ad aspettare.
             if (getActivity().getSupportFragmentManager().isStateSaved()) {

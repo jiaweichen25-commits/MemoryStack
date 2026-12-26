@@ -4,7 +4,7 @@
  * appena importato, e rifiuta (codice REFUSED) quelli che il telefono non sa suonare.
  * Lo chiama src/platform/audioPlayer.ts; si registra in MainActivity.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.content.ComponentName;
 import android.content.SharedPreferences;

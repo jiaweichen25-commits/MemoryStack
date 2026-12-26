@@ -17,7 +17,7 @@ export class SessionDb extends Dexie {
   declare settings: Table<Setting, string>
 
   // Il nome cambia solo nei test, per avere ogni volta un database vuoto.
-  constructor(name = 'sessiontracker') {
+  constructor(name = 'memorystack') {
     super(name)
     // Per ogni tabella: prima la chiave primaria, poi i campi indicizzati (quelli usati da where() e orderBy()).
     // Per cambiare le tabelle serve una versione nuova (version(2)): così Dexie aggiorna il database già sul telefono.

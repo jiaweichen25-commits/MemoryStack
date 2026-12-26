@@ -44,7 +44,7 @@ const WORDS = {
 }
 
 /** Il primo di un elenco di nomi e quanti altri sono: «A», «A» e un altro, «A» e altri 2. */
-function named(names: string[], w: { another: string; others: string }): string {
+export function named(names: string[], w: { another: string; others: string }): string {
   const rest = names.length - 1
   return `«${names[0]}»${rest === 0 ? '' : ` e ${rest === 1 ? w.another : `${w.others} ${rest}`}`}`
 }

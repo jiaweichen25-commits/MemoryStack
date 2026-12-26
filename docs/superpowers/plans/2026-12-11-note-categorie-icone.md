@@ -14,7 +14,7 @@
 
 **Stack:** quello della v1 (Vue 3, Vite, TypeScript strict, Dexie 4, Vitest + happy-dom + fake-indexeddb, Capacitor 9), più `androidx.biometric:biometric:1.1.0` nell'app Android.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-note-categorie-icone-design.md`, che estende `docs/superpowers/specs/2026-12-09-sessiontracker-design.md`. Chi esegue legge anche `docs/superpowers/handoff-2026-12-11.md` (ambiente Android) e `handoff-2026-12-11-fine-v1.md`.
+**Spec:** `docs/superpowers/specs/2026-12-11-note-categorie-icone-design.md`, che estende `docs/superpowers/specs/2026-12-09-memorystack-design.md`. Chi esegue legge anche `docs/superpowers/handoff-2026-12-11.md` (ambiente Android) e `handoff-2026-12-11-fine-v1.md`.
 
 ## Vincoli globali
 
@@ -341,7 +341,7 @@ In `tests/db/backup.test.ts`:
 test('un backup della v1 si importa: note e categorie, anche nel Cestino, prendono i valori nuovi (Review Focus 4)', async () => {
   const { repo } = await freshRepo()
   const v1 = {
-    app: 'SessionTracker', schemaVersion: 1, exportedAt: 1,
+    app: 'MemoryStack', schemaVersion: 1, exportedAt: 1,
     categories: [{ id: 'c1', name: 'Studio', colorIndex: 1, order: 0, createdAt: 1, updatedAt: 1, deletedAt: null },
                  { id: 'c2', name: 'Vecchia', colorIndex: 4, order: 1, createdAt: 1, updatedAt: 2, deletedAt: 2 }],
     tasks: [], entries: [], settings: [],
@@ -385,8 +385,8 @@ git commit -m "feat: backup 2 che accetta quelli della v1, note con titolo nel P
 
 **Files:**
 - Create: `src/platform/deviceLock.ts`, `src/platform/appLifecycle.ts`
-- Create: `android/app/src/main/java/com/sessiontracker/app/DeviceLockPlugin.java`
-- Modify: `android/app/src/main/java/com/sessiontracker/app/MainActivity.java` (registra `DeviceLockPlugin` prima di `super.onCreate`)
+- Create: `android/app/src/main/java/com/memorystack/app/DeviceLockPlugin.java`
+- Modify: `android/app/src/main/java/com/memorystack/app/MainActivity.java` (registra `DeviceLockPlugin` prima di `super.onCreate`)
 - Modify: `android/variables.gradle` (`androidxBiometricVersion = '1.1.0'`), `android/app/build.gradle` (`implementation "androidx.biometric:biometric:$androidxBiometricVersion"`)
 - Test: `tests/platform/deviceLock.test.ts`, `tests/platform/appLifecycle.test.ts`
 - Modify: `src/platform/README.md`, `tests/platform/README.md`, il README della cartella Java se c'è (altrimenti `android/README.md`)

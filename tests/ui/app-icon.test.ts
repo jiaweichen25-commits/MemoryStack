@@ -1,5 +1,5 @@
 /**
- * Un'icona dell'app (src/ui/components/AppIcon.vue): un glifo di Material Symbols, oppure uno dei disegni fatti per SessionTracker,
+ * Un'icona dell'app (src/ui/components/AppIcon.vue): un glifo di Material Symbols, oppure uno dei disegni fatti per MemoryStack,
  * che si comporta allo stesso modo: stessa classe, grande quanto il carattere, pieno quando la voce del menù è attiva.
  */
 import { mount } from '@vue/test-utils'

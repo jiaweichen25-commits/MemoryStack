@@ -2,7 +2,7 @@
 
 | File | Cosa contiene |
 |---|---|
-| `2026-12-10-sessiontracker-v1.md` | Il piano della v1 in 15 task: file da creare, interfacce, test da scrivere prima del codice, testi esatti. Tutti i 15 task sono fatti. |
+| `2026-12-10-memorystack-v1.md` | Il piano della v1 in 15 task: file da creare, interfacce, test da scrivere prima del codice, testi esatti. Tutti i 15 task sono fatti. |
 | `2026-12-11-note-categorie-icone.md` | Il piano dopo la v1, in 13 task: note con titolo, categoria e riservate (impronta o PIN), categorie con forma e colore gestite dai chip, icone dentro l'app e icona dell'app. |
 | `2026-12-19-categorie-speciali-avvisi.md` | La 1.1, prima parte, in 9 task: task importanti nei dati, calcolo e ricalcolo degli avvisi, notifiche locali e canale per «Non disturbare», interruttore Importante, Riservata come categoria speciale, sezione Avvisi. Tutti i task fatti, con la revisione finale e le prove sul telefono. |
 | `2026-12-19-leggere-pdf.md` | La 1.1, seconda parte, in 14 task: tabella `documents` e schema 4, backup 4 con la riconciliazione dei file, repository dei PDF, copia a pezzi dei file, PDF.js caricato su richiesta, il gesto per girare pagina, la voce «Leggere», elenco, import, pannello del PDF, lettore a scorrimento, schermo intero, pulizia dei file, documenti e prove sul telefono. Da fare. |
@@ -10,3 +10,4 @@
 | `2026-12-24-audio.md` | La 1.1, quarta parte, in 11 task: il terzo tipo di documento e il backup 6, i conti sugli audio, il lettore visto dall'app e quello del browser, il servizio Android con Media3, l'audio condiviso da tutta l'app, la voce «Audio», import di uno e di più, il lettore, la barretta, eliminazione e backup mentre si ascolta, documenti con revisione e prove sul telefono. Fatti; restano le prove sul telefono. |
 | `2026-12-25-riservata-media.md` | «Riservata» nei file, in 8 task: database 6 e backup 8, le regole delle Note in pezzi comuni, elenchi, pannello e import, PDF e immagini aperti, audio, servizio Android, documenti con revisione. Fatti; restano le prove sul telefono. |
 | `2026-12-25-video.md` | La 1.1, quinta parte, in 9 task: il quarto tipo di documento e il backup 9, conti e frasi, scelta e controllo dei video, la parte Android per i file oltre 2 GB, la voce «Video», l'import che si annulla, la riproduzione, il lettore con lo schermo intero, documenti con revisione. Da fare. |
+| `2026-12-26-backup-file.md` | La 1.1, ultima parte, in 10 task: un lavoro alla volta, il piano della cartella, l'indice con i riservati a parte, l'unione dei dati, il formato cifrato in Java, la cartella su Android, l'aggiornamento che si può interrompere ovunque, la schermata con la password, il ripristino, prove sull'emulatore con documenti e revisione. Fatto; restano le prove sul Pixel. |

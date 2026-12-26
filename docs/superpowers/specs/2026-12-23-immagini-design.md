@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Immagini
+# MemoryStack 1.1 — Immagini
 
 - Data: 2026-12-23
 - Stato: **approvata** dall'utente il 2026-12-23, dopo aver provato il mockup

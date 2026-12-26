@@ -91,7 +91,7 @@ onMounted(async () => {
 })
 
 /** Il testo del dialog che propone di autorizzare «Non disturbare» (spec 1.1 §7.5). */
-const DND_TEXT = "Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android."
+const DND_TEXT = "Per ricevere l'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android."
 
 /**
  * Accende o spegne «Importante». All'accensione: il permesso delle notifiche (chiesto se manca; se l'utente lo nega

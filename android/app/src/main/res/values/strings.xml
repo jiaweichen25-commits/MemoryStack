@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">SessionTracker</string>
-    <string name="title_activity_main">SessionTracker</string>
-    <string name="package_name">com.sessiontracker.app</string>
-    <string name="custom_url_scheme">com.sessiontracker.app</string>
+    <string name="app_name">MemoryStack</string>
+    <string name="title_activity_main">MemoryStack</string>
+    <string name="package_name">com.memorystack.app</string>
+    <string name="custom_url_scheme">com.memorystack.app</string>
     <!-- Il canale di notifica dell'audio in ascolto e il suo pulsante (AudioService.java) -->
     <string name="audio_channel">Audio in ascolto</string>
     <string name="audio_replay_slow">Riascolta piano</string>

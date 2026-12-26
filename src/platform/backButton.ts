@@ -68,7 +68,7 @@ export function onBack(handler: () => boolean): () => void {
 /** Si è aperto un livello: nel browser riceve una sua voce nella cronologia. */
 export function pushBackEntry(): void {
   if (native()) return
-  history.pushState({ sessiontrackerLayer: true }, '')
+  history.pushState({ memorystackLayer: true }, '')
 }
 
 /** Si sono chiusi `n` livelli: nel browser se ne vanno anche le loro voci nella cronologia, meno quella già tolta dall'Indietro del browser. */

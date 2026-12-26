@@ -10,7 +10,7 @@ export type Drawing = { glyph: string } | { path: string }
 const DRAWINGS: Record<Shape, Drawing> = {
   star: { glyph: 'star' },
   hexagon: { glyph: 'hexagon' },
-  // Disegnate per SessionTracker: in Material Symbols il rombo e il semicerchio non ci sono, e così hanno tutte lo stesso peso
+  // Disegnate per MemoryStack: in Material Symbols il rombo e il semicerchio non ci sono, e così hanno tutte lo stesso peso
   diamond: { path: 'M12 2.6 19.6 12 12 21.4 4.4 12z' },
   heart: { path: 'M12 20.4C5.6 15.4 3 12.3 3 8.7A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 9 2.1c0 3.6-2.6 6.7-9 11.7z' },
   moon: { path: 'M20.4 14.6A9 9 0 1 1 9.4 3.6a7.4 7.4 0 0 0 11 11z' },

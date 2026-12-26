@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Aggiungere a SessionTracker la schermata «Leggere»: importare PDF dal telefono, tenerli divisi per categorie, leggerli a scorrimento e a schermo intero una pagina alla volta, girandole con il dito.
+**Goal:** Aggiungere a MemoryStack la schermata «Leggere»: importare PDF dal telefono, tenerli divisi per categorie, leggerli a scorrimento e a schermo intero una pagina alla volta, girandole con il dito.
 
 **Architecture:** La logica resta in TypeScript e non si scrive nessun plugin Java: PDF.js disegna le pagine dentro la WebView, `SystemBars` di Capacitor nasconde le barre, il selettore file è un `<input type="file">`. I file importati si copiano **a pezzi** nella cartella privata dell'app; il database tiene solo le schede. Il repository (`src/db/`) non tocca mai il filesystem: restituisce i nomi dei file da cancellare e ci pensa chi chiama, perché ogni livello usa solo quelli sotto di sé.
 

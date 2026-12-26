@@ -4,7 +4,7 @@
  * MainActivity: qui se ne accende una e si spengono le altre. Lo stato lo conserva Android, anche dopo un aggiornamento dell'app.
  * Lo chiama src/platform/appIcon.ts; si registra in MainActivity.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.content.ComponentName;
 import android.content.pm.PackageManager;

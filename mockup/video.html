@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Mockup cliccabile di «Video» (SessionTracker 1.1, ultima parte prima del backup dei file): l'elenco con le anteprime, l'import che si può
+  Mockup cliccabile di «Video» (MemoryStack 1.1, ultima parte prima del backup dei file): l'elenco con le anteprime, l'import che si può
   annullare, il lettore, lo schermo intero che si gira da solo, il pannello della pressione lunga. Serve a provare aspetto e comportamento
   prima di costruire e non fa parte dell'app. I video in elenco sono due filmati finti di un minuto, senza suono; il «+» ne apre di veri,
   che non escono dalla pagina. Riferimento: docs/superpowers/specs/2026-12-25-video-design.md. Si apre con un server statico sulla cartella.
@@ -388,7 +388,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 
       <div class="scrim" id="scrim"></div>
       <nav class="drawer" id="drawer" aria-label="Menù" inert>
-        <div class="drawer-head">SessionTracker</div>
+        <div class="drawer-head">MemoryStack</div>
         <button class="nav-item"><span class="ms" aria-hidden="true">task_alt</span><span class="nav-label">Giornata</span></button>
         <button class="nav-item"><span class="ms" aria-hidden="true">update</span><span class="nav-label">Più avanti</span></button>
         <button class="nav-item"><span class="ms" aria-hidden="true">sticky_note_2</span><span class="nav-label">Note</span></button>
@@ -422,7 +422,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
       <!-- La richiesta di impronta di Android, finta -->
       <div class="finger" id="finger" hidden><div role="dialog" aria-modal="true" aria-labelledby="fingerTitle"><h2 id="fingerTitle"></h2><button id="fingerOk" aria-label="Impronta riconosciuta"><span class="ms" aria-hidden="true">fingerprint</span></button><p>Tocca l'impronta per sbloccare</p><button class="btn text" id="fingerNo">Annulla</button></div></div>
       <!-- La schermata Home del telefono, finta -->
-      <div class="home" id="home" hidden><p>Sei fuori dall'app.<br>Il video è in pausa.</p><button class="btn filled" id="comeBack">Torna in SessionTracker</button></div>
+      <div class="home" id="home" hidden><p>Sei fuori dall'app.<br>Il video è in pausa.</p><button class="btn filled" id="comeBack">Torna in MemoryStack</button></div>
     </div>
    </div>
   </div>

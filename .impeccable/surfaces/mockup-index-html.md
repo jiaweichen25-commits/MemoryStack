@@ -7,7 +7,7 @@ related_targets: []
 
 ## Surface
 
-Mockup cliccabile di SessionTracker (prototipo HTML usa e getta, formato telefono 390×844). Modalità: Operate. Schermate: Giornata, Nuova task, Menù laterale, Più avanti. Fonte: `docs/design/2026-12-10-sessiontracker-brief.md` (confermato) e la spec approvata.
+Mockup cliccabile di MemoryStack (prototipo HTML usa e getta, formato telefono 390×844). Modalità: Operate. Schermate: Giornata, Nuova task, Menù laterale, Più avanti. Fonte: `docs/design/2026-12-10-memorystack-brief.md` (confermato) e la spec approvata.
 
 ## Job
 

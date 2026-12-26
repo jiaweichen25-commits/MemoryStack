@@ -18,15 +18,25 @@ import { splitMediaCategories, upgradeCategory, upgradeDocument, upgradeNote, up
  */
 export const SCHEMA_VERSION = 9
 
-/** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
-export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
+/**
+ * Le impostazioni che restano sul telefono: non si esportano, un backup non le porta e importarne uno non le tocca. Il permesso di «Non disturbare»
+ * non viaggia con i dati, quindi su un altro telefono il suo dialog deve ricomparire; il diario parla della cartella scelta su questo telefono.
+ */
+export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown', 'folderJournal', 'lastFolderBackupAt']
+
+/** Come si presenta il file dei dati di una cartella di backup (core/folderIndex.ts): non è un backup intero, gli mancano i riservati. */
+export const FOLDER_APP = 'MemoryStack-cartella'
+
+/** Il nome dell'app nei JSON; fino al 26 dicembre 2026 era il primo, e quei file si importano ancora. */
+const OLD_APP = 'SessionTracker'
+const APP = 'MemoryStack'
 
 /** Le impostazioni senza quelle che restano sul telefono. */
 export const portableSettings = (settings: Setting[]): Setting[] => settings.filter(s => !LOCAL_SETTINGS.includes(s.key))
 
 /** Un backup: tutte le tabelle, record eliminati compresi. */
 export interface BackupData {
-  app: 'SessionTracker'
+  app: typeof APP
   schemaVersion: typeof SCHEMA_VERSION
   exportedAt: number
   categories: Category[]
@@ -67,9 +77,20 @@ export function parseBackup(text: string): BackupData {
   } catch {
     throw new BackupError(DAMAGED)
   }
+  return checkBackup(raw)
+}
+
+/**
+ * Lo stesso controllo su dati già letti: la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
+ * Lo usa anche la cartella di backup (core/folderIndex.ts), che tiene i dati dentro il suo indice.
+ */
+export function checkBackup(raw: unknown): BackupData {
   const record = raw as Record<string, unknown> | null
-  if (!record || typeof record !== 'object' || record.app !== 'SessionTracker') {
-    throw new BackupError('Questo file non è un backup di SessionTracker.')
+  if (record && typeof record === 'object' && record.app === FOLDER_APP) {
+    throw new BackupError('Questo file fa parte di una cartella di backup: usa Backup → Ripristina.')
+  }
+  if (!record || typeof record !== 'object' || (record.app !== APP && record.app !== OLD_APP)) {
+    throw new BackupError('Questo file non è un backup di MemoryStack.')
   }
   if (typeof record.schemaVersion !== 'number' || record.schemaVersion < 1) throw new BackupError(DAMAGED)
   if (record.schemaVersion > SCHEMA_VERSION) throw new BackupError("Questo backup viene da una versione più nuova dell'app.")
@@ -78,7 +99,7 @@ export function parseBackup(text: string): BackupData {
   for (const [since, table] of TABLES_SINCE) {
     if (record.schemaVersion >= since && !Array.isArray(record[table])) throw new BackupError(DAMAGED)
   }
-  const data = record as unknown as BackupData
+  const data = { ...(record as unknown as BackupData), app: APP } satisfies BackupData
   const settings = portableSettings(data.settings)
   if (record.schemaVersion === SCHEMA_VERSION) return { ...data, settings }
   const split = splitMediaCategories(

@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Categorie speciali (Riservata, Importante) e avvisi
+# MemoryStack 1.1 — Categorie speciali (Riservata, Importante) e avvisi
 
 - Data: 2026-12-19
 - Stato: **approvata** dall'utente il 2026-12-19
@@ -157,7 +157,7 @@ Valgono quelli delle spec precedenti:
 ### 7.5 Permessi e «Non disturbare»
 
 - **Notifiche.** La prima volta che l'utente accende «Importante», l'app chiede il permesso per le notifiche, che Android 13+ richiede. Se l'utente rifiuta, l'interruttore resta acceso, la task resta importante, e sotto l'interruttore compare «Notifiche spente: attivale per ricevere l'avviso». [proposta]
-- **«Non disturbare».** Dopo il permesso per le notifiche, la prima volta, un dialog spiega: «Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android.» Ha due pulsanti, «Non ora» e «Apri Impostazioni». Il secondo apre la pagina di Android in cui si autorizza l'app (accesso a «Non disturbare», o il canale «Importante»). [proposta; builder: la pagina giusta su Android 17 e sulle versioni vecchie]
+- **«Non disturbare».** Dopo il permesso per le notifiche, la prima volta, un dialog spiega: «Per ricevere l'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android.» Ha due pulsanti, «Non ora» e «Apri Impostazioni». Il secondo apre la pagina di Android in cui si autorizza l'app (accesso a «Non disturbare», o il canale «Importante»). [proposta; builder: la pagina giusta su Android 17 e sulle versioni vecchie]
   - Il dialog compare una volta sola. Dopo, la stessa cosa si fa dalle Impostazioni dell'app.
 - **Se l'utente non autorizza,** gli avvisi arrivano lo stesso, ma rispettano «Non disturbare».
 - **Canale.** Gli avvisi usano un canale di notifica «Importante», ad alta priorità, creato dal plugin Java con il permesso di scavalcare «Non disturbare» (quando Android lo concede).

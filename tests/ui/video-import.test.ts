@@ -6,6 +6,7 @@
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { pickImages } from '../../src/platform/images'
 import { freeSpace, ImportStopped, type PickedVideo, pickVideos } from '../../src/platform/videos'
+import { useBusy } from '../../src/ui/busy'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { fakeVideo, installVideo } from './fakeVideo'
@@ -116,7 +117,8 @@ test('uno solo: pannello con l\'anteprima, e si copia solo dopo Salva', async ()
   // la copia si è spostata a metà e ha mostrato un fotogramma
   expect(fakeVideo.opened).toEqual(['/picked/Lezione 4.MP4', `/file/${doc.fileName}`])
   expect(fakeVideo.sought).toEqual([1, 30, 1])
-  expect(names(wrapper)).toEqual(['Lezione 4'])
+  // L'elenco arriva dalla query viva, che può finire un attimo dopo il messaggio.
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['Lezione 4']))
   expect(videos(wrapper).text()).not.toContain('File mancante')
 })
 
@@ -337,4 +339,25 @@ test('gli originali scelti si liberano sempre', async () => {
   await snack(wrapper, '1 video importato, 1 no: «a.mp4».')
   await settle(20)
   expect(chosen.map(v => v.release.mock.calls.length)).toEqual([1, 1])
+})
+
+test('con un backup in corso il «+» non apre il selettore e dice perché; se comincia mentre si sceglie, il video non entra', async () => {
+  const video = picked('a.mp4')
+  let choose = (_: PickedVideo[]) => {}
+  vi.mocked(pickVideos).mockReturnValueOnce(new Promise(r => (choose = r)))
+  const { wrapper, repo } = await mountApp()
+  await openFromMenu(wrapper, 'Video')
+  await videos(wrapper).get('.fab').trigger('click')
+  await vi.waitFor(() => expect(pickVideos).toHaveBeenCalled())
+  const free = useBusy().claim('backup')!
+  choose([video])
+  await snack(wrapper, "C'è un backup in corso.")
+  expect(video.release).toHaveBeenCalled()
+  expect(await repo.documents('video')).toEqual([])
+  useSnackbar().hide()
+  vi.mocked(pickVideos).mockClear()
+  await videos(wrapper).get('.fab').trigger('click')
+  await snack(wrapper, "C'è un backup in corso.")
+  expect(pickVideos).not.toHaveBeenCalled()
+  free()
 })
