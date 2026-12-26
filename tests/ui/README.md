@@ -10,6 +10,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `app.test.ts` | La data di oggi come titolo, all'apertura. |
 | `theme.test.ts` | Il tema: segue il telefono, il pulsante luna/cerchio lo cambia e la scelta resta salvata; le barre di sistema di Android lo seguono. |
 | `shell.test.ts` | Menù, livelli, pallino delle scadenze, snackbar, aggiornamento automatico dei dati. |
+| `busy.test.ts` | Un lavoro alla volta: il secondo non parte, e il motivo giusto per ognuno. |
 | `bootstrap.test.ts` | I passi dell'avvio in ordine e la richiesta di archiviazione persistente. |
 | `read-menu.test.ts` | Le voci «Leggere», «Immagini» e «Audio» nel menù: posto, icona, i due divisori attorno, la schermata che aprono e Indietro che la chiude. |
 | `read-screen.test.ts` | L'elenco dei PDF: ordine, categoria, pagine e data, i chip che filtrano, gli stati vuoti, la riga «File mancante» che non si apre e il controllo dei file fatto una volta sola. |

@@ -29,9 +29,9 @@ const duration = (doc: VideoDocument): string | null => (doc.durationMs === null
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere uno o più video e li importa dove dice `target`. Con un import già in corso lo dice MediaList. */
+/** Il «+»: fa scegliere uno o più video e li importa dove dice `target`. Con un altro lavoro in corso lo dice MediaList. */
 async function importVideos(target: ImportTarget): Promise<void> {
-  if (choosing.value || media.busy.value) return
+  if (choosing.value) return
   choosing.value = true
   let videos: PickedVideo[]
   try {

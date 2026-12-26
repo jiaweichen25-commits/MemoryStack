@@ -18,8 +18,14 @@ import { splitMediaCategories, upgradeCategory, upgradeDocument, upgradeNote, up
  */
 export const SCHEMA_VERSION = 9
 
-/** Le impostazioni che restano sul telefono: non si esportano e un backup non le porta. Il permesso di «Non disturbare» non viaggia con i dati, quindi il suo dialog deve ricomparire. */
-export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown']
+/**
+ * Le impostazioni che restano sul telefono: non si esportano, un backup non le porta e importarne uno non le tocca. Il permesso di «Non disturbare»
+ * non viaggia con i dati, quindi su un altro telefono il suo dialog deve ricomparire; il diario parla della cartella scelta su questo telefono.
+ */
+export const LOCAL_SETTINGS: ReadonlyArray<string> = ['dndPromptShown', 'folderJournal', 'lastFolderBackupAt']
+
+/** Come si presenta il file dei dati di una cartella di backup (core/folderIndex.ts): non è un backup intero, gli mancano i riservati. */
+export const FOLDER_APP = 'SessionTracker-cartella'
 
 /** Le impostazioni senza quelle che restano sul telefono. */
 export const portableSettings = (settings: Setting[]): Setting[] => settings.filter(s => !LOCAL_SETTINGS.includes(s.key))
@@ -68,6 +74,9 @@ export function parseBackup(text: string): BackupData {
     throw new BackupError(DAMAGED)
   }
   const record = raw as Record<string, unknown> | null
+  if (record && typeof record === 'object' && record.app === FOLDER_APP) {
+    throw new BackupError('Questo file fa parte di una cartella di backup: usa Backup → Ripristina.')
+  }
   if (!record || typeof record !== 'object' || record.app !== 'SessionTracker') {
     throw new BackupError('Questo file non è un backup di SessionTracker.')
   }

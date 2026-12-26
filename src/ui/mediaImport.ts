@@ -16,6 +16,7 @@ import { copyToPrivate, deleteDocuments, documentSource, listDocumentFiles } fro
 import { ImageRefusedError, openImage } from '../platform/images'
 import { openPdf, PdfPasswordError } from '../platform/pdf'
 import { checkVideo, freeSpace, ImportStopped, type PickedVideo, type VideoInfo, videoSource, VideoUncheckedError } from '../platform/videos'
+import { useBusy } from './busy'
 import { type LayerName, useLayers } from './layers'
 import { useNewMediaSheet } from './sheets'
 import { useSnackbar } from './snackbar'
@@ -40,8 +41,6 @@ export interface ImportProgress {
  */
 const files = shallowRef<ReadonlySet<string> | null>(null)
 const progress = shallowRef<ImportProgress | null>(null)
-/** Vero mentre un import è in corso: un secondo non parte. */
-const busy = shallowRef(false)
 
 /** I file in corso di copia, dall'inizio della copia alla nascita della scheda: non hanno ancora una scheda, ma non sono avanzi. */
 const copying = new Set<string>()
@@ -117,9 +116,9 @@ const percent = (fraction: number): ImportProgress => ({ label: `${Math.round(fr
 
 /** Importa un PDF dove dice `target`: lo copia mostrando l'avanzamento, ne conta le pagine e solo allora nasce la scheda (spec Leggere §7.3). */
 async function importPdf(repo: Repo, file: File, target: ImportTarget): Promise<void> {
-  if (busy.value) return
-  busy.value = true
   const snackbar = useSnackbar()
+  const free = useBusy().claim('import')
+  if (!free) return snackbar.show(useBusy().text())
   try {
     await store(repo, fromFile(file), 'pdf', f => (progress.value = percent(f)), async base => {
       const pdf = await openPdf(await documentSource(base.fileName))
@@ -132,8 +131,8 @@ async function importPdf(repo: Repo, file: File, target: ImportTarget): Promise<
     console.error(err)
     snackbar.show(err instanceof PdfPasswordError ? 'Questo PDF è protetto da password.' : 'Importazione non riuscita.')
   } finally {
-    busy.value = false
     progress.value = null
+    free()
   }
 }
 
@@ -327,11 +326,15 @@ const withUnchecked = (text: string, unchecked: string[]): string => (unchecked.
 /** Gli errori che hanno già un messaggio per l'utente. */
 const TOLD = [ImageRefusedError, AudioRefusedError, VideoRefusedError, ImportStopped]
 
-/** Importa i file scelti dove dice `target`. Con un import già in corso non fa niente. */
+/** Importa i file scelti dove dice `target`. Con un altro lavoro in corso (busy.ts) lo dice e basta. */
 async function importMedia<F extends { name: string }>(media: MediaImport<F>, repo: Repo, files: F[], target: ImportTarget): Promise<void> {
   const release = () => files.forEach(f => media.release?.(f))
-  if (busy.value || files.length === 0) return release()
-  busy.value = true
+  if (files.length === 0) return release()
+  const free = useBusy().claim('import')
+  if (!free) {
+    useSnackbar().show(useBusy().text())
+    return release()
+  }
   const stop = new AbortController()
   const cancel = media.cancellable ? { cancel: () => stop.abort() } : {}
   const job: Job = { signal: stop.signal, report: p => (progress.value = { ...p, ...cancel }) }
@@ -345,8 +348,8 @@ async function importMedia<F extends { name: string }>(media: MediaImport<F>, re
     if (!(err instanceof ImportStopped)) console.error(err)
     useSnackbar().show(TOLD.some(known => err instanceof known) ? (err as Error).message : 'Importazione non riuscita.')
   } finally {
-    busy.value = false
     progress.value = null
+    free()
     release()
   }
 }
@@ -356,7 +359,6 @@ export function useMediaImport() {
   return {
     files: files as Readonly<Ref<ReadonlySet<string> | null>>,
     progress: readonly(progress),
-    busy: readonly(busy),
     refresh,
     importPdf,
     importImages: (repo: Repo, files: File[], target: ImportTarget) => importMedia(IMAGES, repo, files, target),

@@ -5,6 +5,7 @@
  */
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { copyToPrivate, deleteDocuments, listDocumentFiles, pickPdf } from '../../src/platform/documentFiles'
+import { useBusy } from '../../src/ui/busy'
 import { useLayers } from '../../src/ui/layers'
 import { useMediaImport } from '../../src/ui/mediaImport'
 import { useSnackbar } from '../../src/ui/snackbar'
@@ -115,7 +116,7 @@ test('se la copia fallisce il suo file si cancella, e non resta segnato', async 
   await media.importPdf(repo, new File(['%PDF-1.4'], 'Reti.pdf'), { categoryId: null, reserved: false })
   const [[[nome]]] = vi.mocked(deleteDocuments).mock.calls
   expect(env.presenti).toEqual([])
-  expect(media.busy.value).toBe(false)
+  expect(useBusy().work.value).toBeNull()
   // se quel file ricomparisse, sarebbe di nuovo un avanzo da togliere
   env.presenti = [nome]
   await media.refresh(repo)

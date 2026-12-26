@@ -6,6 +6,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 |---|---|
 | `screens/` | Le schermate intere: Giornata, Più avanti, Note, Archivio, Esporta, Impostazioni, Cestino. |
 | `components/` | I pezzi riusati dalle schermate: righe, liste, tab, menù, pannelli, dialog, snackbar. |
+| `busy.ts` | Un lavoro lungo alla volta: import di file, import dei dati, backup e ripristino si escludono, e chi non può cominciare dice perché. |
 | `bootstrap.ts` | I passi dell'avvio, uno dopo l'altro: categorie predefinite, pulizia del Cestino, riporto, pulizia dell'Archivio (il riporto prima, così le task non finite non finiscono nel Cestino), e la cancellazione dei file dei PDF che il Cestino ha appena svuotato. |
 | `repo.ts` | Rende il repository del database disponibile a tutti i componenti (`useRepo()`). |
 | `layers.ts` | La pila dei livelli aperti (menù, pannello, pannello della categoria, dialog, schermate): Indietro chiude sempre quello in cima. |

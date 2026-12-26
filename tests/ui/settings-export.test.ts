@@ -8,6 +8,7 @@ import { nextTick } from 'vue'
 import { enableAutoUnmount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { toJson } from '../../src/core/export/backup'
 import { saveAndShare } from '../../src/platform/files'
+import { useBusy } from '../../src/ui/busy'
 import { useLayers } from '../../src/ui/layers'
 import { useSnackbar } from '../../src/ui/snackbar'
 import { freshRepo, putImageRow, putTask } from '../db/helpers'
@@ -178,6 +179,32 @@ describe('Impostazioni', () => {
     await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Il file è danneggiato.'))
     expect(stack()).toEqual(['settings'])
     expect((await repo.exportData()).tasks.length).toBe(before)
+  })
+
+  test('con un import di file in corso il backup non si importa, e si dice perché (I1)', async () => {
+    const other = await freshRepo()
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    const free = useBusy().claim('import')!
+    await chooseFile(wrapper, toJson(await other.repo.exportData()))
+    await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain("Un'importazione è già in corso."))
+    expect(stack()).toEqual(['settings'])
+    free()
+  })
+
+  test('finché la domanda di «Importa backup» è aperta nessun altro import comincia, e poi sì', async () => {
+    const other = await freshRepo()
+    const { wrapper } = await mountApp()
+    await openFromMenu(wrapper, 'Impostazioni')
+    await chooseFile(wrapper, toJson(await other.repo.exportData()))
+    await vi.waitFor(() => expect(stack()).toEqual(['settings', 'dialog']))
+    expect(useBusy().claim('import')).toBeNull()
+    await byText(dialog(wrapper), 'button', 'Annulla').trigger('click')
+    await vi.waitFor(() => expect(useBusy().work.value).toBeNull())
+    // Anche un file rotto libera il posto.
+    await chooseFile(wrapper, '{')
+    await vi.waitFor(() => expect(wrapper.get('.snackbar').text()).toContain('Il file è danneggiato.'))
+    expect(useBusy().work.value).toBeNull()
   })
 })
 

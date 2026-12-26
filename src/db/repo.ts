@@ -4,7 +4,7 @@
  * Lo crea main.ts; l'interfaccia lo prende con useRepo() (ui/repo.ts).
  */
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
-import { type BackupData, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
+import { type BackupData, LOCAL_SETTINGS, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
@@ -680,6 +680,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
      * telefono nomina ancora gli stessi file, e nessun documento deve andare perso.
      * I documenti che nel backup sono nel Cestino ripartono da 30 giorni interi: con la data di allora la pulizia che segue
      * l'import cancellerebbe subito il file di un documento che intanto era stato ripristinato (spec Immagini §8).
+     * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) non si toccano: tra loro c'è la cartella di backup.
      * Un file che su questo telefono è riservato lo resta, anche se il backup è più vecchio: il file è già qui, e si aprirebbe senza impronta.
      */
     async importData(data: BackupData): Promise<string[]> {
@@ -687,14 +688,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const present = await db.documents.toArray()
         const prima = present.map(d => d.fileName)
         const riservati = new Set(present.filter(d => d.reserved).map(d => d.fileName))
-        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear(), db.settings.clear()])
+        await Promise.all([db.categories.clear(), db.tasks.clear(), db.entries.clear(), db.notes.clear(), db.documents.clear()])
+        await db.settings.filter(s => !LOCAL_SETTINGS.includes(s.key)).delete()
         await db.categories.bulkAdd(data.categories)
         await db.tasks.bulkAdd(data.tasks)
         await db.entries.bulkAdd(data.entries)
         await db.notes.bulkAdd(data.notes)
         const t = now()
         await db.documents.bulkAdd(data.documents.map(d => ({ ...d, deletedAt: d.deletedAt === null ? null : t, reserved: d.reserved || riservati.has(d.fileName) })))
-        await db.settings.bulkAdd(data.settings)
+        await db.settings.bulkAdd(portableSettings(data.settings))
         const nominati = new Set(data.documents.map(d => d.fileName))
         return prima.filter(f => !nominati.has(f))
       })

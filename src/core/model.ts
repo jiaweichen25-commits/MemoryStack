@@ -147,9 +147,10 @@ export type NoteSummary = Omit<Note, 'text'> & { preview: string }
 
 /**
  * Le impostazioni salvate: giorno dell'ultimo riporto, ora dell'ultimo backup JSON, pulizia automatica dell'Archivio,
- * orario degli avvisi ('HH:MM') e se il dialog di «Non disturbare» è già comparso (questa non va nel backup).
+ * orario degli avvisi ('HH:MM'); e quelle che restano sul telefono: se il dialog di «Non disturbare» è già comparso, cosa c'è nella
+ * cartella di backup (il diario, core/folderPlan.ts) e quando è stata aggiornata.
  */
-export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean' | 'reminderTime' | 'dndPromptShown'
+export type SettingKey = 'lastRolloverDate' | 'lastBackupAt' | 'archiveAutoClean' | 'reminderTime' | 'dndPromptShown' | 'folderJournal' | 'lastFolderBackupAt'
 
 /** Una riga della tabella delle impostazioni. */
 export interface Setting {

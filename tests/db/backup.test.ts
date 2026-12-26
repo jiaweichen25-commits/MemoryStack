@@ -3,7 +3,7 @@
  * tutti i dati, che arrivano identici. Un file sbagliato (JSON rotto, di un'altra app, di una versione
  * più nuova o con tabelle mancanti) è rifiutato con un messaggio chiaro e i dati restano intatti (Review Focus 3).
  */
-import { type BackupData, parseBackup, SCHEMA_VERSION, toJson } from '../../src/core/export/backup'
+import { type BackupData, BackupError, parseBackup, SCHEMA_VERSION, toJson } from '../../src/core/export/backup'
 import { audioRow, docRow, freshRepo, imageRow, putEntry, putImageRow, putTask, videoRow } from './helpers'
 
 // l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi
@@ -271,4 +271,33 @@ test('un backup 8 si legge uguale: file riservati e categorie non cambiano', () 
   expect(parsed.schemaVersion).toBe(9)
   expect(parsed.documents).toEqual(documents)
   expect(parsed.categories).toEqual(categories)
+})
+
+test('importData tiene le impostazioni che restano sul telefono, e sostituisce le altre (M2)', async () => {
+  const { repo } = await freshRepo()
+  await repo.setSetting('dndPromptShown', true)
+  await repo.setSetting('folderJournal', { folderId: 'f' })
+  await repo.setSetting('lastFolderBackupAt', 5)
+  await repo.setSetting('reminderTime', '07:00')
+  await repo.setSetting('archiveAutoClean', '1y')
+  await repo.importData({ ...emptyBackup, settings: [{ key: 'archiveAutoClean', value: '3m' }] })
+  expect(await repo.getSetting('dndPromptShown', false)).toBe(true)
+  expect(await repo.getSetting('folderJournal', null)).toEqual({ folderId: 'f' })
+  expect(await repo.getSetting('lastFolderBackupAt', null)).toBe(5)
+  expect(await repo.getSetting('archiveAutoClean', 'off')).toBe('3m')
+  expect(await repo.getSetting('reminderTime', 'nessuno')).toBe('nessuno')
+})
+
+test('il diario della cartella e la sua data non escono con il backup', async () => {
+  const { repo } = await freshRepo()
+  await repo.setSetting('folderJournal', { folderId: 'f' })
+  await repo.setSetting('lastFolderBackupAt', 5)
+  await repo.setSetting('archiveAutoClean', '3m')
+  expect((await repo.exportData()).settings.map(s => s.key)).toEqual(['archiveAutoClean'])
+})
+
+test('SessionTracker.json di una cartella di backup non si importa da solo', () => {
+  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker-cartella', format: 1 }))).toThrow(
+    new BackupError('Questo file fa parte di una cartella di backup: usa Backup → Ripristina.'),
+  )
 })

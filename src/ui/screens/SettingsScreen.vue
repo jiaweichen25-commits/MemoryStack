@@ -14,6 +14,7 @@ import { dndAllowed, notificationsAllowed, openDndSettings, openNotificationSett
 import { bootstrap } from '../bootstrap'
 import IconColorPicker from '../components/IconColorPicker.vue'
 import TopBar from '../components/TopBar.vue'
+import { useBusy } from '../busy'
 import { useConfirm } from '../confirm'
 import { useLayers } from '../layers'
 import { DEFAULT_REMINDER_TIME } from '../reminderSync'
@@ -35,6 +36,7 @@ const repo = useRepo()
 const layers = useLayers()
 const snackbar = useSnackbar()
 const confirm = useConfirm()
+const busy = useBusy()
 const player = usePlayer()
 // Id unici per i pulsanti radio: il nome comune del gruppo e l'id del titolo che lo descrive (aria-labelledby).
 const cleanName = useId()
@@ -97,7 +99,10 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-/** Legge il file scelto; uno non valido viene rifiutato con il motivo, uno valido sostituisce tutto dopo una conferma. */
+/**
+ * Legge il file scelto; uno non valido viene rifiutato con il motivo, uno valido sostituisce tutto dopo una conferma.
+ * Non parte con un altro lavoro in corso, e finché non ha finito non ne comincia uno: la conferma conta i file che si perderebbero.
+ */
 async function importFile(e: Event): Promise<void> {
   // L'evento arriva dal campo file nascosto nella riga "Scegli un file JSON".
   const input = e.target as HTMLInputElement
@@ -105,6 +110,17 @@ async function importFile(e: Event): Promise<void> {
   // Svuota il campo, così si può scegliere di nuovo lo stesso file.
   input.value = ''
   if (!file) return
+  const free = busy.claim('json')
+  if (!free) return snackbar.show(busy.text())
+  try {
+    await importData(file)
+  } finally {
+    free()
+  }
+}
+
+/** Il lavoro di importFile, con il posto già preso. */
+async function importData(file: File): Promise<void> {
   let data
   try {
     data = parseBackup(await file.text())

@@ -29,9 +29,9 @@ const isLoaded = (doc: AudioDocument): boolean => doc.id === loadedId.value
 /** Vero mentre il selettore del telefono è aperto. Sta qui e non in mediaImport.ts: se Android lo chiude senza avvisare, riaprire la schermata sblocca il «+». */
 const choosing = shallowRef(false)
 
-/** Il «+»: fa scegliere uno o più audio e li importa dove dice `target`. Con un import già in corso non fa niente. */
+/** Il «+»: fa scegliere uno o più audio e li importa dove dice `target`. Con un altro lavoro in corso lo dice MediaList. */
 async function importAudio(target: ImportTarget): Promise<void> {
-  if (choosing.value || media.busy.value) return
+  if (choosing.value) return
   choosing.value = true
   let files: File[]
   try {
