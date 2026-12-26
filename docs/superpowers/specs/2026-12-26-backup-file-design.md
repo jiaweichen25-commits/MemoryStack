@@ -1,7 +1,7 @@
 # SessionTracker 1.1 — Backup dei file
 
 - Data: 2026-12-26
-- Stato: bozza, da approvare insieme al mockup
+- Stato: approvata dall'utente il 2026-12-26, insieme al mockup
 - Parte da: `main` a `89c93a7`, cioè la v1, gli avvisi, Leggere, Immagini, Audio, Video e «Riservata». È l'ultima parte della 1.1.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta, da approvare con questa spec e con il mockup · **[misurato]** = visto in una prova, con il dispositivo indicato · **[documentazione]** = letto nelle pagine ufficiali · **[builder]** = scelta tecnica di chi progetta o costruisce · **[da provare]** = si conferma sul Pixel 8a
 - Mockup cliccabile: `mockup/backup.html`.
