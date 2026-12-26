@@ -45,10 +45,10 @@ test('il menù si apre col pulsante e si chiude col velo grigio e con Indietro',
   expect(drawerOpen(wrapper)).toBe(false)
 })
 
-test('voci del menù in ordine, con la data dell\'ultimo backup sotto Esporta', async () => {
+test('voci del menù in ordine, con la data dell\'ultimo backup sotto Backup', async () => {
   const { wrapper } = await mountApp()
-  expect(wrapper.findAll('.nav-item').map(navLabel)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Audio', 'Video', 'Esporta', 'Impostazioni'])
-  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  expect(wrapper.findAll('.nav-item').map(navLabel)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Audio', 'Video', 'Esporta', 'Backup', 'Impostazioni'])
+  const backup = () => navItem(wrapper, 'Backup').get('small')
   // Nei dati di esempio l'ultimo backup è di 3 giorni fa; la data arriva dal database, quindi vi.waitFor riprova finché c'è.
   await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: 3 giorni fa'))
   expect(backup().classes()).not.toContain('stale')
@@ -57,7 +57,7 @@ test('voci del menù in ordine, con la data dell\'ultimo backup sotto Esporta', 
 test('senza backup la scritta è evidenziata, e si aggiorna dopo un backup', async () => {
   // Nessun dato di esempio, quindi nessun backup.
   const { wrapper, repo } = await mountApp(async () => {})
-  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  const backup = () => navItem(wrapper, 'Backup').get('small')
   // la risposta del database arriva dopo il montaggio: si aspetta la scritta vera
   await vi.waitFor(() => expect(backup().text()).toBe('Nessun backup ancora'))
   expect(backup().classes()).toContain('stale')
@@ -174,7 +174,7 @@ test('useLiveQuery segue il database e smette all\'unmount', async () => {
 
 test('nel menù, finché la data del backup non arriva, non compare "Nessun backup ancora"', async () => {
   const { wrapper } = await mountApp()
-  const backup = () => navItem(wrapper, 'Esporta').get('small')
+  const backup = () => navItem(wrapper, 'Backup').get('small')
   expect(backup().text()).toBe('')
   expect(backup().classes()).not.toContain('stale')
   await vi.waitFor(() => expect(backup().text()).toBe('Ultimo backup: 3 giorni fa'))

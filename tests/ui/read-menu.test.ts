@@ -17,7 +17,7 @@ const voci = (w: VueWrapper) => w.findAll('.nav-item').map(i => i.get('.nav-labe
 test('il menù ha Leggere, Immagini, Audio e Video tra Archivio ed Esporta', async () => {
   const { wrapper } = await mountApp()
   await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Audio', 'Video', 'Esporta', 'Impostazioni'])
+  expect(voci(wrapper)).toEqual(['Giornata', 'Più avanti', 'Note', 'Archivio', 'Leggere', 'Immagini', 'Audio', 'Video', 'Esporta', 'Backup', 'Impostazioni'])
 })
 
 test('il gruppo dei media ha un divisore sopra e uno sotto', async () => {

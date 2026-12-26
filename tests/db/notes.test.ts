@@ -3,7 +3,7 @@
  * L'elenco non porta mai il testo di una nota riservata; la nota intera si legge una alla volta, con getNote.
  */
 import type { NewNote } from '../../src/db/repo'
-import { freshRepo } from './helpers'
+import { freshRepo, putNoteRow } from './helpers'
 
 /** Una nota nuova come la compila il pannello: di base senza titolo, con il testo 'Testo', senza categoria e non riservata. */
 const note = (over: Partial<NewNote> = {}): NewNote => ({ title: '', text: 'Testo', categoryId: null, reserved: false, ...over })
@@ -35,4 +35,12 @@ test('una nota eliminata non si legge con getNote', async () => {
   const n = await repo.addNote(note())
   await repo.deleteNote(n.id)
   expect(await repo.getNote(n.id)).toBeUndefined()
+})
+
+test('reservedNoteIds: solo le riservate, anche nel Cestino', async () => {
+  const { db, repo } = await freshRepo()
+  await putNoteRow(db, { id: 'a' })
+  await putNoteRow(db, { id: 'b', reserved: true })
+  await putNoteRow(db, { id: 'c', reserved: true, deletedAt: 5 })
+  expect((await repo.reservedNoteIds()).sort()).toEqual(['b', 'c'])
 })

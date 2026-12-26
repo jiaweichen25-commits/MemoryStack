@@ -263,8 +263,8 @@ describe('Esporta', () => {
     pressBack()
     await nextTick()
     await wrapper.get('[aria-label^="Apri il menù"]').trigger('click')
-    const exportItem = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Esporta')!
-    expect(exportItem.get('small').text()).toBe('Ultimo backup: oggi')
+    const backupItem = wrapper.findAll('.nav-item').find(i => i.get('.nav-label').element.firstChild?.textContent === 'Backup')!
+    expect(backupItem.get('small').text()).toBe('Ultimo backup: oggi')
   })
 
   test('se la condivisione non va a buon fine, il backup non risulta fatto', async () => {

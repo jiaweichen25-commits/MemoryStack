@@ -1,6 +1,6 @@
 <!--
   Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini, Audio e Video (il gruppo dei media, tra due divisori),
-  Esporta (con la data dell'ultimo backup) e Impostazioni in basso.
+  Esporta, Backup (con la data dell'ultimo e cosa manca) e Impostazioni in basso.
   Lo monta App.vue sul livello 'drawer'; la voce scelta torna ad App.vue, che apre la schermata.
 -->
 <script setup lang="ts">
@@ -16,13 +16,13 @@ const { open, current, soon, backup } = defineProps<{
   current: Destination
   /** Pallino rosso su Più avanti: una scadenza entro 7 giorni o già passata. */
   soon: boolean
-  /** La riga sotto Esporta ("Ultimo backup: …"); `stale` la colora quando il backup manca o è vecchio. */
+  /** La riga sotto Backup ("Ultimo backup: … · 2 file nuovi", "Backup in corso… 40%"); `stale` la colora quando il backup manca o è vecchio. */
   backup: { text: string; stale: boolean }
 }>()
 /** `go`: l'utente ha toccato una voce. */
 const emit = defineEmits<{ go: [dest: Destination] }>()
 
-/** Le voci principali; Esporta e Impostazioni sono a parte nel template, perché hanno un aspetto diverso. L'icona 'later' è LaterIcon (spunta con freccia). */
+/** Le voci principali; Esporta, Backup e Impostazioni sono a parte nel template, perché hanno un aspetto diverso. L'icona 'later' è LaterIcon (spunta con freccia). */
 const MAIN: ReadonlyArray<{ dest: Destination; icon: string; label: string }> = [
   { dest: 'day', icon: 'task_alt', label: 'Giornata' },
   { dest: 'later', icon: 'later', label: 'Più avanti' },
@@ -41,6 +41,7 @@ const MEDIA: ReadonlyArray<{ dest: Destination; icon: string; label: string }> =
 const mainItems = computed(() => MAIN.map(item => ({ ...item, active: current === item.dest, badge: item.dest === 'later' && soon })))
 const mediaItems = computed(() => MEDIA.map(item => ({ ...item, active: current === item.dest })))
 const exportActive = computed(() => current === 'export')
+const backupActive = computed(() => current === 'backup')
 const settingsActive = computed(() => current === 'settings')
 
 /* Il fuoco entra nel menù quando si apre e torna dov'era quando si chiude. */
@@ -88,7 +89,10 @@ watch(
     </button>
     <div class="divider" role="separator"></div>
     <button class="nav-item" :class="{ active: exportActive }" :aria-current="exportActive ? 'page' : undefined" @click="emit('go', 'export')">
-      <span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta<small :class="{ stale: backup.stale }">{{ backup.text }}</small></span>
+      <span class="ms" aria-hidden="true">ios_share</span><span class="nav-label">Esporta</span>
+    </button>
+    <button class="nav-item" :class="{ active: backupActive }" :aria-current="backupActive ? 'page' : undefined" @click="emit('go', 'backup')">
+      <span class="ms" aria-hidden="true">folder_copy</span><span class="nav-label">Backup<small :class="{ stale: backup.stale }">{{ backup.text }}</small></span>
     </button>
     <div class="grow"></div>
     <button class="nav-item" :class="{ active: settingsActive }" :aria-current="settingsActive ? 'page' : undefined" @click="emit('go', 'settings')">

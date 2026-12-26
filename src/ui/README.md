@@ -4,7 +4,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 
 | File o cartella | Cosa contiene |
 |---|---|
-| `screens/` | Le schermate intere: Giornata, Più avanti, Note, Archivio, Esporta, Impostazioni, Cestino. |
+| `screens/` | Le schermate intere: Giornata, Più avanti, Note, Archivio, Esporta, Backup, Impostazioni, Cestino. |
 | `components/` | I pezzi riusati dalle schermate: righe, liste, tab, menù, pannelli, dialog, snackbar. |
 | `busy.ts` | Un lavoro lungo alla volta: import di file, import dei dati, backup e ripristino si escludono, e chi non può cominciare dice perché. |
 | `bootstrap.ts` | I passi dell'avvio, uno dopo l'altro: categorie predefinite, pulizia del Cestino, riporto, pulizia dell'Archivio (il riporto prima, così le task non finite non finiscono nel Cestino), e la cancellazione dei file dei PDF che il Cestino ha appena svuotato. |
@@ -18,7 +18,9 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
+| `folderBackup.ts` | Il backup nella cartella, uno per tutta l'app: quale cartella è e se risponde, il lavoro in corso, la scelta, la password, la scritta del menù, e l'avviso se qualcosa di già copiato diventa riservato. |
 | `folderUpdate.ts` | «Aggiorna backup»: porta nella cartella i file che mancano, poi i riservati cifrati, poi l'indice, e solo alla fine rinomina e toglie. Fermandosi in qualunque punto la cartella resta buona. |
+| `passwordSheet.ts` | Il pannello della password del backup: ne fa creare una nuova o chiede quella di prima; chiuderlo in qualunque modo vale come «Annulla». |
 | `mediaImport.ts` | L'import di PDF, immagini e audio e i file presenti nella cartella privata, fuori dalle schermate: una copia continua anche uscendo. Cancella i file che nessuna scheda nomina, ma non quelli in corso di copia. Per i video controlla lo spazio prima di cominciare, l'originale prima di copiarlo e la copia prima di farne una scheda, e si può annullare. |
 | `reader.ts` | Quale PDF sta leggendo il lettore: `open(id)` apre il livello 'reader' su quel PDF. |
 | `viewer.ts` | Quali immagini sta scorrendo lo schermo intero e da quale parte: `open(items, start, reserved)` le fissa e apre il livello 'viewer'. |

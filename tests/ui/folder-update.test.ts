@@ -410,3 +410,14 @@ test('l\'avanzamento: il nome di un riservato non si dice, e la parte fatta cres
   expect(told).toContainEqual({ text: 'Copio un file riservato…', count: '2 di 2', fraction: 0.625 })
   expect(fake.awake).toBe(false)
 })
+
+test('password cambiata, ma app chiusa prima di segnarlo: vale quella nella cartella', async () => {
+  const { fake, add, update, index, journal } = await setup()
+  await add('Segreto', { reserved: true })
+  await update()
+  const lock = await fake.folder.changePassword(index().lock!.keyId, 'gatto verde')
+  fake.write(INDEX, JSON.stringify({ ...index(), lock }))
+  await update()
+  expect(index().lock).toEqual(lock)
+  expect((await journal()).lock).toEqual(lock)
+})

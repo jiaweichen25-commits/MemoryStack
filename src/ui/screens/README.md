@@ -17,5 +17,6 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | `VideoPlayerScreen.vue` | Il lettore di un video e il suo schermo intero, che è la stessa schermata con un altro aspetto: i tocchi sul video (ferma e riparte, 2× tenendo premuto), i comandi che spariscono, l'orientamento, «Riservata». | Un tocco su un video dell'elenco. |
 | `PlayerScreen.vue` | Il lettore di un audio, sopra qualunque schermata; uscendo l'audio continua. Con un audio riservato protegge lo schermo. | Audio → un tocco su un audio. |
 | `ExportScreen.vue` | Export in PDF, CSV o backup JSON, da condividere o salvare. Il backup chiede impronta o PIN se contiene qualcosa di riservato. | Menù → Esporta. |
+| `BackupScreen.vue` | La cartella di backup: quando è stata aggiornata, cosa manca, «Aggiorna backup» con l'avanzamento e «Annulla», cosa è andato storto, la password. | Menù → Backup. |
 | `SettingsScreen.vue` | Avvisi (orario, «Non disturbare», notifiche spente), Cestino, import di un backup, pulizia automatica dell'Archivio, versione dell'app. | Menù → Impostazioni. |
 | `TrashScreen.vue` | Gli elementi eliminati, ognuno con l'icona del suo tipo, da ripristinare o eliminare per sempre. | Impostazioni → Apri il Cestino. |

@@ -7,13 +7,13 @@
 import { readonly, ref } from 'vue'
 import { popBackEntries, pushBackEntry } from '../platform/backButton'
 
-/** Tutto ciò che si apre sopra la giornata e si chiude con Indietro; nella pila, quello in cima è l'ultimo. 'categorySheet' è il pannello della categoria, che si apre sopra quello della task o della nota; 'watchFull' è lo schermo intero del lettore dei video ('watch'), che è la stessa schermata con un altro aspetto. */
-export type LayerName = 'drawer' | 'sheet' | 'categorySheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'archiveDay' | 'read' | 'reader' | 'images' | 'viewer' | 'audio' | 'player' | 'video' | 'watch' | 'watchFull' | 'export' | 'settings' | 'trash'
+/** Tutto ciò che si apre sopra la giornata e si chiude con Indietro; nella pila, quello in cima è l'ultimo. 'categorySheet' è il pannello della categoria, che si apre sopra quello della task o della nota; 'passwordSheet' è quello della password del backup; 'watchFull' è lo schermo intero del lettore dei video ('watch'), che è la stessa schermata con un altro aspetto. */
+export type LayerName = 'drawer' | 'sheet' | 'categorySheet' | 'dialog' | 'later' | 'notes' | 'archive' | 'archiveDay' | 'read' | 'reader' | 'images' | 'viewer' | 'audio' | 'player' | 'video' | 'watch' | 'watchFull' | 'export' | 'backup' | 'passwordSheet' | 'settings' | 'trash'
 
 /** Dove porta il menù: la giornata, o una schermata intera che si apre sopra di lei. */
-export type Destination = 'day' | 'later' | 'notes' | 'archive' | 'read' | 'images' | 'audio' | 'video' | 'export' | 'settings'
+export type Destination = 'day' | 'later' | 'notes' | 'archive' | 'read' | 'images' | 'audio' | 'video' | 'export' | 'backup' | 'settings'
 
-const DESTINATIONS: readonly LayerName[] = ['later', 'notes', 'archive', 'read', 'images', 'audio', 'video', 'export', 'settings']
+const DESTINATIONS: readonly LayerName[] = ['later', 'notes', 'archive', 'read', 'images', 'audio', 'video', 'export', 'backup', 'settings']
 /** Vero per i livelli che sono voci del menù. */
 export const isDestination = (n: LayerName): n is Exclude<Destination, 'day'> => DESTINATIONS.includes(n)
 

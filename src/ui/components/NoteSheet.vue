@@ -6,6 +6,7 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import type { Note } from '../../core/model'
+import { warnIfPlain } from '../folderBackup'
 import { useLayers } from '../layers'
 import { reducedMotion } from '../motion'
 import { useRepo } from '../repo'
@@ -82,8 +83,9 @@ async function save(force = false): Promise<void> {
   if (!canSave.value) return
   const input = { title: title.value.trim(), text: text.value.trim(), categoryId: noteCategory.value, reserved: reserved.value }
   emit('close', force)
-  if (noteId) await repo.updateNote(noteId, input)
-  else await repo.addNote(input)
+  if (!noteId) return void (await repo.addNote(input))
+  await repo.updateNote(noteId, input)
+  if (input.reserved && !loaded.value?.reserved) await warnIfPlain(repo, noteId)
 }
 
 /** Elimina senza chiedere: la nota va nel Cestino e la snackbar offre "Annulla". */

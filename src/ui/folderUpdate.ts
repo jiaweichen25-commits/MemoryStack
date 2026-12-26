@@ -123,6 +123,8 @@ async function run(repo: Repo, folder: BackupFolder, hooks: UpdateHooks): Promis
   if (index && (index.folderId !== saved?.folderId || index.writerId !== saved.writerId)) return { kind: 'foreign', index }
   if (index && hasContent(index) && (await repo.isEmpty())) return { kind: 'emptyApp', index }
   let journal = saved ?? newJournal()
+  // Con la stessa chiave il lucchetto buono è quello della cartella: l'app può essersi chiusa cambiando la password, prima di segnarlo nel diario.
+  if (index?.lock && index.lock.keyId === journal.lock?.keyId) journal = { ...journal, lock: index.lock }
   const save = (over: Partial<FolderJournal>): Promise<void> => {
     journal = { ...journal, ...over }
     return repo.setSetting('folderJournal', journal)

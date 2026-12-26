@@ -506,6 +506,11 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return (await db.notes.orderBy('createdAt').reverse().toArray()).filter(alive).map(({ text, ...rest }) => ({ ...rest, preview: rest.reserved ? '' : text }))
     },
 
+    /** Gli id di tutte le note riservate, anche nel Cestino: per il conto di ciò che nella cartella di backup è ancora da proteggere. */
+    async reservedNoteIds(): Promise<string[]> {
+      return (await db.notes.toArray()).filter(n => n.reserved).map(n => n.id)
+    },
+
     /** Una nota intera, se non è eliminata. Per una nota riservata l'interfaccia la chiede solo dopo impronta o PIN. */
     async getNote(id: string): Promise<Note | undefined> {
       const note = await db.notes.get(id)

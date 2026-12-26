@@ -208,6 +208,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .act.danger,.act.danger .ms{color:var(--error)}
 .act::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
 .act:hover::before{opacity:.08}
+.sheet-text{margin:-8px 8px 20px;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
 .sheet-foot{display:flex;justify-content:flex-end;gap:8px;padding:4px 8px 8px}
 .btn{position:relative;height:40px;padding:0 24px;border-radius:20px;font:500 14px/20px Roboto;letter-spacing:.1px}
 .btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s}
@@ -218,6 +219,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
 .btn.filled::before{background:var(--on-primary)}
 .btn:disabled{background:color-mix(in srgb,var(--on-surface) 12%,transparent);color:color-mix(in srgb,var(--on-surface) 38%,transparent);cursor:default}
 .btn.text:disabled{background:none}
+.btn.wide{display:block;margin:-8px 0 8px}
 .btn:disabled::before{display:none}
 /* .dp: il dialog per scegliere la data (DatePickerDialog) */
 .dp{position:absolute;left:50%;top:50%;z-index:31;width:328px;max-width:calc(100% - 32px);background:var(--surface-c-high);border-radius:28px;transform:translate(-50%,-50%) scale(.92);opacity:0;visibility:hidden;transition:transform .2s var(--ease-std),opacity .15s,visibility 0s linear .2s}

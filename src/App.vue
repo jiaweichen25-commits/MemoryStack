@@ -1,11 +1,12 @@
 <!--
   Il componente radice, montato da main.ts. Mostra la giornata e, sopra, le schermate aperte dal menù
-  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Video, Esporta, Impostazioni, Cestino), poi la barretta dell'audio, snackbar, menù, pannelli e dialog di conferma.
+  (Più avanti, Note, Archivio, Leggere, Immagini, Audio, Video, Esporta, Backup, Impostazioni, Cestino), poi la barretta dell'audio, snackbar, menù, pannelli e dialog di conferma.
   Solo il livello in cima riceve l'input (gli altri sono inert) e Indietro chiude il livello in cima.
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { backupLabel, fromKey, isSoon } from './core/dates'
+import { folderLabel } from './core/folderPlan'
 import { onBack } from './platform/backButton'
 import CategorySheet from './ui/components/CategorySheet.vue'
 import ConfirmDialog from './ui/components/ConfirmDialog.vue'
@@ -13,14 +14,18 @@ import MiniPlayer from './ui/components/MiniPlayer.vue'
 import NavDrawer from './ui/components/NavDrawer.vue'
 import DocumentSheet from './ui/components/DocumentSheet.vue'
 import NoteSheet from './ui/components/NoteSheet.vue'
+import PasswordSheet from './ui/components/PasswordSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
+import { useFolderBackup, useFolderStatus } from './ui/folderBackup'
 import { type Destination, isDestination, isScreen, type ScreenLayer, useLayers } from './ui/layers'
+import { usePasswordSheet } from './ui/passwordSheet'
 import { usePlayer, usePlayerSync } from './ui/player'
 import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
 import AudioScreen from './ui/screens/AudioScreen.vue'
+import BackupScreen from './ui/screens/BackupScreen.vue'
 import DayScreen from './ui/screens/DayScreen.vue'
 import ExportScreen from './ui/screens/ExportScreen.vue'
 import ImageViewerScreen from './ui/screens/ImageViewerScreen.vue'
@@ -64,9 +69,15 @@ const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), undefined as number | null | undefined)
 const soon = computed(() => laterDues.value.some(due => isSoon(due, today.value)))
 // fromKey(today) al posto di new Date(): così la scritta si aggiorna anche quando cambia il giorno.
-const backup = computed(() =>
-  lastBackupAt.value === undefined ? { text: '', stale: false } : backupLabel(lastBackupAt.value, fromKey(today.value)),
-)
+const { job: folderJob } = useFolderBackup()
+const folderStatus = useFolderStatus(repo)
+/** Durante un lavoro sulla cartella dice a che punto è; con una cartella vale lei, senza vale l'ultimo JSON. */
+const backup = computed(() => {
+  if (folderJob.value) return { text: `${folderJob.value.title} ${Math.round(folderJob.value.fraction * 100)}%`, stale: false }
+  if (folderStatus.value === undefined || lastBackupAt.value === undefined) return { text: '', stale: false }
+  const now = fromKey(today.value)
+  return folderStatus.value ? folderLabel(folderStatus.value.last, folderStatus.value.counts, now) : backupLabel(lastBackupAt.value, now)
+})
 
 /** La schermata che il menù segna come attuale: l'ultima aperta dal menù, oppure la giornata. */
 // Il PDF aperto nel lettore (schermata 'reader').
@@ -79,7 +90,7 @@ const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].re
 // Il velo scuro sta sotto menù e pannello e un tocco chiude il livello in cima (i dialog hanno il loro velo).
 // Con un livello aperto sopra, le schermate sotto diventano inert.
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
-const overlayOpen = computed(() => scrimShown.value || layers.isOpen('dialog'))
+const overlayOpen = computed(() => scrimShown.value || layers.isOpen('passwordSheet') || layers.isOpen('dialog'))
 // La barretta c'è finché un audio è caricato, tranne nel suo lettore, in quello dei video e a schermo intero (PDF e immagini).
 const { id: audioId } = usePlayer()
 const miniShown = computed(
@@ -129,6 +140,9 @@ watch(
 // Il pannello della categoria ha la sua richiesta: si apre sopra quello della task o della nota.
 const categorySheet = useCategorySheet()
 const categoryRequest = computed(() => categorySheet.request.value)
+// Il pannello della password del backup, con la sua richiesta (ui/passwordSheet.ts).
+const passwordSheet = usePasswordSheet()
+const passwordRequest = computed(() => passwordSheet.request.value)
 /** Il pannello della categoria ha finito: il chip che l'ha aperto riceve l'id della categoria creata (o null) e il pannello si chiude. */
 function onCategoryDone(createdId: string | null): void {
   categorySheet.done(createdId)
@@ -204,6 +218,9 @@ onUnmounted(() => offBack?.())
         <ExportScreen v-if="layers.isOpen('export')" :today="today" :inert="topScreen !== 'export'" />
       </Transition>
       <Transition name="screen">
+        <BackupScreen v-if="layers.isOpen('backup')" :today="today" :inert="topScreen !== 'backup'" />
+      </Transition>
+      <Transition name="screen">
         <SettingsScreen v-if="layers.isOpen('settings')" :inert="topScreen !== 'settings'" />
       </Transition>
       <Transition name="screen">
@@ -266,6 +283,15 @@ onUnmounted(() => offBack?.())
       :request="categoryRequest"
       :open="layers.isOpen('categorySheet')"
       @done="onCategoryDone"
+    />
+    <div class="scrim cat-scrim password-scrim" :class="{ show: layers.isOpen('passwordSheet') }" @click="layers.isOpen('passwordSheet') && layers.closeFrom('passwordSheet')"></div>
+    <PasswordSheet
+      v-if="passwordRequest"
+      :key="passwordRequest.id"
+      :mode="passwordRequest.mode"
+      :check="passwordRequest.check"
+      :open="layers.isOpen('passwordSheet')"
+      @answer="passwordSheet.answer"
     />
     <ConfirmDialog
       v-if="question"

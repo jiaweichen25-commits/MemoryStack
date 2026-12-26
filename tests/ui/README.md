@@ -21,6 +21,8 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `images-import.test.ts` | L'import delle immagini: una sola chiede nome e categoria, più d'una entrano da sole; rifiuti, copie fallite, uscita a metà. |
 | `images-screen.test.ts` | La schermata «Immagini»: anteprima, categoria e data nelle righe, chip, stati vuoti, «File mancante», e i due elenchi che non si mescolano. |
 | `video-screen.test.ts` | La schermata «Video»: la voce del menù con la pellicola mai riempita, anteprima, durata e data nelle righe, stati vuoti, «File mancante», il video riservato, «Modifica video» e il tocco che apre il lettore. |
+| `backup-screen.test.ts` | La schermata Backup: scelta della cartella, avanzamento, scritte che restano, cartella sparita o di un altro telefono, promemoria nel menù, lavori che si escludono. |
+| `backup-password.test.ts` | La password dei riservati: quando si chiede, il pannello, la chiave persa, «Non la ricordo», il cambio. |
 | `fakeFolder.ts` | Una cartella di backup in memoria: nomi che si scontrano come su Android, cifrati finti, e un punto a scelta in cui si spegne tutto. |
 | `folder-update.test.ts` | «Aggiorna backup»: cosa si copia, cifra, rinomina e toglie, le domande, gli errori, le modifiche fatte mentre copia. |
 | `folder-crash.test.ts` | L'aggiornamento interrotto in ogni punto, anche due volte di fila: la cartella resta ripristinabile e poi si sistema. |

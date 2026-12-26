@@ -79,7 +79,7 @@ async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
           <span class="ms" aria-hidden="true">backup</span>
           <span class="set-text">Backup completo (JSON)<small :class="{ stale: backup.stale }">{{ backup.text }}</small></span>
         </button>
-        <p class="set-note">Il backup JSON è l'unica copia dei tuoi dati fuori dal telefono: tienilo in un posto sicuro.</p>
+        <p class="set-note">Il JSON ha i dati ma non i file: per quelli c'è Backup, nel menù.</p>
       </div>
     </div>
   </section>
