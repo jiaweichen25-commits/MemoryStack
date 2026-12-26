@@ -7,14 +7,19 @@ import type { Take } from '../core/restore'
 import type { RestorePlan } from './folderRestore'
 import { useLayers } from './layers'
 
-export interface RestoreOffer {
+/** Il riepilogo; `damaged`: la parte riservata non si legge, e si può rimettere solo il resto. */
+export interface RestoreLook {
+  plan: RestorePlan
+  damaged: boolean
+}
+
+export interface RestoreOffer extends RestoreLook {
   /** Di quando è il backup. */
   at: number
-  plan: RestorePlan
   /** Ci sono dei riservati e sul telefono non c'è la chiave: serve la password. */
   locked: boolean
   /** Prova la password: il riepilogo con dentro anche i riservati, o null se non è quella. */
-  unlock: (password: string) => Promise<RestorePlan | null>
+  unlock: (password: string) => Promise<RestoreLook | null>
 }
 /** `sealed`: anche i riservati. */
 export type RestoreAnswer = { take: Take; sealed: boolean }

@@ -9,16 +9,17 @@ import type { Take } from '../../core/restore'
 import { differTitle, missingText, namesText } from '../../core/restoreText'
 import type { RestorePlan } from '../folderRestore'
 import { useRelock, useSecureScreen } from '../reserved'
-import type { RestoreAnswer } from '../restoreSheet'
+import type { RestoreAnswer, RestoreLook } from '../restoreSheet'
 import BottomSheet from './BottomSheet.vue'
 import PasswordField from './PasswordField.vue'
 
 /** Vedi RestoreOffer in ui/restoreSheet.ts. */
-const { at, plan, locked, unlock, open } = defineProps<{
+const { at, plan, damaged, locked, unlock, open } = defineProps<{
   at: number
   plan: RestorePlan
+  damaged: boolean
   locked: boolean
-  unlock: (password: string) => Promise<RestorePlan | null>
+  unlock: (password: string) => Promise<RestoreLook | null>
   open: boolean
 }>()
 const emit = defineEmits<{ answer: [value: RestoreAnswer | null] }>()
@@ -30,9 +31,10 @@ const take = shallowRef<Take>('app')
 const password = shallowRef('')
 const wrong = shallowRef(false)
 const trying = shallowRef(false)
-/** Il riepilogo con i riservati, dopo la password giusta. */
-const whole = shallowRef<RestorePlan | null>(null)
-const now = computed(() => whole.value ?? plan)
+/** Il riepilogo dopo la password giusta: con i riservati, se si leggono. */
+const whole = shallowRef<RestoreLook | null>(null)
+const now = computed(() => whole.value?.plan ?? plan)
+const ruined = computed(() => whole.value?.damaged ?? damaged)
 const needsPassword = computed(() => locked && whole.value === null)
 watch(password, () => (wrong.value = false))
 watch(
@@ -56,7 +58,7 @@ async function go(): Promise<void> {
         return
       }
       // Le cose diverse che prima non si potevano sapere si fanno vedere, prima di scegliere per loro.
-      const news = next.differ.length > plan.differ.length
+      const news = next.damaged || next.plan.differ.length > plan.differ.length
       whole.value = next
       if (news) return
     } catch (err) {
@@ -67,7 +69,7 @@ async function go(): Promise<void> {
       trying.value = false
     }
   }
-  emit('answer', { take: take.value, sealed: true })
+  emit('answer', { take: take.value, sealed: !ruined.value })
 }
 </script>
 
@@ -75,6 +77,7 @@ async function go(): Promise<void> {
   <BottomSheet :open="open" :labelledby="headingId">
     <h2 :id="headingId">Backup del {{ fullDate(at) }}</h2>
     <p class="sheet-text">{{ missingText(now.missing, now.empty) }}</p>
+    <p v-if="ruined" class="sheet-text" role="status">I riservati di questo backup sono rovinati: si può ripristinare solo il resto.</p>
     <form @submit.prevent="go">
       <template v-if="now.differ.length > 0">
         <div :id="differId" class="label">{{ differTitle(now.differ.length) }}</div>

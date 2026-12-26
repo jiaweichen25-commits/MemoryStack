@@ -304,6 +304,7 @@ onUnmounted(() => offBack?.())
       :key="restoreRequest.id"
       :at="restoreRequest.at"
       :plan="restoreRequest.plan"
+      :damaged="restoreRequest.damaged"
       :locked="restoreRequest.locked"
       :unlock="restoreRequest.unlock"
       :open="layers.isOpen('restoreSheet')"

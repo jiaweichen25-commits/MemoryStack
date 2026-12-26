@@ -38,6 +38,8 @@ export interface FolderJournal {
   /** Questa installazione dell'app: se nella cartella ha scritto un'altra, non ci si scrive sopra. */
   writerId: string
   lock: Lock | null
+  /** Il lucchetto che si sta mettendo nella cartella mentre si cambia la password. */
+  pendingLock?: Lock
   /** Id della scheda → il suo file nella cartella. */
   files: Record<string, IndexFile>
   /** I file che si stanno scrivendo: si segnano prima di crearli, così una copia rimasta da un'interruzione si riconosce e si toglie. */
@@ -129,13 +131,27 @@ export function settle(journal: FolderJournal, listed: Listed[]): { files: Recor
     const found = at(file.path, file.size) ?? (was === undefined ? undefined : at(was, file.size))
     if (found) files[id] = { ...file, path: found.path }
   }
+  const good = new Set(Object.values(files).map(f => pathKey(f.path)))
   const leftovers: FolderFile[] = []
   for (const file of journal.copying) {
     // La grandezza di un cifrato si sa solo a copia finita, ma il suo nome a caso non può essere di nessun altro.
-    const whole = file.keyId === undefined ? at(file.path, file.size) : byKey.get(pathKey(file.path))
+    // Se il diario lo dà per buono, a quel nome c'è già la copia finita, non un avanzo.
+    const whole = good.has(pathKey(file.path)) ? undefined : file.keyId === undefined ? at(file.path, file.size) : byKey.get(pathKey(file.path))
     for (const left of [byKey.get(pathKey(file.path + PARTIAL_SUFFIX)), whole]) if (left) leftovers.push({ ...file, ...left })
   }
   return { files, leftovers, cleanup: journal.cleanup.filter(f => at(f.path, f.size)) }
+}
+
+/**
+ * I file che un indice nostro nomina e il diario non conosce: succede se torna una copia vecchia della cartella. Vanno tolti, perché possono essere
+ * copie in chiaro di qualcosa che adesso è riservato. `named` viene dall'indice, `known` dal diario; si toglie comunque solo ciò che ha la stessa impronta.
+ */
+export function strangers(named: IndexFile[], known: IndexFile[], listed: Listed[]): FolderFile[] {
+  const id = (path: string, sha256: string) => `${sha256} ${pathKey(path)}`
+  const spread = (files: IndexFile[]): FolderFile[] => files.flatMap(({ was, ...file }) => (was === undefined ? [file] : [file, { ...file, path: was }]))
+  const ours = new Set(spread(known).map(f => id(f.path, f.sha256)))
+  const sizes = new Map(listed.map(l => [pathKey(l.path), l.size]))
+  return spread(named).filter(f => !ours.has(id(f.path, f.sha256)) && sizes.get(pathKey(f.path)) === f.size)
 }
 
 /** Un file da copiare. `replaces`: la sua copia di prima, da togliere quando questa è nell'indice. */

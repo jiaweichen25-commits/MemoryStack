@@ -6,6 +6,7 @@ import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { INDEX, readIndex } from '../../src/core/folderIndex'
 import type { FolderJournal } from '../../src/core/folderPlan'
 import type { SessionDb } from '../../src/db/schema'
+import { FolderError } from '../../src/platform/backupFolder'
 import { deleteDocuments } from '../../src/platform/documentFiles'
 import { useBusy } from '../../src/ui/busy'
 import { useLayers } from '../../src/ui/layers'
@@ -400,4 +401,122 @@ test('un errore nei dati: «i dati non sono cambiati», e il lavoro si libera', 
   await has(wrapper, 'Ripristino non riuscito: i dati non sono cambiati.')
   expect(await db.documents.count()).toBe(0)
   expect(useBusy().work.value).toBeNull()
+})
+
+test('una password mai usata su questo telefono: prima di adottare la cartella serve l\'impronta; negata, si ripristina e basta', async () => {
+  const where = await theirs()
+  lock.unlock.mockClear()
+  lock.unlock.mockResolvedValueOnce(false)
+  const { wrapper, db, repo } = await open(db => putNoteRow(db, { id: 'mia', title: 'Mia', reserved: true }))
+  const p = await from(wrapper, where)
+  await p.get('input').setValue('cavallo blu')
+  await button(p, 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinati 2 file.')
+  expect(lock.unlock).toHaveBeenCalledTimes(1)
+  expect(await db.documents.count()).toBe(2)
+  expect(fake.mineDisk).toBeNull()
+  expect(fake.keptKey).toBeNull()
+  expect(await journalOf(repo)).toBeNull()
+})
+
+test('un lucchetto senza niente di riservato non diventa la password dell\'app', async () => {
+  const where = await theirs('Preparata', { reserved: false })
+  const read = indexOf(where)
+  fake.write(INDEX, JSON.stringify({ ...read, lock: await fake.folder.newKey('di un altro') }), where)
+  fake.loseKey()
+  const { wrapper, repo } = await open()
+  await button(await from(wrapper, where), 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinati 2 file.')
+  await vi.waitFor(async () => expect((await journalOf(repo))?.lock).toBeNull())
+})
+
+test('un file cifrato di una scheda non più riservata: chiede la password; senza, è perso solo lui', async () => {
+  const where = await theirs()
+  const read = indexOf(where)
+  const keyId = read.lock!.keyId
+  // La scheda è in chiaro nell'indice, ma nella cartella c'è solo la copia cifrata.
+  const { sealedData: _, ...open1 } = read
+  const file = await fake.folder.unlock(read.lock!, 'cavallo blu').then(() => ({ path: 'Riservati/x.cifrato', size: 0, modified: 1, sha256: 'sha:contenuto di Paga', keyId }))
+  fake.write(file.path, ['CIFRATO', keyId, 'x.cifrato', btoa('contenuto di Paga')].join('|'), where)
+  file.size = fake.read(file.path, where)!.length
+  const doc = { ...read.data.documents[0], id: 'Paga', name: 'Paga', fileName: 'Paga.pdf', reserved: false }
+  fake.write(INDEX, JSON.stringify({ ...open1, data: { ...read.data, documents: [doc, ...read.data.documents] }, files: { Paga: file, ...read.files } }), where)
+  fake.loseKey()
+
+  const { wrapper } = await open()
+  const p = await from(wrapper, where)
+  expect(p.text()).toContain('Password dei riservati')
+  await button(p, 'Ripristina senza i riservati').trigger('click')
+  await snack(wrapper, 'Ripristinato 1 file, senza i riservati.')
+  await has(wrapper, "1 non c'è o è rovinato: «Paga».")
+  expect([...fake.app.keys()]).toEqual(['Reti.pdf'])
+  const q = await from(wrapper, where)
+  await q.get('input').setValue('cavallo blu')
+  await button(q, 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinato 1 file.')
+  expect(fake.app.get('Paga.pdf')).toBe('contenuto di Paga')
+})
+
+test('app chiusa mentre la cartella diventava la sua: rifacendo il ripristino si rimedia', async () => {
+  const where = await theirs('V', { reserved: false })
+  fake.mineDisk = where
+  const { wrapper, repo } = await open()
+  await tap(wrapper, 'Aggiorna backup').catch(() => {})
+  await vi.waitFor(() => expect(wrapper.find('.dialog').exists()).toBe(true))
+  await button(dialog(wrapper), 'Ripristina').trigger('click')
+  await button(await panel(wrapper), 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinati 2 file.')
+  await vi.waitFor(async () => expect((await journalOf(repo))?.folderId).toBe(indexOf(where).folderId))
+  await tap(wrapper, 'Aggiorna backup')
+  await snack(wrapper, 'Backup aggiornato.')
+})
+
+test('la chiave non si riesce a tenere: la cartella non diventa quella dell\'app a metà', async () => {
+  const where = await theirs()
+  fake.folder.keepKey = async () => {
+    throw new FolderError('FAILED')
+  }
+  const { wrapper } = await open()
+  const p = await from(wrapper, where)
+  await p.get('input').setValue('cavallo blu')
+  await button(p, 'Ripristina').trigger('click')
+  await has(wrapper, 'Qualcosa non ha funzionato. Riprova.')
+  expect(fake.mineDisk).toBeNull()
+})
+
+test.each(['rovinati', 'spariti'])('i dati riservati %s: con la password giusta lo dice, e il resto si ripristina', async how => {
+  const where = await theirs()
+  const path = indexOf(where).sealedData!
+  if (how === 'spariti') fake.drop(path, where)
+  else fake.write(path, 'rotto', where)
+  const { wrapper } = await open()
+  const p = await from(wrapper, where)
+  await p.get('input').setValue('cavallo blu')
+  await button(p, 'Ripristina').trigger('click')
+  await vi.waitFor(() => expect(p.text()).toContain('I riservati di questo backup sono rovinati: si può ripristinare solo il resto.'))
+  expect(p.find('input').exists()).toBe(false)
+  await button(p, 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinato 1 file, senza i riservati.')
+  expect([...fake.app.keys()]).toEqual(['Reti.pdf'])
+})
+
+test('i dati riservati rovinati, con la chiave già sul telefono: il pannello si apre lo stesso', async () => {
+  const where = await theirs()
+  await fake.folder.unlock(indexOf(where).lock!, 'cavallo blu')
+  fake.write(indexOf(where).sealedData!, 'rotto', where)
+  const { wrapper } = await open()
+  const p = await from(wrapper, where)
+  expect(p.text()).toContain('I riservati di questo backup sono rovinati')
+  await button(p, 'Ripristina').trigger('click')
+  await snack(wrapper, 'Ripristinato 1 file, senza i riservati.')
+})
+
+test('la cartella sparisce mentre si prova la password: lo dice', async () => {
+  const where = await theirs()
+  const { wrapper } = await open()
+  const p = await from(wrapper, where)
+  where.state = 'missing'
+  await p.get('input').setValue('cavallo blu')
+  await button(p, 'Ripristina').trigger('click')
+  await has(wrapper, 'La cartella non si trova.')
 })

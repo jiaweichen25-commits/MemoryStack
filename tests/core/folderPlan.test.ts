@@ -4,7 +4,7 @@
  */
 import type { Document } from '../../src/core/model'
 import {
-  bigLoss, filePath, folderCounts, type FolderFile, type FolderJournal, folderLabel, interruptedText, missedText, pathKey, pendingText, planUpdate, sealedPath, settle,
+  bigLoss, filePath, folderCounts, type FolderFile, type FolderJournal, folderLabel, interruptedText, missedText, pathKey, pendingText, planUpdate, sealedPath, settle, strangers,
 } from '../../src/core/folderPlan'
 import { audioRow, docRow, imageRow, videoRow } from '../db/helpers'
 
@@ -76,6 +76,20 @@ describe('cosa c\'è davvero', () => {
     const { files, leftovers } = settle(journal({ files: { c: at('Leggere/c.pdf') }, copying }), listed)
     expect(files).toEqual({ c: at('Leggere/c.pdf') })
     expect(leftovers.map(f => f.path)).toEqual(['Leggere/a.pdf.parziale', 'Leggere/b.pdf', 'Riservati/c.cifrato'])
+  })
+
+  test('un file già confermato non è un avanzo, anche se il diario lo segna ancora tra quelli in corso', () => {
+    const listed = [at('Leggere/a.pdf'), at('Leggere/a.pdf.parziale', { size: 3 })]
+    const { files, leftovers } = settle(journal({ files: { a: at('Leggere/a.pdf') }, copying: [at('Leggere/a.pdf', { sha256: '' })] }), listed)
+    expect(files).toEqual({ a: at('Leggere/a.pdf') })
+    expect(leftovers.map(f => f.path)).toEqual(['Leggere/a.pdf.parziale'])
+  })
+
+  test('nominati dall\'indice e sconosciuti al diario: solo quelli che ci sono, della stessa grandezza', () => {
+    const named = [at('Leggere/a.pdf'), at('Leggere/b.pdf', { sha256: 'altro' }), at('Leggere/c.pdf'), at('Leggere/d.pdf'), { ...at('Leggere/nuovo.pdf'), was: 'Leggere/vecchio.pdf' }]
+    const known = [at('Leggere/A.pdf'), at('Leggere/b.pdf')]
+    const listed = [at('Leggere/a.pdf'), at('Leggere/b.pdf'), at('Leggere/c.pdf'), at('Leggere/d.pdf', { size: 9 }), at('Leggere/vecchio.pdf')]
+    expect(strangers(named, known, listed).map(f => f.path)).toEqual(['Leggere/b.pdf', 'Leggere/c.pdf', 'Leggere/vecchio.pdf'])
   })
 
   test('da togliere resta solo ciò che c\'è ancora: quel nome potrebbe essere già di un altro', () => {

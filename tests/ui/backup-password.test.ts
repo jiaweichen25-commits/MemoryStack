@@ -299,6 +299,24 @@ test('cambia password senza la chiave e senza ricordarla: ne nasce una nuova e i
   expect(lock.unlock).toHaveBeenCalledTimes(1)
 })
 
+test('chiave nuova mai arrivata nella cartella: cambiando password non si mette sopra quella che apre i dati di adesso', async () => {
+  const { wrapper, repo } = await done()
+  const old = lockIn()
+  fake.loseKey()
+  fake.free.folder = 0
+  await tap(wrapper, 'Aggiorna backup')
+  await button(await panel(wrapper, 'Password dei riservati'), 'Non la ricordo').trigger('click')
+  const p = await panel(wrapper, 'Password per i riservati')
+  await type(p, 'gatto verde', 'gatto verde')
+  await button(p, 'Salva').trigger('click')
+  await vi.waitFor(async () => expect((await journalOf(repo)).lock!.keyId).not.toBe(old.keyId))
+  await vi.waitFor(() => expect(useBusy().work.value).toBeNull())
+  await changeTo(wrapper, 'topo giallo')
+  await snack(wrapper, 'Password cambiata.')
+  expect(lockIn()).toEqual(old)
+  expect(await opens((await journalOf(repo)).lock!, 'topo giallo')).toBe(true)
+})
+
 test('una cartella nuova tiene la stessa password, senza chiederla', async () => {
   const { wrapper } = await done()
   fake.nextPick = disk('Chiavetta')

@@ -6,7 +6,8 @@ import { INDEX, joinIndex, readIndex, readSealed } from '../../src/core/folderIn
 import type { FolderJournal } from '../../src/core/folderPlan'
 import { updateFolder, type UpdateHooks } from '../../src/ui/folderUpdate'
 import { freshRepo, putAudioRow, putDocumentRow, putImageRow, putNoteRow, putTask } from '../db/helpers'
-import { fakeFolder, unseal } from './fakeFolder'
+import { FolderError } from '../../src/platform/backupFolder'
+import { disk, fakeFolder, unseal } from './fakeFolder'
 
 async function setup() {
   const { db, repo } = await freshRepo()
@@ -260,7 +261,9 @@ test('un file che non si copia si dice per nome, gli altri entrano e il backup v
   expect((result as { missed: string[] }).missed.sort()).toEqual(['Perso', 'Rotto'])
   expect(fake.paths()).toContain('Leggere/Reti.pdf')
   expect(await repo.getSetting('lastFolderBackupAt', 0)).toBeGreaterThan(0)
-  expect(await journal()).toMatchObject({ missed: { Rotto: 'failed', Perso: 'gone' }, interrupted: false, copying: [] })
+  expect(await journal()).toMatchObject({ missed: { Rotto: 'failed', Perso: 'gone' }, interrupted: false })
+  // Se un pezzo fosse rimasto lì, il giro dopo sa che è da togliere.
+  expect((await journal()).copying.map(f => f.path).sort()).toEqual(['Leggere/Perso.pdf', 'Leggere/Rotto.pdf'])
   // sistemato, entra al giro dopo
   fake.broken.clear()
   expect(await update()).toEqual({ kind: 'done', missed: ['Perso'] })
@@ -412,12 +415,107 @@ test('l\'avanzamento: il nome di un riservato non si dice, e la parte fatta cres
 })
 
 test('password cambiata, ma app chiusa prima di segnarlo: vale quella nella cartella', async () => {
-  const { fake, add, update, index, journal } = await setup()
+  const { repo, fake, add, update, index, journal } = await setup()
   await add('Segreto', { reserved: true })
   await update()
   const lock = await fake.folder.changePassword(index().lock!.keyId, 'gatto verde')
+  await repo.setSetting('folderJournal', { ...(await journal()), pendingLock: lock })
   fake.write(INDEX, JSON.stringify({ ...index(), lock }))
   await update()
   expect(index().lock).toEqual(lock)
+  expect(await journal()).toMatchObject({ lock })
+  expect(await journal()).not.toHaveProperty('pendingLock')
+})
+
+/** Una copia della cartella com'è adesso, come quella tenuta sul computer. */
+function snapshot(fake: ReturnType<typeof fakeFolder>) {
+  const old = disk('Copia')
+  for (const [key, item] of fake.mineDisk!.items) old.items.set(key, { ...item })
+  return old
+}
+
+test('torna una copia vecchia della cartella: ciò che intanto è riservato, eliminato o rinominato non ci resta', async () => {
+  const { db, repo, fake, add, update, whole } = await setup()
+  await add('Diario')
+  await add('Reti')
+  await add('Buttato')
+  await add('GiaProtetto', { reserved: true })
+  await update()
+  const old = snapshot(fake)
+  await repo.updateDocument('Diario', { reserved: true })
+  await repo.updateDocument('Reti', { name: 'Reti nuove' })
+  await repo.updateDocument('GiaProtetto', { reserved: false })
+  await db.documents.delete('Buttato')
+  await update()
+  fake.mineDisk = old
+  expect(await update()).toEqual({ kind: 'done', missed: [] })
+  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'LEGGIMI.txt', 'Leggere/GiaProtetto.pdf', 'Leggere/Reti nuove.pdf', 'SessionTracker.json'])
+  // Diario e i dati riservati: il cifrato di prima di GiaProtetto non serve più
+  expect(fake.paths().filter(p => p.startsWith('Riservati/'))).toHaveLength(2)
+  expect(Object.keys((await whole()).files).sort()).toEqual(['Diario', 'GiaProtetto', 'Reti'])
+})
+
+test('copia vecchia dove lo stesso nome era di un altro file, grande uguale: nell\'indice finisce quello giusto', async () => {
+  const { repo, fake, add, update, index } = await setup()
+  await add('Aaa', { name: 'Stesso' })
+  await update()
+  const old = snapshot(fake)
+  await repo.updateDocument('Aaa', { name: 'Altro' })
+  await update()
+  await add('Bbb', { name: 'Stesso' })
+  await update()
+  fake.mineDisk = old
+  expect(await update()).toEqual({ kind: 'done', missed: [] })
+  for (const id of ['Aaa', 'Bbb']) expect(fake.read(index().files[id].path)).toBe(`contenuto di ${id}`)
+  expect(fake.paths().filter(p => p.startsWith('Leggere/'))).toHaveLength(2)
+})
+
+test('copia vecchia con dentro ancora da togliere una copia in chiaro: lo sa solo la parte cifrata, e si toglie', async () => {
+  const { repo, fake, add, update } = await setup()
+  await add('Diario')
+  await add('Paga', { reserved: true })
+  await update()
+  await repo.updateDocument('Diario', { reserved: true })
+  // Si ferma appena scritto l'indice: Leggere/Diario.pdf è ancora lì.
+  const remove = fake.folder.remove
+  fake.folder.remove = async () => {
+    throw new FolderError('MISSING')
+  }
+  await update()
+  fake.folder.remove = remove
+  const old = snapshot(fake)
+  expect(old.items.has('leggere/diario.pdf')).toBe(true)
+  await update()
+  fake.mineDisk = old
+  expect(await update()).toEqual({ kind: 'done', missed: [] })
+  expect(fake.read('Leggere/Diario.pdf')).toBeNull()
+})
+
+test('una copia vecchia con la password di prima: vale quella di adesso', async () => {
+  const { fake, repo, add, update, index, journal } = await setup()
+  await add('Paga', { reserved: true })
+  await update()
+  const old = snapshot(fake)
+  const lock = await fake.folder.changePassword((await journal()).lock!.keyId, 'quella nuova')
+  await repo.setSetting('folderJournal', { ...(await journal()), lock })
+  fake.mineDisk = old
+  expect(await update()).toEqual({ kind: 'done', missed: [] })
+  expect(index().lock).toEqual(lock)
   expect((await journal()).lock).toEqual(lock)
+})
+
+test('le copie in chiaro si tolgono prima di rinominare: una rinomina che non riesce non le lascia lì', async () => {
+  const { repo, fake, add, update } = await setup()
+  await add('Diario')
+  await add('Reti')
+  await update()
+  await repo.updateDocument('Diario', { reserved: true })
+  await repo.updateDocument('Reti', { name: 'Reti nuove' })
+  const rename = fake.folder.rename
+  fake.folder.rename = async (from, to) => {
+    if (from.startsWith('Leggere/')) throw new FolderError('FAILED')
+    return rename(from, to)
+  }
+  expect(await update()).toEqual({ kind: 'stopped', why: 'failed' })
+  expect(fake.read('Leggere/Diario.pdf')).toBeNull()
 })

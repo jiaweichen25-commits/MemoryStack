@@ -12,8 +12,8 @@ import type { Repo } from '../db/repo'
 import { backupFolder as folder, FolderError, type Place, type Where } from '../platform/backupFolder'
 import { useBusy } from './busy'
 import { useConfirm } from './confirm'
-import { adoptFolder, openSealed, planRestore, restoreFolder } from './folderRestore'
-import { type FolderProgress, loadIndex, newJournal, replaceIndex, stopReason, updateFolder } from './folderUpdate'
+import { adoptFolder, neededLock, openSealed, planRestore, restoreFolder } from './folderRestore'
+import { type FolderProgress, loadIndex, newJournal, replaceIndex, settleLock, stopReason, updateFolder } from './folderUpdate'
 import { usePasswordSheet } from './passwordSheet'
 import { usePlayer } from './player'
 import { askUnlock } from './reserved'
@@ -72,11 +72,14 @@ async function alone<T>(work: () => Promise<T>, kind: 'backup' | 'restore' = 'ba
   }
 }
 
-/** Dice perché un lavoro si è fermato. */
-function tellStop(err: unknown): void {
+/** Dice perché un lavoro si è fermato. Di una cartella appena scelta, che non è ancora quella dell'app, `state` non sa niente. */
+function tellStop(err: unknown, where: Where = 'mine'): void {
   const why = typeof err === 'string' ? (err as ReturnType<typeof stopReason>) : stopReason(err)
-  if (why === 'missing' || why === 'denied') state.value = why
-  else if (why === 'space') problem.value = 'Spazio insufficiente.'
+  if (why === 'missing' || why === 'denied') {
+    if (where === 'mine') state.value = why
+    else problem.value = GONE[why]
+  }
+  if (why === 'space') problem.value = 'Spazio insufficiente.'
   else if (why === 'failed') problem.value = 'Qualcosa non ha funzionato. Riprova.'
 }
 
@@ -103,7 +106,7 @@ async function choose(repo: Repo): Promise<void> {
     try {
       return await take(repo)
     } catch (err) {
-      return tellStop(err)
+      return tellStop(err, 'picked')
     }
   })
   await refresh()
@@ -223,8 +226,8 @@ async function changePassword(repo: Repo): Promise<void> {
 }
 
 async function change(repo: Repo): Promise<(() => Promise<void>) | undefined> {
-  const journal = await journalOf(repo)
-  if (!journal?.lock) return
+  const saved = await journalOf(repo)
+  if (!saved?.lock) return
   const mine = await folder.mine()
   if (mine?.state !== 'ok') throw new FolderError(mine?.state === 'denied' ? 'DENIED' : 'MISSING')
   const { read, half } = await loadIndex(folder, 'mine')
@@ -232,10 +235,12 @@ async function change(repo: Repo): Promise<(() => Promise<void>) | undefined> {
     problem.value = NEWER
     return
   }
-  if (read.kind === 'ok' && !isOurs(read.index, journal)) {
+  if (read.kind === 'ok' && !isOurs(read.index, saved)) {
     const text = await describe(read.index, 'mine')
     return () => offerRestore(repo, text, 'mine')
   }
+  const journal = settleLock(saved, read.kind === 'ok' ? read.index : null)
+  if (!journal.lock) return
 
   if (!(await folder.hasKey(journal.lock.keyId))) {
     const answer = await enterPassword(journal.lock)
@@ -254,8 +259,10 @@ async function change(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   const text = await passwords.create(true)
   if (text === null) return
   const lock = await folder.changePassword(journal.lock.keyId, text)
-  // Prima la cartella: se non risponde non cambia niente. Senza un indice, o con uno rovinato, lo scrive il prossimo aggiornamento.
-  if (read.kind === 'ok') await replaceIndex(folder, { ...read.index, lock }, half)
+  // Prima la cartella: se non risponde non cambia niente. Il diario segna che sta per cambiare, per riconoscere il lucchetto nuovo se l'app si chiude in mezzo.
+  await repo.setSetting('folderJournal', { ...journal, pendingLock: lock })
+  // Senza un indice, con uno rovinato o ancora con la chiave di prima, lo scrive il prossimo aggiornamento.
+  if (read.kind === 'ok' && read.index.lock?.keyId === lock.keyId) await replaceIndex(folder, { ...read.index, lock }, half)
   await repo.setSetting('folderJournal', { ...journal, lock })
   snackbar.show('Password cambiata.')
 }
@@ -266,7 +273,7 @@ async function restore(repo: Repo, where: Where): Promise<void> {
     try {
       return await runRestore(repo, where)
     } catch (err) {
-      return tellStop(err)
+      return tellStop(err, where)
     } finally {
       job.value = null
     }
@@ -293,23 +300,40 @@ async function runRestore(repo: Repo, where: Where): Promise<(() => Promise<void
     }
   }
   const { index } = read
-  const lock = index.sealedData ? index.lock : undefined
+  const lock = neededLock(index)
   let sealed: SealedData | null = null
   const locked = lock !== undefined && !(await folder.hasKey(lock.keyId))
-  if (lock && !locked) sealed = await openSealed(folder, where, index)
+  /** Un errore della cartella mentre si prova la password: il pannello si chiude, e si dice qui. */
+  let broke: unknown = null
+  const look = async () => {
+    const opened = await openSealed(folder, where, index)
+    sealed = opened === 'damaged' ? null : opened
+    return { plan: await planRestore(repo, index, sealed), damaged: opened === 'damaged' }
+  }
+  const first = locked ? { plan: await planRestore(repo, index, null), damaged: false } : await look()
 
   const answer = await restores.ask({
     at: index.exportedAt,
-    plan: await planRestore(repo, index, sealed),
+    ...first,
     locked,
     async unlock(password) {
-      if (!lock || !(await tryPassword(lock, password))) return null
-      sealed = await openSealed(folder, where, index)
-      return planRestore(repo, index, sealed)
+      try {
+        return lock && (await tryPassword(lock, password)) ? await look() : null
+      } catch (err) {
+        broke = err
+        throw err
+      }
     },
   })
+  if (broke) throw broke
   if (!answer) return
   if (!answer.sealed) sealed = null
+
+  // Diventa la cartella dell'app se l'app non ne ha una, o se è la sua: ci aveva scritto un altro telefono, o manca il diario. Senza i riservati no: il
+  // prossimo aggiornamento li toglierebbe. Con una password mai usata qui serve l'impronta: se no, chi trova il telefono sbloccato ne metterebbe una sua.
+  const journal = await journalOf(repo)
+  const free = !journal || (await folder.mine()) === null || (index.folderId === journal.folderId && index.writerId !== journal.writerId)
+  const adopt = free && answer.sealed && (!locked || (await askUnlock(PROTECT)))
 
   const mine = (abort = new AbortController())
   const title = 'Ripristino in corso…'
@@ -318,13 +342,10 @@ async function runRestore(repo: Repo, where: Where): Promise<(() => Promise<void
   if (result.kind === 'noRoom') problem.value = result.text
   else if (result.kind === 'failed') problem.value = 'Ripristino non riuscito: i dati non sono cambiati.'
   else if (result.kind === 'stopped') {
-    tellStop(result.why)
+    tellStop(result.why, where)
     problem.value = `${result.why === 'space' ? 'Spazio finito. ' : ''}Ripristino interrotto. Rifallo per completarlo.`
   } else {
-    // Diventa la cartella dell'app se l'app non ne ha una, o se è la sua e ci aveva scritto un altro telefono. Senza i riservati no: il prossimo aggiornamento li toglierebbe.
-    const journal = await journalOf(repo)
-    const free = (await folder.mine()) === null || (index.folderId === journal?.folderId && index.writerId !== journal.writerId)
-    if (free && answer.sealed) await adoptFolder(repo, folder, where, index, sealed, half)
+    if (adopt) await adoptFolder(repo, folder, where, index, sealed, half)
     const text = restoredText(result, result.lost, answer.sealed)
     snackbar.show(text)
     if (result.lost.length > 0) problem.value = text

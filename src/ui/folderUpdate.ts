@@ -4,9 +4,9 @@
  * Se un'operazione fallisce ci si ferma lì, senza scrivere altro: è lo stesso stato dell'app chiusa di colpo, e il giro dopo riparte dal diario.
  * Sta fuori dalla schermata: domande, avanzamento e annullamento passano da `hooks`. Lo chiama ui/folderBackup.ts.
  */
-import type { BackupData } from '../core/export/backup'
-import { type FolderIndex, INDEX, MARK, PARTIAL, type ReadIndex, readIndex, README, readmeText, splitIndex } from '../core/folderIndex'
-import { bigLoss, type Copy, type FolderFile, type FolderJournal, type IndexFile, type Listed, type Lock, pathKey, planUpdate, sealedPath, settle } from '../core/folderPlan'
+import { type BackupData, BackupError } from '../core/export/backup'
+import { type FolderIndex, INDEX, MARK, PARTIAL, type ReadIndex, readIndex, README, readmeText, readSealed, type SealedData, splitIndex } from '../core/folderIndex'
+import { bigLoss, type Copy, type FolderFile, type FolderJournal, type IndexFile, type Listed, type Lock, pathKey, planUpdate, sealedPath, settle, strangers } from '../core/folderPlan'
 import { noRoomText } from '../core/video'
 import type { Repo } from '../db/repo'
 import { type BackupFolder, FolderError, type FolderErrorCode, type Where } from '../platform/backupFolder'
@@ -105,6 +105,25 @@ async function setAside(folder: BackupFolder, listed: Listed[]): Promise<void> {
   await folder.rename(INDEX, name)
 }
 
+/** Il lucchetto buono è quello del diario, tranne se l'app si è chiusa cambiando la password, quando la cartella aveva già quello nuovo. */
+export function settleLock({ pendingLock, ...journal }: FolderJournal, index: FolderIndex | null): FolderJournal {
+  return pendingLock && index?.lock?.key === pendingLock.key ? { ...journal, lock: pendingLock } : journal
+}
+
+/** La parte cifrata di un indice, se il telefono ha la chiave e si legge. */
+async function peek(folder: BackupFolder, index: FolderIndex): Promise<SealedData | null> {
+  if (!index.sealedData || !index.lock || !(await folder.hasKey(index.lock.keyId))) return null
+  try {
+    return readSealed(await folder.openText('mine', index.sealedData, index.lock.keyId))
+  } catch (err) {
+    if (unreadable(err)) return null
+    throw err
+  }
+}
+
+/** Vero se l'errore riguarda solo la parte cifrata, che è rovinata o non c'è, e non la cartella. */
+export const unreadable = (err: unknown): boolean => err instanceof BackupError || (err instanceof FolderError && ['DAMAGED', 'NOT_FOUND', 'FAILED'].includes(err.code))
+
 /** Vero se in un indice c'è qualcosa da perdere. */
 const hasContent = ({ data, sealedData }: FolderIndex): boolean => sealedData !== undefined || data.notes.length + data.tasks.length + data.documents.length > 0
 
@@ -131,9 +150,7 @@ async function run(repo: Repo, folder: BackupFolder, hooks: UpdateHooks): Promis
   const saved = await repo.getSetting<FolderJournal | null>('folderJournal', null)
   if (index && (index.folderId !== saved?.folderId || index.writerId !== saved.writerId)) return { kind: 'foreign', index }
   if (index && hasContent(index) && (await repo.isEmpty())) return { kind: 'emptyApp', index }
-  let journal = saved ?? newJournal()
-  // Con la stessa chiave il lucchetto buono è quello della cartella: l'app può essersi chiusa cambiando la password, prima di segnarlo nel diario.
-  if (index?.lock && index.lock.keyId === journal.lock?.keyId) journal = { ...journal, lock: index.lock }
+  let journal = saved ? settleLock(saved, index) : newJournal()
   const save = (over: Partial<FolderJournal>): Promise<void> => {
     journal = { ...journal, ...over }
     return repo.setSetting('folderJournal', journal)
@@ -147,10 +164,24 @@ async function run(repo: Repo, folder: BackupFolder, hooks: UpdateHooks): Promis
     const there = path === null ? undefined : listed.find(l => pathKey(l.path) === pathKey(path))
     return there ? [{ ...there, sha256: '', keyId: journal.lock?.keyId ?? '' }] : []
   }
-  const found: Partial<FolderJournal> = {
+  const found: Pick<FolderJournal, 'files' | 'sealedData' | 'cleanup'> = {
     files: settled.files,
     sealedData,
     cleanup: [...settled.cleanup, ...(journal.sealedData === sealedData ? [] : oldSealed(journal.sealedData))],
+  }
+  if (index && saved) {
+    // Se è tornata una copia vecchia della cartella, dentro c'è roba che il diario ha già tolto o cambiato.
+    const inside = index.sealedData === saved.sealedData ? null : await peek(folder, index)
+    const named = [...Object.values(index.files), ...index.cleanup, ...Object.values(inside?.files ?? {}), ...(inside?.cleanup ?? [])]
+    const old = strangers(named, [...Object.values(saved.files), ...saved.cleanup], listed)
+    const doubtful = new Set(old.map(f => pathKey(f.path)))
+    for (const [id, file] of Object.entries(settled.files)) {
+      // Stesso nome e stessa grandezza, ma due impronte: non si sa quale dei due sia, e si ricopia.
+      if (!doubtful.has(pathKey(file.path))) continue
+      delete settled.files[id]
+      old.push(file)
+    }
+    found.cleanup.push(...old)
   }
   const debris = new Set(settled.leftovers.map(f => pathKey(f.path)))
   /** I nomi occupati: quelli che c'erano, meno gli avanzi, più quelli che si aggiungono. */
@@ -185,6 +216,8 @@ async function run(repo: Repo, folder: BackupFolder, hooks: UpdateHooks): Promis
   if (read.kind === 'broken' || half) await setAside(folder, listed)
   if (half) await folder.rename(PARTIAL, INDEX)
   for (const file of settled.leftovers) await folder.remove(file)
+  // Tolti: se restassero nel diario, il giro dopo scambierebbe per avanzi le copie buone con lo stesso nome.
+  await save({ copying: [] })
   const there = new Set(listed.map(l => pathKey(l.path)))
   if (!there.has(pathKey(MARK)) || (await folder.readText('mine', MARK)) === '') await folder.writeText(MARK, journal.folderId)
   if (!there.has(pathKey(README))) await folder.writeText(README, readmeText())
@@ -264,10 +297,10 @@ async function run(repo: Repo, folder: BackupFolder, hooks: UpdateHooks): Promis
     sealedNotes: data.notes.filter(n => n.reserved).map(n => n.id),
     missed: Object.fromEntries(missed.map(d => [d.id, failed.get(d.id)!.why])),
   })
-  for (const { from, to } of plan.rename) await folder.rename(from, to)
-  // Uno che non è più come l'avevamo lasciato è di chi l'ha cambiato: resta lì.
+  // Prima si toglie: tra i file di troppo può esserci la copia in chiaro di qualcosa di riservato. Uno che non è più come l'avevamo lasciato è di chi l'ha cambiato: resta lì.
   for (const file of cleanup) await folder.remove(file)
-  await save({ files: Object.fromEntries(Object.entries(files).map(([id, { was: _, ...file }]) => [id, file])), cleanup: [], copying: [], interrupted: false })
+  for (const { from, to } of plan.rename) await folder.rename(from, to)
+  await save({ files: Object.fromEntries(Object.entries(files).map(([id, { was: _, ...file }]) => [id, file])), cleanup: [], interrupted: false })
   return { kind: 'done', missed: missed.map(d => d.name) }
 }
 

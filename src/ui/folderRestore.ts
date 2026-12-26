@@ -5,7 +5,7 @@
  */
 import type { BackupData } from '../core/export/backup'
 import { type FolderIndex, joinIndex, readSealed, type SealedData } from '../core/folderIndex'
-import type { FolderJournal, IndexFile } from '../core/folderPlan'
+import type { FolderJournal, IndexFile, Lock } from '../core/folderPlan'
 import type { Document } from '../core/model'
 import { compare, merge, type Take } from '../core/restore'
 import type { Missing } from '../core/restoreText'
@@ -14,7 +14,7 @@ import type { Repo } from '../db/repo'
 import { type BackupFolder, FolderError, type Where } from '../platform/backupFolder'
 import { listDocumentFiles } from '../platform/documentFiles'
 import { bootstrap } from './bootstrap'
-import { type FolderProgress, newJournal, progressText, replaceIndex, stopReason, type StopReason } from './folderUpdate'
+import { type FolderProgress, newJournal, progressText, replaceIndex, stopReason, type StopReason, unreadable } from './folderUpdate'
 import { useMediaImport } from './mediaImport'
 import { usePlayer } from './player'
 
@@ -39,9 +39,22 @@ export type RestoreResult =
   | { kind: 'noRoom'; text: string }
   | { kind: 'failed' }
 
-/** Legge la parte cifrata; la chiave deve già esserci. */
-export async function openSealed(folder: BackupFolder, where: Where, index: FolderIndex): Promise<SealedData | null> {
-  return index.sealedData && index.lock ? readSealed(await folder.openText(where, index.sealedData, index.lock.keyId)) : null
+/** Legge la parte cifrata; la chiave deve già esserci. Null se non ce n'è una, 'damaged' se è rovinata: allora il resto si può ripristinare lo stesso. */
+export async function openSealed(folder: BackupFolder, where: Where, index: FolderIndex): Promise<SealedData | null | 'damaged'> {
+  if (!index.sealedData || !index.lock) return null
+  try {
+    const sealed = readSealed(await folder.openText(where, index.sealedData, index.lock.keyId))
+    joinIndex(index, sealed)
+    return sealed
+  } catch (err) {
+    if (unreadable(err)) return 'damaged'
+    throw err
+  }
+}
+
+/** Il lucchetto che serve per aprire qualcosa in questa cartella; undefined se non c'è niente di cifrato con la sua chiave. */
+export function neededLock({ lock, sealedData, files }: FolderIndex): Lock | undefined {
+  return sealedData !== undefined || Object.values(files).some(f => f.keyId !== undefined && f.keyId === lock?.keyId) ? lock : undefined
 }
 
 /** Le schede il cui file va rimesso: quelle del backup, o che nella cartella hanno un file, e che nell'app non l'hanno. */
@@ -119,7 +132,7 @@ export async function restoreFolder(
   return { kind: 'done', files: todo.length - lost.length, notes: plan.missing.notes, tasks: plan.missing.tasks, lost }
 }
 
-/** Rimette un file; falso se nella cartella non c'è o non è più lui. Se una rinomina non ha fatto in tempo, ha ancora il nome di prima. */
+/** Rimette un file; falso se nella cartella non c'è, non è più lui o non si può aprire. Se una rinomina non ha fatto in tempo, ha ancora il nome di prima. */
 async function bringBack(folder: BackupFolder, where: Where, file: IndexFile | undefined, fileName: string, tell: (part: number) => void): Promise<boolean> {
   if (!file) return false
   const { was, ...entry } = file
@@ -128,7 +141,7 @@ async function bringBack(folder: BackupFolder, where: Where, file: IndexFile | u
       await folder.copyOut(where, { ...entry, path }, fileName, tell)
       return true
     } catch (err) {
-      if (!(err instanceof FolderError) || !['NOT_FOUND', 'DAMAGED', 'FAILED'].includes(err.code)) throw err
+      if (!(err instanceof FolderError) || !['NOT_FOUND', 'DAMAGED', 'FAILED', 'NO_KEY'].includes(err.code)) throw err
     }
   }
   return false
@@ -138,12 +151,14 @@ async function bringBack(folder: BackupFolder, where: Where, file: IndexFile | u
 export async function adoptFolder(repo: Repo, folder: BackupFolder, where: Where, index: FolderIndex, sealed: SealedData | null, half: boolean): Promise<void> {
   const { data, files } = joinIndex(index, sealed)
   const old = await repo.getSetting<FolderJournal | null>('folderJournal', null)
+  // Il lucchetto vale solo se qui si è aperto: di uno mai aperto non si sa la password. Prima la chiave: se non si riesce a tenere, la cartella non cambia.
+  const lock = neededLock(index) ?? old?.lock ?? null
+  if (lock && lock === index.lock) await folder.keepKey(lock.keyId)
   if (where === 'picked') await folder.adopt()
-  if (sealed && index.lock) await folder.keepKey(index.lock.keyId)
   const journal = newJournal({
     folderId: index.folderId,
     ...(old && { writerId: old.writerId }),
-    lock: index.lock ?? null,
+    lock,
     files,
     cleanup: [...index.cleanup, ...(sealed?.cleanup ?? [])],
     sealedData: index.sealedData ?? null,

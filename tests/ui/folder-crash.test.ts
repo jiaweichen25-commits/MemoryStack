@@ -17,8 +17,10 @@ const update = (repo: Repo, fake: FakeFolder) =>
   updateFolder(repo, fake.folder, { confirmLoss: async () => true, password: async old => old ?? fake.folder.newKey('cavallo blu'), progress: () => {}, signal: new AbortController().signal })
 
 const add = async (db: SessionDb, fake: FakeFolder, id: string, over: object = {}) => {
-  fake.app.set(`${id}.pdf`, `contenuto di ${id}`)
-  await putDocumentRow(db, { id, name: id, fileName: `${id}.pdf`, ...over })
+  const text = `contenuto di ${id}`
+  fake.app.set(`${id}.pdf`, text)
+  // La grandezza vera: una copia intera ma non segnata si riconosce da quella.
+  await putDocumentRow(db, { id, name: id, fileName: `${id}.pdf`, size: new TextEncoder().encode(text).length, ...over })
 }
 
 /** Una cartella già aggiornata, e poi di tutto: un file nuovo, uno rinominato, due che si scambiano il nome, uno eliminato, uno reso riservato, uno svelato, note. */
@@ -119,6 +121,24 @@ test('interrotto due volte di fila', async () => {
   const good = await clean()
   for (let a = 1; a <= good.ops; a += 2) for (let b = 1; b <= good.ops; b += 3) await crashAt([{ at: a, when: WHEN[(a + b) % 3] }, { at: b, when: WHEN[b % 3] }], good)
 }, 60_000)
+
+test('annullato due volte su due file diversi: alla fine ci sono tutti e due, e l\'indice non nomina niente che manca', async () => {
+  const { db, repo } = await freshRepo()
+  const fake = fakeFolder()
+  await add(db, fake, 'A')
+  await add(db, fake, 'B')
+  for (const id of ['A', 'B']) {
+    const abort = new AbortController()
+    fake.during = name => {
+      if (name === `${id}.pdf`) abort.abort()
+    }
+    const hooks = { confirmLoss: async () => true, password: async () => null, progress: () => {}, signal: abort.signal }
+    expect(await updateFolder(repo, fake.folder, hooks)).toEqual({ kind: 'stopped', why: 'cancelled' })
+  }
+  fake.during = null
+  expect(await update(repo, fake)).toEqual({ kind: 'done', missed: [] })
+  expect((await contents(fake)).out).toEqual({ A: 'contenuto di A', B: 'contenuto di B' })
+})
 
 test('il primo backup interrotto ovunque: poi finisce, senza doppioni', async () => {
   const start = async () => {
