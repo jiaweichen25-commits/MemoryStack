@@ -154,14 +154,14 @@ Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-vi
 
 ### Backup dei file (1.1 ultima parte)
 
-Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. **Sul Pixel (Android 17) è provato solo il primo backup, il 26 dicembre 2026, senza file veri dentro.** Tenere gli originali dei file finché questa parte non è finita.
+Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. **Sul Pixel (Android 17) sono provati, il 26 dicembre 2026, il primo backup e il ripristino di un PDF di prova da 200 KB; con i file veri ancora no.** Tenere gli originali dei file finché questa parte non è finita.
 
 **Prima, senza rischi per i dati dell'app** (il backup li legge soltanto):
 
 - [ ] **Il nome nuovo:** l'app si chiama MemoryStack e per Android è un'altra app (`com.memorystack.app`), vuota, accanto a SessionTracker (`com.sessiontracker.app`). Vanno ridati i permessi: avvisi, «Non disturbare», impronta.
 - [x] **Le task e le note di prima:** importate dal JSON di SessionTracker. Dei file sono arrivate solo le 43 schede: PDF, immagini, audio e video sono ancora soltanto in SessionTracker, e l'utente non vuole copiarli in blocco.
 - [ ] **SessionTracker si toglie per ultima,** solo quando in MemoryStack c'è tutto: togliendola si cancellano i suoi dati e i suoi file. Lo decide l'utente.
-- [x] **Primo backup** in `Backup`, creata dall'utente: l'app ci ha fatto dentro `MemoryStack`. Impronta e password messe dall'utente, una nota riservata finita solo nella parte cifrata, nessun suo testo né il suo id in `MemoryStack.json` o `LEGGIMI.txt`, nessun errore.
+- [x] **Primo backup** in `Backup/MemoryStack`, scelta direttamente dall'utente: che l'app crei da sola `MemoryStack` scegliendo `Backup` non è ancora stato visto sul Pixel. Impronta e password messe dall'utente, una nota riservata finita solo nella parte cifrata, nessun suo testo né il suo id in `MemoryStack.json` o `LEGGIMI.txt`, nessun errore.
 - [ ] **Primo backup con file veri:** nomi dei file nella cartella e tempo per 1 GB.
 - [ ] **I file si aprono dal gestore file,** e in Riservati non si legge né un nome né un contenuto.
 - [ ] **Secondo backup senza novità:** pochi secondi, niente ricopiato. Con un file nuovo, copia solo quello.
@@ -171,7 +171,7 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 - [ ] **Cambia password.**
 - [ ] **Cartella su una chiavetta USB,** se c'è: scelta, backup, chiavetta staccata a metà.
 - [ ] **Copiata sul computer e rimessa sul telefono,** scelta di nuovo: riconosciuta, niente ricopiato.
-- [ ] **Ripristino di un solo file di prova,** generato apposta: eliminato per sempre, poi «Ripristina» lo riporta uguale.
+- [x] **Ripristino di un solo file di prova,** generato apposta: aggiornamento con un tocco, senza impronta né password; copia nella cartella identica; eliminato per sempre, «Ripristina» l'ha riportato identico, scheda compresa. Note, task e le altre 43 schede uguali prima e dopo. Tolto di nuovo dall'app, l'aggiornamento ha tolto anche la sua copia.
 - [ ] **Aspetto,** chiaro e scuro, e carattere grande.
 
 **Per ultime, sui dati veri** (solo quando lo decide l'utente). Chiudono anche le due prove del backup rimaste aperte per Leggere e Immagini:
