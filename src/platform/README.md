@@ -14,6 +14,8 @@ Qui sta solo ciò che cambia tra l'app Android (Capacitor) e il browser del PC. 
 | `webAudioPlayer.ts` | Lo stesso lettore per il browser del PC, con un `<audio>` e le stesse regole del servizio Android: playlist, «Riascolta piano», punto salvato ogni 5 secondi. |
 | `videos.ts` | I video: `pickVideos` li fa scegliere (e ognuno si copia, si annulla e si libera), `freeSpace` dice lo spazio, `checkVideo` apre un file per sapere se si vede, quanto dura e che anteprima ha, `videoSource` dà l'indirizzo per `<video>`, e due funzioni ascoltano le cuffie. |
 | `videoPlugin.ts` | I tipi del plugin Java `Video`, usato da `videos.ts` e `orientation.ts`. |
+| `backupFolder.ts` | La cartella di backup: sceglierla, elencarla, copiare nei due versi, testi in chiaro e cifrati, password. Operazioni piccole, che falliscono con `FolderError` e il suo codice; l'ordine lo decide `src/ui/`. Nel browser non c'è. |
+| `backupFolderPlugin.ts` | I tipi del plugin Java `BackupFolder`, usato da `backupFolder.ts`. |
 | `orientation.ts` | Lo schermo in orizzontale, in verticale o libero mentre si guarda un video; nel browser niente. |
 | `textZoom.ts` | Su Android il testo segue la dimensione del carattere scelta nelle impostazioni del telefono. |
 | `systemBars.ts` | Su Android le icone della barra di stato e della barra dei gesti seguono il tema dell'app (anche quello scelto con il pulsante), non quello del telefono. |

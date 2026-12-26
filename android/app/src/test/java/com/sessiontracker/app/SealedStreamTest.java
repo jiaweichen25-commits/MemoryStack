@@ -60,7 +60,7 @@ public class SealedStreamTest {
     private void refused(byte[] sealed, String why) throws Exception {
         try {
             open(sealed);
-        } catch (IOException expected) {
+        } catch (SealedStream.Damaged expected) {
             return;
         }
         fail(why);
@@ -124,11 +124,11 @@ public class SealedStreamTest {
         try {
             readAll(SealedStream.open(key, "altro.cifrato", new ByteArrayInputStream(sealed)));
             fail("nome");
-        } catch (IOException expected) {}
+        } catch (SealedStream.Damaged expected) {}
         try {
             readAll(SealedStream.open(bytes(32, 2), NAME, new ByteArrayInputStream(sealed)));
             fail("chiave");
-        } catch (IOException expected) {}
+        } catch (SealedStream.Damaged expected) {}
     }
 
     @Test

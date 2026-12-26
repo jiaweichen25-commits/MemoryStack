@@ -18,6 +18,7 @@ Provano `src/platform/` sia come nel browser sia come su Android. Per Android, `
 | `images.test.ts` | L'apertura di un'immagine scelta: il formato dai byte, i rifiuti con il loro messaggio, l'anteprima quadrata su fondo bianco, gli indirizzi temporanei sempre liberati, e la sorgente per `<img>`. |
 | `videos.test.ts` | I video: scelta, copia con avanzamento, annullamento e spazio finito, con un plugin finto; il controllo di un file (anteprima, durata, rifiuti, tempo scaduto solo con l'app in vista) con un `<video>` finto; lo stesso giro nel browser; le cuffie. |
 | `orientation.test.ts` | Ogni orientamento chiesto al telefono una volta sola, mai nel browser. |
+| `backupFolder.test.ts` | La cartella di backup: i codici d'errore del plugin, l'avanzamento, il browser, e i log di Capacitor spenti. |
 | `deviceLock.test.ts` | Impronta o PIN e schermo protetto: niente richiesta nel browser, il plugin su Android, sblocco senza richiesta se il telefono non ha più un blocco schermo, nota chiusa se il plugin dà errore. |
 | `reminders.test.ts` | Gli avvisi: niente nel browser; su Android i pendenti cancellati e la lista programmata sul canale «Importante» (subito = tra un secondo), il canale creato prima e una volta sola, niente avvisi senza permesso, gli avvisi da tenere non cancellati, il tocco su un avviso, avvisi esatti solo se Android li concede, nessuna eccezione se un plugin dà errore. |
 | `appLifecycle.test.ts` | Pausa e ripresa dell'app: `visibilitychange` nel browser, `pause`/`resume` su Android, e la funzione che toglie l'ascolto. |

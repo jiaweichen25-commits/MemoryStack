@@ -35,6 +35,9 @@ final class SealedStream {
 
     private SealedStream() {}
 
+    /** Il file non è quello che era stato scritto, oppure la chiave o il nome non sono i suoi. */
+    static final class Damaged extends IOException {}
+
     /** Quanto pesa cifrato un file di `plain` byte. */
     static long sealedSize(long plain) {
         long more = plain <= FIRST ? 0 : (plain - FIRST + NEXT - 1) / NEXT;
@@ -55,10 +58,10 @@ final class SealedStream {
         return new Sealing(segments, out);
     }
 
-    /** Legge un file cifrato. Se un pezzo non torna, read() lancia un IOException, e di quel pezzo non esce niente. */
+    /** Legge un file cifrato. Se un pezzo non torna, read() lancia Damaged, e di quel pezzo non esce niente. */
     static InputStream open(byte[] key, String name, InputStream in) throws GeneralSecurityException, IOException {
         byte[] header = new byte[HEADER];
-        if (fill(in, header, 0, HEADER) < HEADER || header[0] != HEADER) throw new IOException("testa");
+        if (fill(in, header, 0, HEADER) < HEADER || header[0] != HEADER) throw new Damaged();
         byte[] salt = Arrays.copyOfRange(header, 1, 1 + KEY);
         byte[] prefix = Arrays.copyOfRange(header, 1 + KEY, HEADER);
         return new Opening(new Segments(key, salt, prefix, name), in);
@@ -193,11 +196,11 @@ final class SealedStream {
             at = 0;
             length = 0;
             broken = true;
-            if (segment < TAG) throw new IOException("tagliato");
+            if (segment < TAG) throw new Damaged();
             try {
                 length = segments.run(Cipher.DECRYPT_MODE, last, sealed, segment, plain);
             } catch (GeneralSecurityException e) {
-                throw new IOException("verifica");
+                throw new Damaged();
             }
             broken = false;
             ahead = have - segment;
@@ -213,7 +216,7 @@ final class SealedStream {
         @Override
         public int read(byte[] b, int off, int len) throws IOException {
             // Dopo un pezzo sbagliato non si va avanti: chi riprova non deve ricevere il resto.
-            if (broken) throw new IOException("verifica");
+            if (broken) throw new Damaged();
             if (len == 0) return 0;
             while (at == length) {
                 if (last) return -1;
