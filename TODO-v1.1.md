@@ -154,14 +154,15 @@ Unita in `main` il 2026-12-26. Consegne: `docs/superpowers/handoff-2026-12-25-vi
 
 ### Backup dei file (1.1 ultima parte)
 
-Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. **Sul Pixel non è stato provato niente.** Tenere gli originali dei file finché questa parte non è finita.
+Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. **Sul Pixel (Android 17) è provato solo il primo backup, il 26 dicembre 2026, senza file veri dentro.** Tenere gli originali dei file finché questa parte non è finita.
 
 **Prima, senza rischi per i dati dell'app** (il backup li legge soltanto):
 
 - [ ] **Il nome nuovo:** l'app si chiama MemoryStack e per Android è un'altra app (`com.memorystack.app`), vuota, accanto a SessionTracker (`com.sessiontracker.app`). Vanno ridati i permessi: avvisi, «Non disturbare», impronta.
-- [ ] **Le task e le note di prima:** da SessionTracker Esporta → JSON, in MemoryStack Impostazioni → Importa backup. I file si reimportano a mano: finché non ci sono, le righe dicono «File mancante».
+- [x] **Le task e le note di prima:** importate dal JSON di SessionTracker. Dei file sono arrivate solo le 43 schede: PDF, immagini, audio e video sono ancora soltanto in SessionTracker, e l'utente non vuole copiarli in blocco.
 - [ ] **SessionTracker si toglie per ultima,** solo quando in MemoryStack c'è tutto: togliendola si cancellano i suoi dati e i suoi file. Lo decide l'utente.
-- [ ] **Primo backup** in una cartella di Documenti: impronta, password, nome dei file nella cartella, tempo per 1 GB.
+- [x] **Primo backup** in `Backup`, creata dall'utente: l'app ci ha fatto dentro `MemoryStack`. Impronta e password messe dall'utente, una nota riservata finita solo nella parte cifrata, nessun suo testo né il suo id in `MemoryStack.json` o `LEGGIMI.txt`, nessun errore.
+- [ ] **Primo backup con file veri:** nomi dei file nella cartella e tempo per 1 GB.
 - [ ] **I file si aprono dal gestore file,** e in Riservati non si legge né un nome né un contenuto.
 - [ ] **Secondo backup senza novità:** pochi secondi, niente ricopiato. Con un file nuovo, copia solo quello.
 - [ ] **«Annulla» a metà e app chiusa a metà:** la schermata dice che quello di prima è buono, e rifacendolo si completa.
@@ -170,6 +171,7 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 - [ ] **Cambia password.**
 - [ ] **Cartella su una chiavetta USB,** se c'è: scelta, backup, chiavetta staccata a metà.
 - [ ] **Copiata sul computer e rimessa sul telefono,** scelta di nuovo: riconosciuta, niente ricopiato.
+- [ ] **Ripristino di un solo file di prova,** generato apposta: eliminato per sempre, poi «Ripristina» lo riporta uguale.
 - [ ] **Aspetto,** chiaro e scuro, e carattere grande.
 
 **Per ultime, sui dati veri** (solo quando lo decide l'utente). Chiudono anche le due prove del backup rimaste aperte per Leggere e Immagini:
@@ -188,6 +190,7 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 - [ ] **B4:** un nome lungo tagliato a metà di un'emoji può dare un carattere strano nel nome del file. Dove: `stemOf` in `src/core/folderPlan.ts`.
 - [ ] **B5:** se la cartella sparisce proprio mentre si cambia la password, «La password non è cambiata.» può essere falso. In quel caso vale quella nuova, e al giro dopo l'app se ne accorge.
 - [ ] **B6:** se torna una copia vecchia della cartella e insieme il telefono ha perso la chiave, una vecchia copia in chiaro che solo la parte cifrata conosceva può restare lì.
+- [ ] **B7:** se il primo backup si interrompe prima dell'indice e poi la cartella si sceglie di nuovo da un altro posto, l'app non la riconosce e ricomincia da capo; i file già copiati restano lì come doppioni. Visto sul Pixel: Android riscrive `.nomedia` con il percorso della cartella, quindi l'id che ci mette l'app non dura. Con l'indice già scritto non cambia niente. Correzione: tenere l'id in un altro file. Dove: `take` in `src/ui/folderBackup.ts` e `isMark` in `FolderTree.java`.
 
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 
