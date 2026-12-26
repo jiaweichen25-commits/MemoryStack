@@ -339,7 +339,7 @@ const sum = list => list.reduce((n, f) => n + f.mb, 0)
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const when = () => (S.days === null ? 'Nessun backup ancora' : `Ultimo backup: ${S.days === 0 ? 'oggi' : S.days === 1 ? 'ieri' : `${S.days} giorni fa`}`)
 const pending = () => [todo().length && plural(todo().length, 'file nuovo', 'file nuovi'), toProtect().length && `${toProtect().length} da proteggere`].filter(Boolean)
-/** Una cartella fatta apposta si usa così com'è; nelle altre l'app ne crea una sua. */
+/** Una cartella che ha già il nome dell'app si usa così com'è; nelle altre l'app crea la sua. */
 const whereText = place => (/memorystack/i.test(place) ? place : `MemoryStack, in ${place}`)
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const icon = (n, cls = '') => `<span class="ms ${cls}" aria-hidden="true">${n}</span>`
@@ -429,7 +429,7 @@ function askPassword(change) {
 function pick() {
   const el = $('picker'); el.hidden = false
   const row = (n, i, extra = '') => `<button data-f="${n}">${icon(i)}<span>${n}${extra}</span></button>`
-  el.innerHTML = `<header>${icon('arrow_back')}<b>Scegli una cartella</b></header><p>È il selettore di Android: qui è finto.</p>${row('Documenti', 'folder')}${row('Backup_MemoryStack', 'folder', '<small>nuova, creata da te</small>')}${row('Chiavetta USB', 'usb')}${row('Vecchio telefono', 'folder', '<small>contiene già un backup</small>')}<button disabled>${icon('folder_off')}<span>Download<small>Android non la lascia usare</small></span></button>`
+  el.innerHTML = `<header>${icon('arrow_back')}<b>Scegli una cartella</b></header><p>È il selettore di Android: qui è finto.</p>${row('Documenti', 'folder')}${row('Backup', 'folder', '<small>nuova, creata da te</small>')}${row('Chiavetta USB', 'usb')}${row('Vecchio telefono', 'folder', '<small>contiene già un backup</small>')}<button disabled>${icon('folder_off')}<span>Download<small>Android non la lascia usare</small></span></button>`
   return new Promise(res => {
     el.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { el.hidden = true; res(b.dataset.f) } else if (e.target.closest('header')) { el.hidden = true; res(null) } }
   })

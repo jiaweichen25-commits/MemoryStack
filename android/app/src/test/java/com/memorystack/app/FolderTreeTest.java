@@ -22,14 +22,16 @@ public class FolderTreeTest {
         assertNotEquals(FolderTree.key("Leggere/a.pdf"), FolderTree.key("Video/a.pdf"));
     }
 
-    /** Una cartella fatta apposta si usa così com'è: dentro non se ne crea un'altra. */
+    /** Una cartella che ha già il nome dell'app si usa così com'è: dentro non se ne crea un'altra uguale. */
     @Test
-    public void fattaApposta() {
-        assertTrue("con il nome dell'app", FolderTree.madeForBackup("primary:Backup_MemoryStack", "Backup_MemoryStack", false));
-        assertTrue("scritto in un altro modo", FolderTree.madeForBackup("primary:Documents/memory stack", "memory stack", false));
-        assertTrue("nuova e vuota", FolderTree.madeForBackup("primary:Copie", "Copie", true));
-        assertTrue("nuova dentro Documents", FolderTree.madeForBackup("primary:Documents/Copie", "Copie", true));
-        assertTrue("vuota su una chiavetta", FolderTree.madeForBackup("1A2B-3C4D:Copie", "Copie", true));
+    public void giaSua() {
+        for (String name : new String[] { "MemoryStack", "memorystack", "Backup_MemoryStack", "Memory Stack" }) assertTrue(name, FolderTree.isOurs(name));
+    }
+
+    /** In tutte le altre, anche nuove e vuote, l'app crea la sua MemoryStack. */
+    @Test
+    public void nonSua() {
+        for (String name : new String[] { "Backup", "Documents", "Copie", "CHIAVETTA", "" }) assertFalse(name, FolderTree.isOurs(name));
     }
 
     /** Il primo backup interrotto non ha ancora l'indice: la cartella si riconosce dal suo segno, il .nomedia con dentro un id. */
@@ -40,15 +42,5 @@ public class FolderTreeTest {
         assertTrue(FolderTree.isMark(".nomedia", 36));
         assertFalse("quello di un'altra app", FolderTree.isMark(".nomedia", 0));
         assertFalse(FolderTree.isMark("Reti.pdf", 36));
-    }
-
-    /** In una cartella con altre cose, o che \u00e8 di tutti, il backup sta in una cartella sua. */
-    @Test
-    public void nonFattaApposta() {
-        assertFalse("ha gi\u00e0 altri file", FolderTree.madeForBackup("primary:Copie", "Copie", false));
-        assertFalse("Documents, anche vuota", FolderTree.madeForBackup("primary:Documents", "Documents", true));
-        assertFalse("Pictures, anche vuota", FolderTree.madeForBackup("primary:Pictures", "Pictures", true));
-        assertFalse("Documents aperta dal suo collegamento", FolderTree.madeForBackup("home:", "Documents", true));
-        assertFalse("una chiavetta intera", FolderTree.madeForBackup("1A2B-3C4D:", "CHIAVETTA", true));
     }
 }

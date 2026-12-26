@@ -22,13 +22,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 final class FolderTree {
 
@@ -36,9 +33,6 @@ final class FolderTree {
     private static final String INDEX = NAME + ".json";
     /** Quanto è lungo l'id che l'app scrive in .nomedia; quello delle altre app è vuoto. */
     private static final int MARK_BYTES = 36;
-    /** Le cartelle che ogni telefono ha già: sono di tutte le app, anche quando sono vuote. */
-    private static final Set<String> SHARED = new HashSet<>(Arrays.asList(
-        "alarms", "android", "audiobooks", "dcim", "documents", "download", "movies", "music", "notifications", "pictures", "podcasts", "recordings", "ringtones"));
     private static final String BINARY = "application/octet-stream";
     private static final String[] COLUMNS = {
         Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED,
@@ -84,11 +78,9 @@ final class FolderTree {
         this.base = base;
     }
 
-    /** Vero se la cartella è stata fatta per il backup: ha il nome dell'app, o è nuova e vuota. `id` è quello di Android, «volume:percorso». */
-    static boolean madeForBackup(String id, String name, boolean empty) {
-        if (key(name).replaceAll("[ _-]", "").contains(key(NAME))) return true;
-        String path = key(id.substring(id.indexOf(':') + 1));
-        return empty && !path.isEmpty() && !SHARED.contains(path);
+    /** Vero se la cartella ha già il nome dell'app, anche dentro un altro: «Backup_MemoryStack». */
+    static boolean isOurs(String name) {
+        return key(name).replaceAll("[ _-]", "").contains(key(NAME));
     }
 
     /** Vero se un file dice che lì c'è già un backup, anche se il primo si è interrotto prima dell'indice. */
@@ -96,7 +88,7 @@ final class FolderTree {
         return path.equals(INDEX) || path.equals(INDEX + ".parziale") || (path.equals(".nomedia") && size == MARK_BYTES);
     }
 
-    /** Una cartella appena scelta: il backup sta lì, se ne contiene già uno o è fatta apposta, altrimenti in una MemoryStack lì dentro. */
+    /** Una cartella appena scelta: il backup sta lì, se ne contiene già uno o ha il nome dell'app, altrimenti in una MemoryStack lì dentro. */
     static FolderTree picked(ContentResolver resolver, Uri tree) throws IOException {
         String id = DocumentsContract.getTreeDocumentId(tree);
         FolderTree root = new FolderTree(resolver, tree, "", false, id);
@@ -104,14 +96,12 @@ final class FolderTree {
         if (self == null) throw new FileNotFoundException();
         String name = self.path;
         String child = null;
-        boolean isBackup = name.equalsIgnoreCase(NAME);
-        boolean empty = true;
+        boolean isBackup = false;
         for (Entry entry : root.children(id, "")) {
-            empty = false;
             if (!entry.isDir && isMark(entry.path, entry.size)) isBackup = true;
             if (entry.isDir && entry.path.equalsIgnoreCase(NAME)) child = entry.id;
         }
-        if (child == null && madeForBackup(id, name, empty)) isBackup = true;
+        if (name.equalsIgnoreCase(NAME) || (child == null && isOurs(name))) isBackup = true;
         return isBackup ? new FolderTree(resolver, tree, name, false, id) : new FolderTree(resolver, tree, name, true, child);
     }
 
