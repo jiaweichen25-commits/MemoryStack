@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { backupLabel, type DateKey, fromKey } from '../../core/dates'
-import { interruptedText, missedText, pendingText } from '../../core/folderPlan'
+import { interruptedText, missedText, pendingText, placeText } from '../../core/folderPlan'
 import { sizeLabel } from '../../core/video'
 import { onAppVisible } from '../../platform/appLifecycle'
 import { backupFolder } from '../../platform/backupFolder'
@@ -56,7 +56,7 @@ const troubles = computed(() => {
 
 const where = computed(() => {
   if (!place.value) return ''
-  const name = place.value.inside ? `SessionTracker, in ${place.value.name}` : place.value.name
+  const name = placeText(place.value)
   const files = Object.values(status.value?.journal.files ?? {})
   return files.length === 0 ? name : `${name} · ${files.length} file, ${sizeLabel(files.reduce((sum, f) => sum + f.size, 0), 'up')}`
 })

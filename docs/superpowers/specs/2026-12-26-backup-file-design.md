@@ -101,7 +101,7 @@ Dentro «Esporta» la riga del JSON continua a dire quando è stato fatto l'ulti
 
 ### 7.2 La cartella
 
-L'app crea dentro la cartella scelta una sua cartella **`SessionTracker`** e lavora solo lì. Se quella scelta si chiama già così, o contiene già un backup, usa quella. [builder]
+L'app crea dentro la cartella scelta una sua cartella **`SessionTracker`** e lavora solo lì. Se quella scelta si chiama già così, o contiene già un backup, usa quella. [builder] Dopo la scelta una snackbar dice dove: «Il backup andrà nella cartella SessionTracker, in Documenti.», anche se è la stessa di prima; se era sparita, «Cartella ritrovata.»
 
 ```
 SessionTracker/

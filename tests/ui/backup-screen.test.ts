@@ -125,6 +125,25 @@ test('su una chiavetta la riga sul telefono perso non c\'è; se la cartella scel
   expect(backup(wrapper).text()).not.toContain('Se perdi il telefono')
 })
 
+test('scelta la cartella, un messaggio dice dove andrà il backup; anche se è quella di prima', async () => {
+  const { wrapper } = await start(['Reti'])
+  const where = await choose(wrapper)
+  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker, in Documenti.')
+  // Sparisce da solo: non c'è niente da toccare.
+  expect(wrapper.get('.snackbar').find('button').exists()).toBe(false)
+
+  useSnackbar().hide()
+  fake.nextPick = where
+  await row(wrapper, 'Cartella').trigger('click')
+  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker, in Documenti.')
+})
+
+test('se la cartella scelta è già la sua, il messaggio dice solo il nome', async () => {
+  const { wrapper } = await start(['Reti'])
+  await choose(wrapper, disk('SessionTracker', { inside: false }))
+  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker.')
+})
+
 test('selettore annullato: non cambia niente', async () => {
   const { wrapper, repo } = await start(['Reti'])
   fake.nextPick = null
@@ -133,6 +152,7 @@ test('selettore annullato: non cambia niente', async () => {
   expect(backup(wrapper).find('.empty').exists()).toBe(true)
   expect(await repo.getSetting('folderJournal', null)).toBeNull()
   expect(fake.log).toEqual([])
+  expect(useSnackbar().state.visible).toBe(false)
   expect(useBusy().work.value).toBeNull()
 })
 

@@ -443,7 +443,7 @@ async function choose() {
   const back = S.problem === 'sparita'
   if (S.configured && !back && f !== S.place) S.files.forEach(x => (x.inFolder = null))
   Object.assign(S, { configured: true, place: f, problem: null })
-  if (back) snack('Cartella ritrovata.')
+  snack(back ? 'Cartella ritrovata.' : `Il backup andrà nella cartella SessionTracker, in ${f}.`)
   draw()
 }
 async function update() {

@@ -9,7 +9,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Piano:** `docs/superpowers/plans/2026-12-26-backup-file.md`, 10 task, fatti tutti.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/backup-file-2f5a99`, partito da `main` a `89c93a7`. Non unito e non caricato.
-- **Verifiche:** 1145 test verdi, `npx vue-tsc --noEmit` pulito, 15 test Java verdi, APK di debug compilato.
+- **Verifiche:** 1147 test verdi, `npx vue-tsc --noEmit` pulito, 15 test Java verdi, APK di debug compilato.
 - **Sul Pixel non è stato provato niente.** Le prove, con in fondo quella sui dati veri, sono in `TODO-v1.1.md`, «Backup dei file (1.1 ultima parte)».
 
 ## Cosa c'è di nuovo

@@ -6,7 +6,7 @@
 import { computed, readonly, shallowRef } from 'vue'
 import { fullDate } from '../core/dates'
 import { type FolderIndex, MARK, type SealedData } from '../core/folderIndex'
-import { type FolderCounts, folderCounts, type FolderJournal, type Lock, SEALED_FOLDER } from '../core/folderPlan'
+import { type FolderCounts, folderCounts, type FolderJournal, type Lock, placeText, SEALED_FOLDER } from '../core/folderPlan'
 import { restoredText } from '../core/restoreText'
 import type { Repo } from '../db/repo'
 import { backupFolder as folder, FolderError, type Place, type Where } from '../platform/backupFolder'
@@ -113,7 +113,7 @@ async function choose(repo: Repo): Promise<void> {
   await next?.()
 }
 
-/** Guarda cosa c'è nella cartella scelta, e se si può la fa diventare quella dell'app. Torna quello che resta da chiedere, a lavoro finito. */
+/** Guarda cosa c'è nella cartella scelta, e se si può la fa diventare quella dell'app. Torna quello che resta da chiedere o da dire, a lavoro finito. */
 async function take(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   const { read } = await loadIndex(folder, 'picked')
   const journal = await journalOf(repo)
@@ -130,15 +130,18 @@ async function take(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   }
   const lost = state.value !== 'ok'
   await folder.adopt()
-  if (ours) {
-    if (lost) snackbar.show('Cartella ritrovata.')
-    return
+  // Si dice dopo refresh, che legge il nome del posto: se no, tornare alla schermata sembrerebbe un tocco andato a vuoto.
+  const say = async () => {
+    if (ours && lost) snackbar.show('Cartella ritrovata.')
+    else if (place.value) snackbar.show(`Il backup andrà nella cartella ${placeText(place.value)}.`)
   }
+  if (ours) return say
   const fresh = newJournal({ ...(journal && { writerId: journal.writerId, lock: journal.lock }) })
   // Un .nomedia pieno è di un altro backup mai finito, o di un'altra app: il primo diventa nostro, l'altro resta com'è.
   if (!mark || /^[0-9a-f-]{36}$/.test(mark)) await folder.writeText(MARK, fresh.folderId)
   await repo.setSetting('lastFolderBackupAt', null)
   await repo.setSetting('folderJournal', fresh)
+  return say
 }
 
 /** Fa creare una password, dopo l'impronta: se no, chi trova il telefono sbloccato ne metterebbe una sua. Null se si rinuncia. */
