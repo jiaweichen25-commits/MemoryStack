@@ -29,7 +29,7 @@ Non è una lista di cose da fare generica: l'unità è la giornata. È uno strum
 ## Capabilities and Constraints
 
 - Tutto offline: nessun server, account o chiamata di rete.
-- I dati escono solo con un export voluto; il backup automatico di Android su Google Drive è spento.
+- I dati escono solo con un export o un backup voluto; nella cartella di backup i contenuti riservati sono cifrati; il backup automatico di Android su Google Drive è spento.
 - Una task è da fare o fatta: nessuno stato «in corso».
 - Lo stesso codice Vue deve poter servire per una futura versione PC, con i dati pronti per una sincronizzazione.
 - Fuori per ora: versione PC e sincronizzazione (v2), cronometro, widget, statistiche, iPhone, Play Store, task in giorni futuri.

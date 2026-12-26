@@ -455,6 +455,9 @@ public class BackupFolderPlugin extends Plugin {
             // Da parte finché non è controllato: in documents/ entra solo un file intero, con un'operazione sola.
             File aside = new File(getContext().getFilesDir(), "restore");
             aside.mkdirs();
+            // Quello che c'è già è di un ripristino chiuso a metà: file grandi, e magari in chiaro. I lavori sono uno alla volta, quindi non serve a nessuno.
+            File[] old = aside.listFiles();
+            if (old != null) for (File left : old) left.delete();
             target.getParentFile().mkdirs();
             File copy = new File(aside, target.getName());
             try {

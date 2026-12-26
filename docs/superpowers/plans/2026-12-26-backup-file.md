@@ -64,7 +64,7 @@ useBusy(): { work: Readonly<Ref<Work | null>>; claim(w: Work): (() => void) | nu
 SettingKey += 'folderJournal' | 'lastFolderBackupAt'      // tutt'e due in LOCAL_SETTINGS
 ```
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('claim occupa, il secondo riceve null, liberare due volte non toglie il lavoro di un altro')
 test('importData tiene le impostazioni locali e sostituisce le altre')          // dndPromptShown, folderJournal, lastFolderBackupAt restano; archiveAutoClean è del backup
@@ -73,10 +73,10 @@ test('SessionTracker.json scelto da Importa backup si rifiuta')                 
 test('Importa backup con un import di file in corso non parte e lo dice')        // snackbar "Un'importazione è già in corso.", niente dialog
 test('con il dialog di Importa backup aperto, un import di file non comincia')   // il lavoro 'json' si prende prima di leggere il file e si libera in finally
 ```
-- [ ] **Step 2:** lanciare i quattro file → FAIL i nuovi.
-- [ ] **Step 3: Implementare.** `mediaImport.busy` diventa `computed(() => work.value === 'import')` e gli import prendono `claim('import')`; se è null libera gli originali e mostra `text()`. Le schermate dei media e `MediaList` guardano `work.value !== null` e usano `text()`.
-- [ ] **Step 4:** suite e `vue-tsc` → PASS.
-- [ ] **Step 5: Commit** — `fix: un import alla volta, e un backup importato non tocca le impostazioni del telefono`
+- [x] **Step 2:** lanciare i quattro file → FAIL i nuovi.
+- [x] **Step 3: Implementare.** `mediaImport.busy` diventa `computed(() => work.value === 'import')` e gli import prendono `claim('import')`; se è null libera gli originali e mostra `text()`. Le schermate dei media e `MediaList` guardano `work.value !== null` e usano `text()`.
+- [x] **Step 4:** suite e `vue-tsc` → PASS.
+- [x] **Step 5: Commit** — `fix: un import alla volta, e un backup importato non tocca le impostazioni del telefono`
 
 ---
 
@@ -113,7 +113,7 @@ missedText(names: string[]): string · interruptedText(missing: number, first: b
 ```
 Regole: `settle` tiene un file solo se è nell'elenco con la stessa grandezza; un `pending`, trovato o no, va in `leftovers` con anche `<path>.parziale`. `planUpdate`: una scheda (anche nel Cestino) già presente e del tipo giusto (cifrata se riservata, con la chiave giusta) non si copia; si rinomina se il nome non è quello voluto, o quello voluto più « (n)»; ogni nome nuovo evita tutto ciò che c'è in `listed` e ciò che è già stato deciso; ciò che nessuna scheda usa va in `remove`, con le copie in chiaro dei riservati per prime.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test.each([['Analisi: 1/2?', 'Leggere/Analisi_ 1_2_.pdf'], ['..', 'Leggere/_.pdf'], ['.nascosto', 'Leggere/_nascosto.pdf'], ['Reti. ', 'Leggere/Reti.pdf'], ['', 'Leggere/File.pdf']])('il nome %s')
 test('un nome lunghissimo resta sotto 200 byte, tiene l\'estensione e non taglia un emoji a metà')
@@ -132,8 +132,8 @@ test('folderLabel e le frasi')   // '1 file nuovo', '2 da proteggere'; stale olt
                                  // '1 file non è nel backup: «Lezione 3».' · '2 file non sono nel backup: «Lezione 3» e un altro.' · '… e altri 3.'
                                  // 'Backup interrotto: mancano 8 file. Quello di prima è ancora buono.' · 'Backup non finito: manca 1 file.' · 0 → 'Backup interrotto. Quello di prima è ancora buono.' / 'Backup non finito.'
 ```
-- [ ] **Step 2:** `npx vitest run tests/core/folderPlan.test.ts` → FAIL. **Step 3:** implementare. **Step 4:** suite e `vue-tsc` → PASS.
-- [ ] **Step 5: Commit** — `feat: il piano del backup, cioè nomi, cosa copiare e cosa togliere`
+- [x] **Step 2:** `npx vitest run tests/core/folderPlan.test.ts` → FAIL. **Step 3:** implementare. **Step 4:** suite e `vue-tsc` → PASS.
+- [x] **Step 5: Commit** — `feat: il piano del backup, cioè nomi, cosa copiare e cosa togliere`
 
 ---
 
@@ -156,7 +156,7 @@ readmeText(): string
 ```
 Con un `lock`, `cleanup` sta solo nella parte cifrata. Senza riservati e senza `cleanup` da nascondere, `sealed` è null.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('nel testo dell\'indice non c\'è niente di riservato')   // JSON.stringify(index) non contiene titolo, testo, nome, anteprima, id o fileName riservati, nemmeno di quelli nel Cestino, né in files né in cleanup
 test('split e join ridanno gli stessi dati')                 // toEqual, a meno dell'ordine
@@ -166,7 +166,7 @@ test('format 2, o data di uno schema più nuovo → newer')
 test('un indice con data di schema 8 esce alla 9')
 test('un percorso con .., una barra di troppo o fuori dalle cinque cartelle → broken')
 ```
-- [ ] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: l'indice della cartella, con i riservati a parte`
+- [x] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: l'indice della cartella, con i riservati a parte`
 
 ---
 
@@ -187,7 +187,7 @@ allDocuments(): Promise<Document[]>                                             
 ```
 Regole (spec §7.8): i campi confrontati sono titolo, testo, nome, categoria, scadenza, importante, spunta, «Riservata», e nome/colore/forma delle categorie; «diverso» solo se prendere quello del backup cambierebbe qualcosa e la riga nell'app non è nel Cestino. `merge` non toglie mai una riga dell'app, con una sola eccezione: ad app vuota una categoria con lo stesso nome e tipo di una del backup lascia il posto a quella. Altrimenti la categoria omonima viva dell'app prende il posto dell'id del backup; quelle nuove vanno in fondo. Una riga che torna nel Cestino ha `deletedAt = now`; le voci eliminate che il Cestino non mostra (né `trashedAsDay` né con il `deletedAt` della loro task) non tornano. Una voce non torna se l'app ne ha una viva per la stessa task e lo stesso giorno, o se la sua task non c'è da nessuna parte; le posizioni vanno dopo quelle che ci sono. Ad app vuota `mergeBackup` scrive anche le impostazioni del backup, tenendo quelle locali.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('app vuota: torna tutto com\'era, categorie comprese')             // toEqual, a meno del Cestino; una categoria creata a mano nell'app resta
 test('app con dati: entra solo ciò che manca, il resto non cambia')
@@ -203,7 +203,7 @@ test('una task non finita di dieci giorni fa torna nel suo giorno e non compare 
 test('mergeBackup due volte di fila non cambia più niente')
 test('se una scrittura fallisce non cambia niente')
 ```
-- [ ] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: unire un backup ai dati che ci sono`
+- [x] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: unire un backup ai dati che ci sono`
 
 ---
 
@@ -226,7 +226,7 @@ final class KeyLock {                 // campi: keyId, rounds, salt, iv, key (by
 ```
 Formato: `Header = 40 (1 byte) || sale (32) || prefisso (7)`; `chiave del file = HKDF-SHA256(ikm = key, salt = sale, info = name UTF-8, 32 byte)`; `IV_i = prefisso || i (4 byte, big-endian) || ultimo (1/0)`; il primo pezzo in chiaro è lungo al massimo `2^20 − 40 − 16`, gli altri `2^20 − 16`. `KeyLock` usa `keyId` come dato associato.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```java
 @Test tinkApreQuelloCheScriviamo()  // 0, 1, 1048519, 1048520, 1048521, 1048520 + 1048560, + 1, 5 MB: con AesGcmHkdfStreaming(key, "HmacSha256", 32, 1 << 20, 0)
 @Test noiApriamoQuelloCheScriveTink()
@@ -234,8 +234,8 @@ Formato: `Header = 40 (1 byte) || sale (32) || prefisso (7)`; `chiave del file =
 @Test sealedSizeTorna()
 @Test passwordGiustaESbagliata() · accentiScrittiInDueModi()      // "perché" NFC e NFD aprono lo stesso
 ```
-- [ ] **Step 2:** `cd android && ./gradlew testDebugUnitTest --tests '*SealedStreamTest' --tests '*KeyLockTest'` → FAIL (non compila). **Step 3:** implementare. **Step 4:** PASS.
-- [ ] **Step 5: Commit** — `feat: i file riservati si cifrano nel formato di Tink`
+- [x] **Step 2:** `cd android && ./gradlew testDebugUnitTest --tests '*SealedStreamTest' --tests '*KeyLockTest'` → FAIL (non compila). **Step 3:** implementare. **Step 4:** PASS.
+- [x] **Step 5: Commit** — `feat: i file riservati si cifrano nel formato di Tink`
 
 ---
 
@@ -274,7 +274,7 @@ const backupFolder: {
 ```
 Java: un solo thread per il plugin; `FolderTree` tiene una mappa percorso → documento, rifatta da `list`, e rifiuta percorsi che non siano `nome` o `cartella/nome`, o con `..`; `remove` cancella se la grandezza torna e la data è quella scritta, altrimenti guarda l'impronta (per i cifrati basta la grandezza); un file già sparito vale come tolto. `pick` usa `ACTION_OPEN_DOCUMENT_TREE` con `EXTRA_LOCAL_ONLY`. Il telefono tiene **una** chiave.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('ogni codice del plugin diventa FolderError con lo stesso codice, uno sconosciuto FAILED')
 test('l\'avanzamento arriva solo per il suo percorso, e l\'ascolto si toglie anche se fallisce')
@@ -284,8 +284,8 @@ test('capacitor.config ha loggingBehavior none')
 ```java
 @Test percorsiAmmessi() // "a.pdf", "Leggere/a.pdf" sì; "", "/a", "a/", "a/b/c", "../a", "Leggere/..", "a\\b" no
 ```
-- [ ] **Steps 2-4:** FAIL → implementare → PASS, e `./gradlew assembleDebug` compila.
-- [ ] **Step 5: Commit** — `feat: la cartella di backup e le sue chiavi, su Android`
+- [x] **Steps 2-4:** FAIL → implementare → PASS, e `./gradlew assembleDebug` compila.
+- [x] **Step 5: Commit** — `feat: la cartella di backup e le sue chiavi, su Android`
 
 ---
 
@@ -308,7 +308,7 @@ updateFolder(repo: Repo, folder: typeof backupFolder, hooks: UpdateHooks): Promi
 ```
 Ordine: stato e indice → app vuota, altra installazione → elenco e `settle` → `leftovers` via → piano → perdita → password → spazio → `interrupted: true` → una copia alla volta (segnata `pending`, poi confermata) → si rifà il piano con i dati di adesso finché non c'è più niente da copiare oltre a ciò che è fallito → dati riservati in un file nuovo → diario con `cleanup` e `rename` → indice → rinomine → cancellazioni → diario finale e `lastFolderBackupAt`. Un file che non si copia (`NOT_FOUND`, `FAILED`) va in `missed` e si continua; `MISSING`, `DENIED`, `NO_SPACE`, `CANCELLED` fermano. L'audio in ascolto riporta prima il suo punto (`player.collect`). I testi: `Copio «Lezione 3»…`, `Copio un file riservato…`, `5 di 12`.
 
-- [ ] **Step 1: Test di `folder-update`**
+- [x] **Step 1: Test di `folder-update`**
 ```ts
 test('la prima volta: file nelle sottocartelle, LEGGIMI, .nomedia, indice; i riservati solo cifrati')
 test('la seconda volta non copia niente')                                   // copyIn mai chiamata
@@ -328,14 +328,14 @@ test('un file della cartella cambiato a mano resta, e l\'originale torna con (2)
 test('un file estraneo non si tocca mai')
 test('indice rovinato nella propria cartella: si mette da parte e si riscrive')            // 'SessionTracker (rovinato).json'
 ```
-- [ ] **Step 2: Test di `folder-crash`** — uno scenario con tutto insieme (nuovo, rinominato, eliminato, reso riservato, riservato già cifrato, nota riservata): si contano le operazioni N; per ogni n da 1 a N, `before` e `after`, e per un campione di coppie (n, m) di due interruzioni di fila:
+- [x] **Step 2: Test di `folder-crash`** — uno scenario con tutto insieme (nuovo, rinominato, eliminato, reso riservato, riservato già cifrato, nota riservata): si contano le operazioni N; per ogni n da 1 a N, `before` e `after`, e per un campione di coppie (n, m) di due interruzioni di fila:
 ```ts
 // 1. la cartella si legge e contiene per intero lo stato di prima o quello nuovo (ogni file dell'indice c'è, a `path` o a `was`)
 // 2. l'aggiornamento dopo, senza interruzioni, finisce 'done' e la cartella è identica a quella di un giro mai interrotto (nomi cifrati a parte)
 // 3. nessuna copia in chiaro di un riservato, nessun .parziale
 ```
-- [ ] **Steps 3-5:** FAIL → implementare → PASS.
-- [ ] **Step 6: Commit** — `feat: aggiornare la cartella, che resta buona se ci si ferma a metà`
+- [x] **Steps 3-5:** FAIL → implementare → PASS.
+- [x] **Step 6: Commit** — `feat: aggiornare la cartella, che resta buona se ci si ferma a metà`
 
 ---
 
@@ -355,7 +355,7 @@ usePasswordSheet(): { request; open(mode: 'create' | 'change' | 'enter'): Promis
 ```
 `choose`: nessun indice e `.nomedia` con il nostro `folderId` → è la nostra; vuota → id nuovo, diario nuovo che tiene il `lock`; nostra (stesso `folderId` e `writerId`) → si continua; di altri → dialog «Ripristina» / «Scegli un'altra»; rovinata o più nuova → i messaggi del §7.3. `writerId` nasce con il primo diario. La creazione della password chiede prima `askUnlock('Proteggi i contenuti riservati del backup')`, il cambio `askUnlock('Cambia la password del backup')`. Il cambio riscrive subito l'indice con il nuovo `lock`; se la cartella non risponde non cambia niente.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('dal menù si apre Backup; la scritta sta lì e non più sotto Esporta')
 test('senza cartella la scritta è quella del JSON; con la cartella «Ultimo backup: … · 2 file nuovi»; durante «Backup in corso… 40%»')
@@ -374,8 +374,8 @@ test('chiuso il pannello o il selettore in qualunque modo, il lavoro si libera')
 test('un file o una nota già nella cartella, resi riservati: snackbar e «1 da proteggere»; mai copiati: niente')
 test('nel browser: «Si usa dal telefono.»')
 ```
-- [ ] **Steps 2-4:** FAIL → implementare (markup e stili dal mockup) → PASS.
-- [ ] **Step 5: Commit** — `feat: la schermata Backup, con la password e il promemoria nel menù`
+- [x] **Steps 2-4:** FAIL → implementare (markup e stili dal mockup) → PASS.
+- [x] **Step 5: Commit** — `feat: la schermata Backup, con la password e il promemoria nel menù`
 
 ---
 
@@ -389,7 +389,7 @@ restoreFolder(repo, folder, where, choice: { sealed: boolean; take: 'app' | 'bac
 ```
 Ordine: spazio sul telefono → audio fermo → `mergeBackup` → `bootstrap` → audio di nuovo libero → per ogni scheda del database con un file nell'indice e senza file nell'app, `copyOut` → adozione. Si adotta se l'app non ha una cartella, o se è la sua in cui ha scritto un altro telefono, e solo se i riservati sono compresi o non ce ne sono: diario rifatto dall'indice, `keepKey`, indice riscritto con il nostro `writerId`.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```ts
 test('telefono nuovo: password sbagliata, poi giusta; torna tutto, file compresi; la cartella diventa la sua e il backup dopo non copia niente')
 test('senza i riservati: il resto torna, la cartella non è adottata')
@@ -405,7 +405,7 @@ test('il vecchio telefono, dopo l\'adozione, trova «altra installazione»')
 test('app vuota con la sua cartella piena: da Aggiorna si passa a Ripristina')
 test('backup annullato o fallito → il lavoro si libera')
 ```
-- [ ] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: ripristinare dalla cartella di backup`
+- [x] **Steps 2-4:** FAIL → implementare → PASS. **Step 5: Commit** — `feat: ripristinare dalla cartella di backup`
 
 ---
 
@@ -413,8 +413,8 @@ test('backup annullato o fallito → il lavoro si libera')
 
 **Files:** `README.md` delle cartelle toccate, `PRODUCT.md`, `DESIGN.md` (CRLF), `.impeccable/design.json`, `android/README.md`, `TODO-v1.1.md`, `docs/superpowers/handoff-2026-12-26-backup-file.md`, i README di `specs/`, `plans/`, `mockup/`
 
-- [ ] **Step 1:** `npm run build && npx cap sync android && (cd android && ./gradlew testDebugUnitTest assembleDebug)` → BUILD SUCCESSFUL.
-- [ ] **Step 2:** su `STBackupProva`, con dati generati, le prove del §10 della spec: giro completo con disinstallazione e ripristino (impronte dei file uguali prima e dopo), file oltre 2 GB, disco pieno, `am force-stop` a metà copia, cartella spostata, permesso tolto, password e nomi riservati cercati in `logcat` e nella cartella (zero risultati), un cifrato aperto sul computer con Tink. Ogni esito va nel passaggio di consegne; ciò che non si è potuto provare è scritto come tale.
-- [ ] **Step 3:** revisione di tutto il branch da un revisore a contesto pulito; correzioni con il loro test.
-- [ ] **Step 4:** documenti, `TODO-v1.1.md` con le prove sul Pixel (in fondo quella sui dati veri, con prima la copia dei dati sul computer), I1 e M2 chiusi.
-- [ ] **Step 5:** suite, `vue-tsc`, APK. **Commit** — `docs: passaggio di consegne del backup dei file`
+- [x] **Step 1:** `npm run build && npx cap sync android && (cd android && ./gradlew testDebugUnitTest assembleDebug)` → BUILD SUCCESSFUL.
+- [x] **Step 2:** su `STBackupProva`, con dati generati, le prove del §10 della spec: giro completo con disinstallazione e ripristino (impronte dei file uguali prima e dopo), file oltre 2 GB, disco pieno, `am force-stop` a metà copia, cartella spostata, permesso tolto, password e nomi riservati cercati in `logcat` e nella cartella (zero risultati), un cifrato aperto sul computer con Tink. Ogni esito va nel passaggio di consegne; ciò che non si è potuto provare è scritto come tale.
+- [x] **Step 3:** revisione di tutto il branch da un revisore a contesto pulito; correzioni con il loro test.
+- [x] **Step 4:** documenti, `TODO-v1.1.md` con le prove sul Pixel (in fondo quella sui dati veri, con prima la copia dei dati sul computer), I1 e M2 chiusi.
+- [x] **Step 5:** suite, `vue-tsc`, APK. **Commit** — `docs: passaggio di consegne del backup dei file`

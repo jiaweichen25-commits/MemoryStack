@@ -367,7 +367,7 @@
       },
       "body-small": {
         "displayName": "Body small",
-        "purpose": "Seconda riga nel menù (Ultimo backup)."
+        "purpose": "Seconda riga nel menù, sotto Backup (Ultimo backup, e quanto manca)."
       },
       "label-large": {
         "displayName": "Label large",

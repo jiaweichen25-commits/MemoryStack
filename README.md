@@ -20,7 +20,8 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Archivio e Cestino:** i giorni passati in sola lettura; ciò che elimini resta 30 giorni nel Cestino, con "Annulla" subito dopo.
 - **Audio:** importi podcast, lezioni o vocali dal telefono e li ascolti dentro l'app, anche a schermo spento, con i comandi nella notifica e nella schermata di blocco. Ogni audio ricorda dov'eri e la sua velocità; «Riascolta piano» torna indietro di 2 secondi a metà velocità. Gli audio della stessa categoria fanno da playlist e una barretta in basso ti segue nelle altre schermate.
 - **Video:** importi lezioni e riprese, anche più grandi di 2 GB, e le guardi dentro l'app. Prima di copiare l'app controlla che ci sia spazio, e l'import si può annullare. A schermo intero un video largo si gira da solo, anche con la rotazione bloccata. Tenendo premuto va a 2×; ogni video ricorda dov'eri e la sua velocità, e uscendo dall'app si ferma.
-- **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" ripristina tutto.
+- **Esporta:** PDF da leggere, CSV per Excel e Fogli Google, JSON come backup completo, da condividere con il menù di Android. "Importa backup" rimette i dati, ma non i file.
+- **Backup:** scegli una cartella e «Aggiorna backup» ci porta i file nuovi e tutti i dati. I file sono veri, si aprono anche senza l'app; quelli riservati sono cifrati con una password scelta da te, e senza password non si recuperano. Se si interrompe a metà, il backup di prima resta buono. «Ripristina» rimette nell'app quello che manca, anche su un telefono nuovo.
 - **Tema chiaro e scuro, colore dinamico** di Android 12+.
 - **Icona dell'app:** nelle Impostazioni scegli il colore dello sfondo tra sei pastelli.
 
@@ -28,7 +29,7 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 
 - Nessun server, nessun account, nessuna chiamata di rete mentre l'app gira: caratteri, icone e PDF.js (il suo worker compreso) sono inclusi nell'APK.
 - Il backup automatico di Android su Google Drive è spento (`android:allowBackup="false"`).
-- I dati escono dal telefono solo con l'export, che fai tu. Il backup JSON contiene tutto in chiaro, contenuti riservati compresi, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF, delle immagini, degli audio e dei video **non** ci finiscono, solo le schede e le anteprime: su un altro telefono le righe compaiono con «File mancante» e vanno reimportate.
+- I dati escono dall'app solo con l'export e con il backup, che avvii tu. Nella cartella di backup tutto è leggibile tranne i contenuti riservati, che sono cifrati (AES-256, chiave dalla password). Il backup JSON contiene tutto in chiaro, contenuti riservati compresi, e per crearlo l'app chiede l'impronta se ce ne sono. I file dei PDF, delle immagini, degli audio e dei video **non** ci finiscono, solo le schede e le anteprime: su un altro telefono le righe compaiono con «File mancante» e i file tornano reimportandoli o ripristinando la cartella di backup.
 - «Riservata» è un lucchetto sull'interfaccia, non una cifratura: dentro il telefono i dati restano in IndexedDB e i file nella cartella privata dell'app.
 - L'app importa una **copia**: l'originale di un file riservato resta nella galleria o in Download, finché non lo cancelli tu.
 
