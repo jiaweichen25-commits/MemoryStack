@@ -249,15 +249,15 @@ describe('Esporta', () => {
 
     // CSV, poi PDF: saveAndShare riceve nome, tipo e contenuto del file.
     await items[1].trigger('click')
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.csv', 'text/csv', expect.stringContaining('Giorno;Task')))
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.csv', 'text/csv', expect.stringContaining('Giorno;Task')))
     await items[0].trigger('click')
     // il PDF carica jsPDF e si costruisce: con il computer carico può volerci più del secondo di vi.waitFor
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.pdf', 'application/pdf', expect.any(Blob)), { timeout: 5000 })
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.pdf', 'application/pdf', expect.any(Blob)), { timeout: 5000 })
 
     // Backup JSON: dopo, "Ultimo backup: oggi" compare qui e nel menù.
     await items[2].trigger('click')
     await vi.waitFor(() =>
-      expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.stringContaining('"app": "SessionTracker"')),
+      expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.json', 'application/json', expect.stringContaining('"app": "MemoryStack"')),
     )
     await vi.waitFor(() => expect(items[2].text()).toContain('Ultimo backup: oggi'))
     pressBack()
@@ -293,7 +293,7 @@ describe('Esporta', () => {
     expect(useSnackbar().state.visible).toBe(false)
     // Riconosciuti: il backup si fa.
     await byText(screen(wrapper, 'Esporta'), '.set-row', 'Backup completo (JSON)').trigger('click')
-    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('sessiontracker-2026-12-09.json', 'application/json', expect.any(String)))
+    await vi.waitFor(() => expect(saveAndShare).toHaveBeenCalledWith('memorystack-2026-12-09.json', 'application/json', expect.any(String)))
   })
 
   test('backup JSON con un solo file riservato: chiede impronta o PIN; annullando non si fa', async () => {

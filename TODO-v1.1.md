@@ -158,7 +158,9 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 
 **Prima, senza rischi per i dati dell'app** (il backup li legge soltanto):
 
-- [ ] **Aggiornamento con i dati già presenti:** installata sopra (`adb install -r`), ci sono tutte le task, le note e i file.
+- [ ] **Il nome nuovo:** l'app si chiama MemoryStack e per Android è un'altra app (`com.memorystack.app`), vuota, accanto a SessionTracker (`com.sessiontracker.app`). Vanno ridati i permessi: avvisi, «Non disturbare», impronta.
+- [ ] **Le task e le note di prima:** da SessionTracker Esporta → JSON, in MemoryStack Impostazioni → Importa backup. I file si reimportano a mano: finché non ci sono, le righe dicono «File mancante».
+- [ ] **SessionTracker si toglie per ultima,** solo quando in MemoryStack c'è tutto: togliendola si cancellano i suoi dati e i suoi file. Lo decide l'utente.
 - [ ] **Primo backup** in una cartella di Documenti: impronta, password, nome dei file nella cartella, tempo per 1 GB.
 - [ ] **I file si aprono dal gestore file,** e in Riservati non si legge né un nome né un contenuto.
 - [ ] **Secondo backup senza novità:** pochi secondi, niente ricopiato. Con un file nuovo, copia solo quello.
@@ -172,7 +174,7 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 
 **Per ultime, sui dati veri** (solo quando lo decide l'utente). Chiudono anche le due prove del backup rimaste aperte per Leggere e Immagini:
 
-- [ ] **1. La copia dei dati dell'app sul computer,** con l'app chiusa. Con l'APK di debug, da Git Bash: `adb exec-out run-as com.sessiontracker.app tar cf - . > sessiontracker-dati.tar`, poi `tar tf sessiontracker-dati.tar` deve elencare i file di `files/documents` e il database in `app_webview`. Attenzione: è tutto in chiaro, riservati compresi. Non andare avanti se la copia non è completa.
+- [ ] **1. La copia dei dati dell'app sul computer,** con l'app chiusa. Con l'APK di debug, da Git Bash: `adb exec-out run-as com.memorystack.app tar cf - . > memorystack-dati.tar`, poi `tar tf memorystack-dati.tar` deve elencare i file di `files/documents` e il database in `app_webview`. Attenzione: è tutto in chiaro, riservati compresi. Non andare avanti se la copia non è completa.
 - [ ] **2. La cartella di backup copiata anche lei sul computer.**
 - [ ] **3. Esporta → JSON e Importa backup** con quel file: i file ci sono e si aprono, nessun «File mancante», e la cartella di backup è ancora quella.
 - [ ] **4. Ripristina** sull'app con i dati: «All'app non manca niente.» Eliminato per sempre un file di prova, torna.

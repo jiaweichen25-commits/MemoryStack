@@ -662,7 +662,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /** Tutti i dati per il backup, record eliminati compresi, così importandolo torna tutto esattamente com'era. Le impostazioni che restano sul telefono non ci sono. */
     async exportData(): Promise<BackupData> {
       return {
-        app: 'SessionTracker',
+        app: 'MemoryStack',
         schemaVersion: SCHEMA_VERSION,
         exportedAt: now(),
         ...(await tables()),

@@ -9,8 +9,16 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Piano:** `docs/superpowers/plans/2026-12-26-backup-file.md`, 10 task, fatti tutti.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/backup-file-2f5a99`, partito da `main` a `89c93a7`. Non unito e non caricato.
-- **Verifiche:** 1147 test verdi, `npx vue-tsc --noEmit` pulito, 15 test Java verdi, APK di debug compilato.
+- **Verifiche:** 1148 test verdi, `npx vue-tsc --noEmit` pulito, 15 test Java verdi, APK di debug compilato.
 - **Sul Pixel non è stato provato niente.** Le prove, con in fondo quella sui dati veri, sono in `TODO-v1.1.md`, «Backup dei file (1.1 ultima parte)».
+
+## Il nome nuovo
+
+Il 2026-12-26 l'utente ha cambiato il nome dell'app da SessionTracker a **MemoryStack**, dappertutto: anche il codice Android (`com.memorystack.app`), il pacchetto Java, il database, la cartella e l'indice del backup, i documenti vecchi e i loro nomi.
+
+- Per Android è un'altra app: si installa accanto a quella di prima, vuota.
+- I JSON di SessionTracker si importano ancora (`OLD_APP` in `src/core/export/backup.ts`).
+- Restano con il nome di prima, perché è quello vero: la repo su GitHub finché l'utente non la rinomina, la cartella del progetto sul computer, i vecchi branch e le app di prova.
 
 ## Cosa c'è di nuovo
 
@@ -27,7 +35,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 | Dove | Cosa |
 |---|---|
 | `src/core/folderPlan.ts` | I nomi, il diario, cosa copiare, rinominare e togliere. Funzioni pure. |
-| `src/core/folderIndex.ts` | L'indice `SessionTracker.json` e la parte riservata, separate. |
+| `src/core/folderIndex.ts` | L'indice `MemoryStack.json` e la parte riservata, separate. |
 | `src/core/restore.ts`, `restoreText.ts` | Unire un backup ai dati che ci sono, e le frasi. |
 | `src/ui/folderUpdate.ts` | L'aggiornamento, nell'ordine che lascia la cartella sempre buona. |
 | `src/ui/folderRestore.ts` | Il ripristino: prima i dati, poi i file. |

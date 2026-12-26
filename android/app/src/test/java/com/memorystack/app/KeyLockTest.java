@@ -1,7 +1,7 @@
 /*
  * La password dei riservati (KeyLock): apre la chiave principale solo quella giusta, comunque si scrivano gli accenti.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import static org.junit.Assert.*;
 

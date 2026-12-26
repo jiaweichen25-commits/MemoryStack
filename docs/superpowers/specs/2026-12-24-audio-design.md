@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Audio
+# MemoryStack 1.1 — Audio
 
 - Data: 2026-12-24
 - Stato: riletta da un revisore con il contesto pulito; completa degli esiti della prova sul telefono (§5) e **approvata dall'utente il 2026-12-24** insieme al mockup
@@ -19,7 +19,7 @@ Quando non capisce una parola torna indietro di due secondi e rallenta. [utente,
 1. Una voce **«Audio»** nel menù, sotto Immagini, nello stesso gruppo tra i due divisori. [utente]
 2. Si importano file audio dal telefono con il **«+»** e si dividono in categorie. [utente] Dal 2026-12-24 **ogni sezione ha le sue** (Leggere, Immagini, Audio, e poi Video), non più un elenco condiviso. [utente]
 3. L'audio **continua a schermo spento e nelle altre app**, con la pausa dalla schermata di blocco. [utente]
-4. Nel resto di SessionTracker una **barretta in basso** con titolo e pausa; un tocco riapre il lettore, e il «+» sta più su. [utente]
+4. Nel resto di MemoryStack una **barretta in basso** con titolo e pausa; un tocco riapre il lettore, e il «+» sta più su. [utente]
 5. Un pulsante **«Riascolta piano»**, piccolo, con la freccia e il 2: indietro di 2 secondi a 0,5×, poi la velocità torna da sola quella di prima. [utente: 0,5× dopo averlo provato, forma e posto dopo il mockup] Prende il posto di «indietro di 2»; non ci sono nemmeno «indietro di 10» e «avanti di 30». [utente]
 6. **Le categorie sono le playlist:** due tasti ai lati di Play passano al precedente e al prossimo della stessa categoria. [utente]
 7. Ogni audio **riprende da dove si era rimasti**. [proposta]
@@ -261,7 +261,7 @@ Le regole che evitano di perderlo [dalla revisione]:
 
 ## 9. Architettura
 
-- **Android** (`android/app/src/main/java/com/sessiontracker/app/`):
+- **Android** (`android/app/src/main/java/com/memorystack/app/`):
   - `AudioService.java`: il `MediaSessionService` di Media3 con il lettore, i pulsanti, «Riascolta piano» e il salvataggio del punto;
   - `AudioPlayerPlugin.java`: il ponte con l'app. Comandi: carica e suona, playlist, pausa, riprendi, vai a, precedente, prossimo, riascolta piano, velocità, chiudi, stato, punti salvati, durata di un file. Un solo evento: lo stato;
   - **La playlist la tiene il servizio,** perché deve andare avanti anche con la pagina ferma: l'app gli manda per ogni audio id, file, titolo, velocità e punto, e la rimanda quando cambia qualcosa. Il servizio carica un audio alla volta, così ognuno parte dal suo punto (regola 2 del §8);

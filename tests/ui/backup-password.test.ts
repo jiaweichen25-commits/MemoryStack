@@ -321,7 +321,7 @@ test('una cartella nuova tiene la stessa password, senza chiederla', async () =>
   const { wrapper } = await done()
   fake.nextPick = disk('Chiavetta')
   await backup(wrapper).findAll('.set-row').find(r => r.text().includes('Cartella'))!.trigger('click')
-  await has(wrapper, 'SessionTracker, in Chiavetta')
+  await has(wrapper, 'MemoryStack, in Chiavetta')
   await tap(wrapper, 'Aggiorna backup')
   await snack(wrapper, 'Backup aggiornato.')
   expect(lock.unlock).not.toHaveBeenCalled()

@@ -108,7 +108,7 @@ test('lo scenario fa di tutto', async () => {
   expect(good.ops).toBeGreaterThan(15)
   expect(good.shape).toEqual([
     '.nomedia', 'LEGGIMI.txt', 'Leggere/Con un altro nome.pdf', 'Leggere/Fermo.pdf', 'Leggere/Nuovo.pdf', 'Leggere/Rinominato.pdf', 'Leggere/Svelato.pdf', 'Leggere/X.pdf', 'Leggere/Y.pdf',
-    'Riservati/*', 'Riservati/*', 'Riservati/*', 'Riservati/*', 'SessionTracker.json',
+    'MemoryStack.json', 'Riservati/*', 'Riservati/*', 'Riservati/*', 'Riservati/*',
   ])
 })
 

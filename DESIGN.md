@@ -1,5 +1,5 @@
 ---
-name: SessionTracker
+name: MemoryStack
 description: Le task della giornata su Android, in Material 3 puro, lette in due secondi e spuntate col pollice.
 colors:
   primary: "#6750A4"
@@ -218,13 +218,13 @@ components:
     height: "48px"
 ---
 
-# Design System: SessionTracker
+# Design System: MemoryStack
 
 ## Overview
 
 **Creative North Star: "La giornata in due secondi"**
 
-SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.
+MemoryStack non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.
 
 La densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di dodici colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.
 
@@ -387,7 +387,7 @@ Stessa riga senza casella (16px a sinistra) e senza segno della categoria (è ne
 - **Pannello della categoria:** si apre sopra il pannello della task o della nota, che resta sotto con quello che c'era scritto; Indietro chiude prima lui. "Nuova categoria" o "Modifica categoria": campo "Nome" (24 caratteri), "Colore" (dodici cerchi da 48px ordinati per tinta, nessuno scelto in una categoria nuova: "Salva" si attiva con nome e colore), "Forma" (sette pulsanti da 48px, quello scelto su `secondary-container`, le forme disegnate nel colore scelto), "Elimina" solo in modifica, con conferma.
 - **Pannello della nota:** "Titolo" (facoltativo, 80 caratteri), "Nota", "Categoria" con i chip delle categorie delle note, l'interruttore "Riservata" (switch M3 su una riga da 56px che è tutta il pulsante; lo stesso nel pannello di un PDF, di un'immagine, di un audio e di un video), "Elimina" per una nota esistente. Una nota riservata vuole il titolo: sotto il campo compare "Serve un titolo per le note riservate" in `error`.
 - **Pannello della task:** "Titolo", "Categoria", "Scadenza", poi l'interruttore "Importante" (come "Riservata": switch M3 su una riga da 56px che è tutta il pulsante). Acceso e senza scadenza, sotto compare "Aggiungi una scadenza per ricevere l'avviso" in body small `on-surface-variant` (un suggerimento, non un errore); con le notifiche negate, "Notifiche spente: attivale per ricevere l'avviso" in `error`.
-- **Dialog di «Non disturbare»:** la prima volta che si accende "Importante" (con le notifiche concesse e senza autorizzazione), il dialog di conferma dice "Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android." con "Non ora" e "Apri Impostazioni". Compare una volta sola.
+- **Dialog di «Non disturbare»:** la prima volta che si accende "Importante" (con le notifiche concesse e senza autorizzazione), il dialog di conferma dice "Per ricevere l'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android." con "Non ora" e "Apri Impostazioni". Compare una volta sola.
 - **Avviso:** notifica di Android sul canale "Importante", con la campanella come icona piccola: titolo "Scade domani" (o "Scade oggi"), testo = titolo della task, niente altro. Toccarlo apre la Giornata.
 - **Selettore di data:** dialog M3 da 328px su `surface-container-high`, angoli 28px; oggi con contorno `primary`, giorno scelto pieno `primary`.
 - **Snackbar:** `inverse-surface`, angoli 4px, a 8px dai bordi, azione "Annulla" in `inverse-primary`; resta 4.5 secondi.

@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Video
+# MemoryStack 1.1 — Video
 
 - Data: 2026-12-25
 - Stato: approvata dall'utente il 2026-12-25, insieme al mockup
@@ -244,7 +244,7 @@ Valgono le regole comuni (`2026-12-25-riservata-media-design.md` §7), con quest
 
 ## 9. Architettura
 
-- **Android** (`android/app/src/main/java/com/sessiontracker/app/`):
+- **Android** (`android/app/src/main/java/com/memorystack/app/`):
   - `VideoPlugin.java`, nuovo: sceglie i video, li copia su un thread a parte con avanzamento e annullamento, controlla lo spazio, cambia l'orientamento, avvisa se si staccano le cuffie; quando l'app si chiude ferma la copia;
   - `AudioService.java`: il tasto delle cuffie passa al video mentre il suo lettore è aperto;
   - `VideoFiles.java`, nuovo: il `BridgeWebViewClient` che risponde a `/_video_/…` leggendo la fetta giusta anche oltre 2 GB, e lascia tutto il resto a Capacitor. Serve solo file della cartella `documents/`, per nome, e gli originali appena scelti;

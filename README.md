@@ -1,4 +1,6 @@
-# SessionTracker
+# MemoryStack
+
+Fino al 26 dicembre 2026 si chiamava SessionTracker.
 
 App personale per Android per segnare le task della giornata. Le task non finite passano da sole al giorno dopo, quelle a lungo termine stanno in **Più avanti**. Funziona tutta offline: i dati restano sul telefono e ne escono solo quando li esporti tu.
 
@@ -76,7 +78,7 @@ L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
 
-Sei plugin Android sono scritti a mano, in `android/app/src/main/java/com/sessiontracker/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare»), `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`), `VideoPlugin` (sceglie e copia i video, gira lo schermo, sente le cuffie; i file li serve alla pagina `VideoFiles`, anche oltre 2 GB) e `AppIconPlugin` (il colore dello sfondo dell'icona dell'app).
+Sei plugin Android sono scritti a mano, in `android/app/src/main/java/com/memorystack/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare»), `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`), `VideoPlugin` (sceglie e copia i video, gira lo schermo, sente le cuffie; i file li serve alla pagina `VideoFiles`, anche oltre 2 GB) e `AppIconPlugin` (il colore dello sfondo dell'icona dell'app).
 
 ## Cartelle
 

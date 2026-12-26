@@ -2,7 +2,7 @@
  * La chiave principale dei riservati del backup, sul telefono (spec Backup §9): una sola, chiusa da una chiave del Keystore di Android che non si
  * può estrarre. Quelle appena create, o aperte con la password per un ripristino, stanno solo in memoria finché non si chiede di tenerle.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;

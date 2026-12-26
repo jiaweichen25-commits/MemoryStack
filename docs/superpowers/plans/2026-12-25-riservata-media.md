@@ -274,7 +274,7 @@ test('il lettore di un audio riservato protegge lo schermo, la barretta no')
 ### Task 7: Il servizio Android non mostra i dati del file
 
 **Files:**
-- Modify: `android/app/src/main/java/com/sessiontracker/app/AudioPlayerPlugin.java` (`queue`), `AudioService.java` (`Track`, `SessionPlayer.getState`)
+- Modify: `android/app/src/main/java/com/memorystack/app/AudioPlayerPlugin.java` (`queue`), `AudioService.java` (`Track`, `SessionPlayer.getState`)
 
 **Interfaces — Consumes:** `reserved` in ogni `Track` (Task 6).
 

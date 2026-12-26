@@ -209,7 +209,7 @@ async function replaceData(data: BackupData): Promise<void> {
         <h2 class="subhead">Informazioni</h2>
         <div class="set-row set-info">
           <span class="ms" aria-hidden="true">info</span>
-          <span class="set-text">SessionTracker<small>Versione {{ VERSION }} · i dati restano su questo telefono</small></span>
+          <span class="set-text">MemoryStack<small>Versione {{ VERSION }} · i dati restano su questo telefono</small></span>
         </div>
       </div>
     </div>

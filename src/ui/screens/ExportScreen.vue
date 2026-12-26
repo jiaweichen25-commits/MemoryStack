@@ -18,7 +18,7 @@ import { useSnackbar } from '../snackbar'
 import { useLiveQuery } from '../useLiveQuery'
 
 /** PDF da leggere, CSV per i fogli di calcolo, JSON per il backup completo; il file va al menù Condividi. */
-// Prop: `today`, la data di oggi; entra nel nome dei file (sessiontracker-2026-12-09.pdf) e nella scritta "Ultimo backup".
+// Prop: `today`, la data di oggi; entra nel nome dei file (memorystack-2026-12-09.pdf) e nella scritta "Ultimo backup".
 const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
@@ -41,7 +41,7 @@ async function run(kind: 'pdf' | 'csv' | 'json'): Promise<void> {
     // Il punto dell'audio in ascolto è ancora nel lettore: prima si riporta nella scheda.
     if (kind === 'json') await player.collect(repo).catch(err => console.error(err))
     const data = await repo.exportData()
-    const name = `sessiontracker-${today}.${kind}`
+    const name = `memorystack-${today}.${kind}`
     if (kind === 'pdf') {
       const { buildPdf } = await import('../../core/export/pdf') // jsPDF si carica solo quando si chiede un PDF
       await saveAndShare(name, 'application/pdf', await buildPdf(data, today))

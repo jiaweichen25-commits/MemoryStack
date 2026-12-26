@@ -4,7 +4,7 @@
  * Serve perché il lettore di file di Capacitor non apre quelli oltre 2 GB, e un'ora di ripresa li supera.
  * Lo installa VideoPlugin; gli indirizzi li scrive src/platform/videos.ts.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.content.res.AssetFileDescriptor;
 import android.net.Uri;

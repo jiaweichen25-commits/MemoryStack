@@ -2,7 +2,7 @@
  * Il formato dei file riservati (SealedStream) contro Tink, la libreria che lo ha definito: ognuno dei due legge quello che scrive l'altro.
  * E un file toccato in qualunque modo non si apre.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import static org.junit.Assert.*;
 

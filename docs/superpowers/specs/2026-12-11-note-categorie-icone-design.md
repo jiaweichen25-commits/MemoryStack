@@ -1,8 +1,8 @@
-# SessionTracker — Note con titolo, categorie con forma e colore, icone
+# MemoryStack — Note con titolo, categorie con forma e colore, icone
 
 - Data: 2026-12-11
 - Stato: **approvata** dall'utente il 2026-12-11
-- Parte da: la v1 (`2026-12-09-sessiontracker-design.md`), unita in `main` a `47adb9e`. Questo documento la estende; dove le due non concordano, vale questo.
+- Parte da: la v1 (`2026-12-09-memorystack-design.md`), unita in `main` a `47adb9e`. Questo documento la estende; dove le due non concordano, vale questo.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta del progettista, accettata dall'utente · **[builder]** = scelta lasciata a chi costruisce
 
 ## 1. Intento

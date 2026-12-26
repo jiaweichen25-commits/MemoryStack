@@ -70,7 +70,7 @@ const where = computed(() => {
         <div class="empty">
           <span class="ms" aria-hidden="true">folder_copy</span>
           <h2>Una copia fuori dall'app</h2>
-          <p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.</p>
+          <p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza MemoryStack.</p>
           <button class="btn filled" @click="choose(repo)">Scegli la cartella</button>
           <button class="btn text" @click="restoreFrom(repo)">Ripristina da un backup</button>
           <p v-if="problem" class="bad"><span class="ms" aria-hidden="true">error</span><span>{{ problem }}</span></p>

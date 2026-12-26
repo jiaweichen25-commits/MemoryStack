@@ -36,7 +36,7 @@ Non è una lista di cose da fare generica: l'unità è la giornata. È uno strum
 
 ## Brand Commitments
 
-- Nome: SessionTracker. Interfaccia in italiano.
+- Nome: MemoryStack. Interfaccia in italiano.
 - Stile «liscio» (parola dell'utente): minimale, niente interfaccia carica.
 - Aspetto: lo standard Android (Material 3), senza stravaganze. Livello di cura di riferimento: Microsoft To Do e Todoist.
 

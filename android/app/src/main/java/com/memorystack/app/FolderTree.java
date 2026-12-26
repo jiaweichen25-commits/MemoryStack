@@ -3,7 +3,7 @@
  * indirizzi di Android. Android, se un nome è occupato, ne sceglie un altro da solo e rovina l'estensione: qui ogni nome si ricontrolla dopo.
  * La usa solo BackupFolderPlugin, da un thread solo.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.content.ContentResolver;
 import android.content.UriPermission;
@@ -29,7 +29,7 @@ import java.util.Map;
 
 final class FolderTree {
 
-    static final String NAME = "SessionTracker";
+    static final String NAME = "MemoryStack";
     private static final String INDEX = NAME + ".json";
     private static final String BINARY = "application/octet-stream";
     private static final String[] COLUMNS = {
@@ -59,9 +59,9 @@ final class FolderTree {
     final Uri tree;
     /** Il nome della cartella scelta, da mostrare. */
     final String name;
-    /** Vero se SessionTracker sta dentro quella scelta. */
+    /** Vero se MemoryStack sta dentro quella scelta. */
     final boolean inside;
-    /** L'id della cartella SessionTracker; null se non c'è ancora. */
+    /** L'id della cartella MemoryStack; null se non c'è ancora. */
     String base;
     /** Vero per la cartella dell'app, che ha un permesso duraturo; falso per una appena scelta. */
     boolean inUse;
@@ -76,7 +76,7 @@ final class FolderTree {
         this.base = base;
     }
 
-    /** Una cartella appena scelta: il backup sta lì, se è la sua o ne contiene già uno, altrimenti in una SessionTracker lì dentro. */
+    /** Una cartella appena scelta: il backup sta lì, se è la sua o ne contiene già uno, altrimenti in una MemoryStack lì dentro. */
     static FolderTree picked(ContentResolver resolver, Uri tree) throws IOException {
         String id = DocumentsContract.getTreeDocumentId(tree);
         FolderTree root = new FolderTree(resolver, tree, "", false, id);
@@ -191,7 +191,7 @@ final class FolderTree {
         return entry == null || entry.isDir ? null : entry;
     }
 
-    /** Crea SessionTracker, se manca. */
+    /** Crea MemoryStack, se manca. */
     void createBase() throws IOException {
         if (base != null) return;
         base = make(DocumentsContract.getTreeDocumentId(tree), Document.MIME_TYPE_DIR, NAME, "").id;

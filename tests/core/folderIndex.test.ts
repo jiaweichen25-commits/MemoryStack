@@ -13,7 +13,7 @@ const at = (path: string, over: Partial<FolderFile> = {}): FolderFile => ({ path
 const note = (over: Partial<Note>): Note => ({ id: crypto.randomUUID(), createdAt: 0, updatedAt: 0, deletedAt: null, title: '', text: 'Nota', categoryId: null, reserved: false, ...over })
 
 const data: BackupData = {
-  app: 'SessionTracker', schemaVersion: SCHEMA_VERSION, exportedAt: 7, categories: [], tasks: [], entries: [], settings: [{ key: 'archiveAutoClean', value: '3m' }],
+  app: 'MemoryStack', schemaVersion: SCHEMA_VERSION, exportedAt: 7, categories: [], tasks: [], entries: [], settings: [{ key: 'archiveAutoClean', value: '3m' }],
   notes: [note({ id: 'n1', text: 'Spesa' }), note({ id: 'n-segreta', title: 'TitoloSegreto', text: 'TestoSegreto', reserved: true }), note({ id: 'n-cestino', title: 'CestinoSegreto', reserved: true, deletedAt: 5 })],
   documents: [
     docRow({ id: 'd1', name: 'Reti', fileName: 'd1.pdf' }),
@@ -36,7 +36,7 @@ test('nell\'indice leggibile non c\'è niente di riservato', () => {
   expect(text).not.toMatch(/segret|d-cestino|n-cestino|PdfSegreto/i)
   expect(text).toContain('Spesa')
   expect(index.files.d1).toEqual(files.d1)
-  expect(index).toMatchObject({ app: 'SessionTracker-cartella', format: 1, folderId: 'cartella', writerId: 'telefono', exportedAt: 7, lock, sealedData: 'Riservati/dati.cifrato', cleanup: [] })
+  expect(index).toMatchObject({ app: 'MemoryStack-cartella', format: 1, folderId: 'cartella', writerId: 'telefono', exportedAt: 7, lock, sealedData: 'Riservati/dati.cifrato', cleanup: [] })
 })
 
 test('dividere, scrivere, leggere e riunire ridà tutto', () => {
@@ -89,7 +89,7 @@ describe('leggere', () => {
     ['vuoto', ''],
     ['null', 'null'],
     ['di un\'altra app', '{"app":"altro"}'],
-    ['senza dati', '{"app":"SessionTracker-cartella","format":1}'],
+    ['senza dati', '{"app":"MemoryStack-cartella","format":1}'],
     ['tagliato a metà', good.slice(0, good.length / 2)],
     ['senza una tabella', change({ data: { ...data, notes: undefined } })],
     ['con un percorso che esce', change({ files: { d1: at('../fuori.pdf') } })],
@@ -125,7 +125,7 @@ describe('leggere', () => {
 })
 
 test('LEGGIMI dice cos\'è, cosa non toccare e come si apre il resto', () => {
-  expect(readmeText()).toMatch(/SessionTracker/)
+  expect(readmeText()).toMatch(/MemoryStack/)
   expect(readmeText()).toMatch(/Riservati/)
   expect(readmeText()).toMatch(/password/)
 })

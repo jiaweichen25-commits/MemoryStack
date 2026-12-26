@@ -56,7 +56,7 @@ test('il pulsante: luna per il tema scuro, cerchio pieno per tornare al chiaro; 
   expect(button.get('.ms').text()).toBe('dark_mode')
   await button.trigger('click')
   expect(document.documentElement.dataset.theme).toBe('dark')
-  expect(localStorage.getItem('sessiontracker.theme')).toBe('dark')
+  expect(localStorage.getItem('memorystack.theme')).toBe('dark')
   expect(button.attributes('aria-label')).toBe('Passa al tema chiaro')
   expect(button.get('.ms').text()).toBe('circle')
   expect(button.get('.ms').classes()).toContain('fill')
@@ -67,7 +67,7 @@ test('il pulsante: luna per il tema scuro, cerchio pieno per tornare al chiaro; 
 })
 
 test('una scelta salvata vale anche al riavvio, qualunque sia il tema del telefono', async () => {
-  localStorage.setItem('sessiontracker.theme', 'light')
+  localStorage.setItem('memorystack.theme', 'light')
   fakePhone(true)
   await loadTheme()
   expect(document.documentElement.dataset.theme).toBe('light')

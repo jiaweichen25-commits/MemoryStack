@@ -225,8 +225,8 @@ export function folderLabel(last: number | null, counts: FolderCounts, now: Date
   return { text: [text, pendingText(counts)].filter(Boolean).join(' · '), stale }
 }
 
-/** Dove sta il backup, come lo si legge. `inside`: nella cartella SessionTracker che l'app crea dentro `name`; altrimenti proprio in `name`. */
-export const placeText = ({ name, inside }: { name: string; inside: boolean }): string => (inside ? `SessionTracker, in ${name}` : name)
+/** Dove sta il backup, come lo si legge. `inside`: nella cartella MemoryStack che l'app crea dentro `name`; altrimenti proprio in `name`. */
+export const placeText = ({ name, inside }: { name: string; inside: boolean }): string => (inside ? `MemoryStack, in ${name}` : name)
 
 /** I file che non sono entrati, per nome: chi legge può star per cancellare gli originali. */
 export function missedText(names: string[]): string {

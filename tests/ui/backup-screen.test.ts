@@ -83,7 +83,7 @@ test('dal menù si apre Backup; la scritta sta lì e non più sotto Esporta', as
   await openFromMenu(wrapper, 'Backup')
   expect(stack()).toEqual(['backup'])
   expect(backup(wrapper).get('.empty').text()).toContain("Una copia fuori dall'app")
-  expect(backup(wrapper).text()).toContain('Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.')
+  expect(backup(wrapper).text()).toContain('Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza MemoryStack.')
 })
 
 test('prima volta: si sceglie, si aggiorna, si vede a che punto è; il menù lo ripete', async () => {
@@ -92,7 +92,7 @@ test('prima volta: si sceglie, si aggiorna, si vede a che punto è; il menù lo 
   await has(wrapper, 'Nessun backup ancora')
   await has(wrapper, '2 file nuovi, 2 MB')
   expect(menu(wrapper).get('small').text()).toBe('Nessun backup ancora · 2 file nuovi')
-  expect(row(wrapper, 'Cartella').text()).toContain('SessionTracker, in Documenti')
+  expect(row(wrapper, 'Cartella').text()).toContain('MemoryStack, in Documenti')
   expect(backup(wrapper).text()).toContain('La cartella è su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.')
 
   const first = lift()
@@ -119,29 +119,29 @@ test('prima volta: si sceglie, si aggiorna, si vede a che punto è; il menù lo 
 
 test('su una chiavetta la riga sul telefono perso non c\'è; se la cartella scelta è già la sua, il nome basta', async () => {
   const { wrapper } = await start(['Reti'])
-  await choose(wrapper, disk('SessionTracker', { onPhone: false, inside: false }))
+  await choose(wrapper, disk('MemoryStack', { onPhone: false, inside: false }))
   await has(wrapper, 'Nessun backup ancora')
-  expect(row(wrapper, 'Cartella').get('small').text()).toBe('SessionTracker')
+  expect(row(wrapper, 'Cartella').get('small').text()).toBe('MemoryStack')
   expect(backup(wrapper).text()).not.toContain('Se perdi il telefono')
 })
 
 test('scelta la cartella, un messaggio dice dove andrà il backup; anche se è quella di prima', async () => {
   const { wrapper } = await start(['Reti'])
   const where = await choose(wrapper)
-  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker, in Documenti.')
+  await snack(wrapper, 'Il backup andrà nella cartella MemoryStack, in Documenti.')
   // Sparisce da solo: non c'è niente da toccare.
   expect(wrapper.get('.snackbar').find('button').exists()).toBe(false)
 
   useSnackbar().hide()
   fake.nextPick = where
   await row(wrapper, 'Cartella').trigger('click')
-  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker, in Documenti.')
+  await snack(wrapper, 'Il backup andrà nella cartella MemoryStack, in Documenti.')
 })
 
 test('se la cartella scelta è già la sua, il messaggio dice solo il nome', async () => {
   const { wrapper } = await start(['Reti'])
-  await choose(wrapper, disk('SessionTracker', { inside: false }))
-  await snack(wrapper, 'Il backup andrà nella cartella SessionTracker.')
+  await choose(wrapper, disk('MemoryStack', { inside: false }))
+  await snack(wrapper, 'Il backup andrà nella cartella MemoryStack.')
 })
 
 test('selettore annullato: non cambia niente', async () => {
@@ -248,7 +248,7 @@ test('la cartella ritrovata in un altro posto: continua senza ricopiare', async 
   await has(wrapper, 'La cartella non si trova.')
   await choose(wrapper, { place: { name: 'Altrove', onPhone: true, inside: true }, items: where.items, state: 'ok' })
   await snack(wrapper, 'Cartella ritrovata.')
-  await has(wrapper, 'SessionTracker, in Altrove')
+  await has(wrapper, 'MemoryStack, in Altrove')
   await has(wrapper, 'Ultimo backup: oggi')
   fake.log.length = 0
   await update(wrapper)
@@ -285,7 +285,7 @@ test('la cartella di un\'altra installazione: lo dice con data e numero, e non c
   await vi.waitFor(() => expect(dialog(wrapper).text()).toContain("Qui c'è già un backup del 9 dicembre 2026, con 2 file. L'app non ci scrive sopra."))
   fake.nextPick = disk('Vuota')
   await button(dialog(wrapper), "Scegli un'altra").trigger('click')
-  await has(wrapper, 'SessionTracker, in Vuota')
+  await has(wrapper, 'MemoryStack, in Vuota')
   expect(theirs.items).toEqual(before)
   expect((await repo.getSetting<FolderJournal | null>('folderJournal', null))?.files).toEqual({})
 })
@@ -311,7 +311,7 @@ test('una cartella vuota al posto di quella in uso: ricomincia da zero', async (
   const old = await repo.getSetting<FolderJournal>('folderJournal', null as never)
   fake.nextPick = disk('Chiavetta', { onPhone: false })
   await row(wrapper, 'Cartella').trigger('click')
-  await has(wrapper, 'SessionTracker, in Chiavetta')
+  await has(wrapper, 'MemoryStack, in Chiavetta')
   await has(wrapper, 'Nessun backup ancora')
   await has(wrapper, '1 file nuovo')
   const now = await repo.getSetting<FolderJournal>('folderJournal', null as never)
@@ -323,7 +323,7 @@ test('una cartella vuota al posto di quella in uso: ricomincia da zero', async (
 
 test.each([
   ['{rotto', 'I dati di questo backup sono rovinati. I file non riservati si aprono dal gestore file.'],
-  ['{"app":"SessionTracker-cartella","format":99}', "Questo backup è di una versione più recente: aggiorna l'app."],
+  ['{"app":"MemoryStack-cartella","format":99}', "Questo backup è di una versione più recente: aggiorna l'app."],
 ])('un backup che non si legge (%#): lo dice e non diventa la cartella dell\'app', async (text, message) => {
   const { wrapper } = await start(['Reti'])
   const bad = disk('Rovinata')

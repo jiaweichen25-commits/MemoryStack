@@ -6,7 +6,7 @@
  * e fa disegnare l'app fino ai bordi dello schermo;
  * lo spazio delle barre di sistema lo lasciano gli stili (--status-h e --nav-h in src/styles/tokens.css).
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

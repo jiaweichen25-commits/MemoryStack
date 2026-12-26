@@ -3,7 +3,7 @@
  * riservati. Fa operazioni piccole, una alla volta su un thread suo; quali fare, e in che ordine, lo decide la pagina (src/ui/folderUpdate.ts e
  * folderRestore.ts, attraverso src/platform/backupFolder.ts). Gli errori portano solo un codice: mai nomi, password o contenuti. Si registra in MainActivity.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.app.Activity;
 import android.content.ContentResolver;

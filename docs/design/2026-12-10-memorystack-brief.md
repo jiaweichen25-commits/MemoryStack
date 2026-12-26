@@ -1,8 +1,8 @@
-# SessionTracker — Brief di design (Impeccable shape)
+# MemoryStack — Brief di design (Impeccable shape)
 
 - Data: 2026-12-10
 - Stato: **confermato** dall'utente il 2026-12-10, comprese le scelte segnate [proposta]
-- Fonti: spec approvata (`docs/superpowers/specs/2026-12-09-sessiontracker-design.md`), `PRODUCT.md`, schizzo scelto (`.impeccable/mocks/decision/canon.html`)
+- Fonti: spec approvata (`docs/superpowers/specs/2026-12-09-memorystack-design.md`), `PRODUCT.md`, schizzo scelto (`.impeccable/mocks/decision/canon.html`)
 - Legenda: **[utente]** deciso dall'utente · **[proposta]** da confermare con questo brief
 
 ## 1. Chi lo usa e per fare cosa

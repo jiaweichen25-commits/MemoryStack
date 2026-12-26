@@ -99,7 +99,7 @@ export async function replaceIndex(folder: BackupFolder, index: FolderIndex, hal
 async function setAside(folder: BackupFolder, listed: Listed[]): Promise<void> {
   const there = new Set(listed.map(l => pathKey(l.path)))
   if (!there.has(pathKey(INDEX))) return
-  const base = 'SessionTracker (rovinato)'
+  const base = 'MemoryStack (rovinato)'
   let name = `${base}.json`
   for (let n = 2; there.has(pathKey(name)); n++) name = `${base} (${n}).json`
   await folder.rename(INDEX, name)

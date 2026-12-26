@@ -3,7 +3,7 @@
  * Chiusa così può stare nella cartella di backup: senza password non serve a niente. Cambiare password richiude solo lei, non i file.
  * Solo Java, come SealedStream: gira anche fuori da Android.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;

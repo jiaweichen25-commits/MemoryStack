@@ -54,7 +54,7 @@ test('la prima volta: file nelle sottocartelle, LEGGIMI, .nomedia e indice; i ri
   await putNoteRow(db, { title: 'NotaSegreta', reserved: true })
   await putNoteRow(db, { text: 'Spesa' })
   expect(await update()).toEqual({ kind: 'done', missed: [] })
-  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'Immagini/Lavagna.pdf', 'LEGGIMI.txt', 'Leggere/Reti.pdf', 'SessionTracker.json'].sort())
+  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'Immagini/Lavagna.pdf', 'LEGGIMI.txt', 'Leggere/Reti.pdf', 'MemoryStack.json'].sort())
   // il file riservato e i dati riservati
   expect(fake.paths().filter(p => p.startsWith('Riservati/'))).toHaveLength(2)
   expect(fake.read('.nomedia')).toBe((await journal()).folderId)
@@ -106,7 +106,7 @@ test('rinominato, nel Cestino, eliminato per sempre, tornato in chiaro', async (
   await db.documents.delete('Eliminato')
   await repo.updateDocument('Svelato', { reserved: false })
   await update()
-  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'LEGGIMI.txt', 'Leggere/Cestinato.pdf', 'Leggere/Nuovo nome.pdf', 'Leggere/Svelato.pdf', 'SessionTracker.json'].sort())
+  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'LEGGIMI.txt', 'Leggere/Cestinato.pdf', 'Leggere/Nuovo nome.pdf', 'Leggere/Svelato.pdf', 'MemoryStack.json'].sort())
   expect(fake.paths().filter(p => p.startsWith('Riservati/'))).toEqual([])
   expect(copied()).toEqual(['copy Leggere/Svelato.pdf'])
   expect(fake.read('Leggere/Nuovo nome.pdf')).toBe('contenuto di A')
@@ -122,7 +122,7 @@ test('diventato riservato: entra cifrato, e la copia in chiaro si toglie solo do
   await repo.updateDocument('ReteSegreta', { reserved: true })
   await update()
   for (const path of fake.paths()) expect(path + fake.read(path)).not.toMatch(SECRET)
-  const swapped = fake.log.findIndex(l => l.startsWith('rename SessionTracker.json.parziale'))
+  const swapped = fake.log.findIndex(l => l.startsWith('rename MemoryStack.json.parziale'))
   expect(fake.log.indexOf('remove Leggere/ReteSegreta.pdf')).toBeGreaterThan(swapped)
 })
 
@@ -241,12 +241,12 @@ test('indice rovinato nella propria cartella: si mette da parte e si riscrive, s
   await update()
   fake.write(INDEX, '{"rotto')
   expect(await update()).toMatchObject({ kind: 'done' })
-  expect(fake.read('SessionTracker (rovinato).json')).toBe('{"rotto')
+  expect(fake.read('MemoryStack (rovinato).json')).toBe('{"rotto')
   expect(copied()).toEqual([])
   expect(index().files.Reti.path).toBe('Leggere/Reti.pdf')
   fake.write(INDEX, 'ancora')
   await update()
-  expect(fake.read('SessionTracker (rovinato) (2).json')).toBe('ancora')
+  expect(fake.read('MemoryStack (rovinato) (2).json')).toBe('ancora')
 })
 
 test('un file che non si copia si dice per nome, gli altri entrano e il backup vale', async () => {
@@ -449,7 +449,7 @@ test('torna una copia vecchia della cartella: ciò che intanto è riservato, eli
   await update()
   fake.mineDisk = old
   expect(await update()).toEqual({ kind: 'done', missed: [] })
-  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'LEGGIMI.txt', 'Leggere/GiaProtetto.pdf', 'Leggere/Reti nuove.pdf', 'SessionTracker.json'])
+  expect(plainPaths(fake.paths())).toEqual(['.nomedia', 'LEGGIMI.txt', 'Leggere/GiaProtetto.pdf', 'Leggere/Reti nuove.pdf', 'MemoryStack.json'])
   // Diario e i dati riservati: il cifrato di prima di GiaProtetto non serve più
   expect(fake.paths().filter(p => p.startsWith('Riservati/'))).toHaveLength(2)
   expect(Object.keys((await whole()).files).sort()).toEqual(['Diario', 'GiaProtetto', 'Reti'])

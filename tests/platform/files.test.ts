@@ -47,9 +47,9 @@ test('sul web scarica il file con un link "download"', async () => {
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     downloads.push([this.getAttribute('download'), this.href])
   })
-  await saveAndShare('sessiontracker-2026-12-09.csv', 'text/csv', 'Giorno;Task\r\n')
+  await saveAndShare('memorystack-2026-12-09.csv', 'text/csv', 'Giorno;Task\r\n')
   expect(downloads).toHaveLength(1)
-  expect(downloads[0][0]).toBe('sessiontracker-2026-12-09.csv')
+  expect(downloads[0][0]).toBe('memorystack-2026-12-09.csv')
   // l'indirizzo punta ai dati in memoria (blob:)
   expect(downloads[0][1]).toMatch(/^blob:/)
   expect(Filesystem.writeFile).not.toHaveBeenCalled()
@@ -60,17 +60,17 @@ test('sul web scarica il file con un link "download"', async () => {
 test('su Android scrive nella cache e apre il menù Condividi con quel file', async () => {
   env.native = true
   // un PDF arriva come Blob, e su Android si scrive in base64
-  await saveAndShare('sessiontracker-2026-12-09.pdf', 'application/pdf', new Blob(['%PDF-1.4']))
+  await saveAndShare('memorystack-2026-12-09.pdf', 'application/pdf', new Blob(['%PDF-1.4']))
   expect(env.calls).toEqual(['writeFile', 'share'])
-  expect(Filesystem.writeFile).toHaveBeenCalledWith({ path: 'sessiontracker-2026-12-09.pdf', data: btoa('%PDF-1.4'), directory: 'CACHE' })
-  expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ files: ['file:///cache/sessiontracker-2026-12-09.pdf'] }))
+  expect(Filesystem.writeFile).toHaveBeenCalledWith({ path: 'memorystack-2026-12-09.pdf', data: btoa('%PDF-1.4'), directory: 'CACHE' })
+  expect(Share.share).toHaveBeenCalledWith(expect.objectContaining({ files: ['file:///cache/memorystack-2026-12-09.pdf'] }))
 })
 
 test('su Android un testo si scrive in UTF-8, così il CSV tiene il BOM', async () => {
   env.native = true
   // il testo comincia con il BOM, un carattere invisibile (U+FEFF) prima di "Giorno"
-  await saveAndShare('sessiontracker-2026-12-09.csv', 'text/csv', '﻿Giorno;Task\r\n')
+  await saveAndShare('memorystack-2026-12-09.csv', 'text/csv', '﻿Giorno;Task\r\n')
   expect(Filesystem.writeFile).toHaveBeenCalledWith({
-    path: 'sessiontracker-2026-12-09.csv', data: '﻿Giorno;Task\r\n', directory: 'CACHE', encoding: 'utf8',
+    path: 'memorystack-2026-12-09.csv', data: '﻿Giorno;Task\r\n', directory: 'CACHE', encoding: 'utf8',
   })
 })

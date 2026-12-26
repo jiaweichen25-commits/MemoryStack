@@ -9,7 +9,7 @@
  * Lo comanda AudioPlayerPlugin, sul thread principale. Le stesse regole, per il browser, stanno in src/platform/webAudioPlayer.ts:
  * chi ne cambia una cambia anche l'altra.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.app.PendingIntent;
 import android.content.Context;

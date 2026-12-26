@@ -1,11 +1,11 @@
 /**
- * L'indice della cartella di backup, `SessionTracker.json` (spec Backup §8): i dati dell'app e dove sta il file di ogni scheda. Quello che è
+ * L'indice della cartella di backup, `MemoryStack.json` (spec Backup §8): i dati dell'app e dove sta il file di ogni scheda. Quello che è
  * riservato non compare: va in una parte a parte, che si scrive cifrata. Funzioni pure: leggere e scrivere i file tocca a ui/folderUpdate.ts.
  */
 import { type BackupData, BackupError, checkBackup, FOLDER_APP, SCHEMA_VERSION } from './export/backup'
 import { FOLDERS, type FolderFile, type IndexFile, type Lock, PARTIAL_SUFFIX, SEALED_FOLDER } from './folderPlan'
 
-export const INDEX = 'SessionTracker.json'
+export const INDEX = 'MemoryStack.json'
 export const PARTIAL = INDEX + PARTIAL_SUFFIX
 export const README = 'LEGGIMI.txt'
 /** Il file che tiene la cartella fuori dalla Galleria; dentro c'è il folderId, così la si riconosce anche prima del primo indice. */
@@ -138,7 +138,7 @@ export function joinIndex(index: FolderIndex, sealed: SealedData | null): { data
 /** Il testo di LEGGIMI.txt, per chi apre la cartella senza l'app. */
 export function readmeText(): string {
   return [
-    'Questa cartella è il backup di SessionTracker.',
+    'Questa cartella è il backup di MemoryStack.',
     '',
     'I file in Leggere, Immagini, Audio e Video si aprono normalmente e si possono copiare altrove.',
     'Quelli in Riservati sono cifrati: si aprono solo dall\'app, con la password scelta quando sono stati salvati.',
@@ -147,7 +147,7 @@ export function readmeText(): string {
     'Per rimettere tutto nell\'app: menù, Backup, Ripristina.',
     '',
     'Formato dei cifrati: Tink AES256-GCM-HKDF a pezzi da 1 MB, con il nome del file come dato associato.',
-    'La chiave è in SessionTracker.json, alla voce "lock", chiusa con PBKDF2-HMAC-SHA256 e AES-256-GCM.',
+    'La chiave è in MemoryStack.json, alla voce "lock", chiusa con PBKDF2-HMAC-SHA256 e AES-256-GCM.',
     '',
   ].join('\r\n')
 }

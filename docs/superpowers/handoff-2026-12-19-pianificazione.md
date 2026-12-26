@@ -4,7 +4,7 @@ Data: 2026-12-19. È il punto di partenza per una **chat nuova di pianificazione
 
 ## L'app in breve
 
-SessionTracker è un'app **personale per Android**, tutta **offline**, per le task della giornata:
+MemoryStack è un'app **personale per Android**, tutta **offline**, per le task della giornata:
 - tre tab con gli ultimi tre giorni e riporto automatico delle task non fatte;
 - **Più avanti** per le cose a lungo termine;
 - categorie con forma e colore scelti dall'utente;
@@ -51,7 +51,7 @@ Niente server, niente account, niente rete. I dati escono dal telefono solo con 
 2. `PRODUCT.md` e `DESIGN.md`: prodotto e sistema di design (Material 3, forme delle categorie, icone).
 3. `docs/superpowers/README.md`: l'indice di spec, piani e passaggi di consegne. Poi `TODO-v1.1.md`, le cose da finire della 1.1.
 4. **Le spec**, in `docs/superpowers/specs/`: quando due spec non concordano, vale la più recente.
-   - `2026-12-09-sessiontracker-design.md`: la v1;
+   - `2026-12-09-memorystack-design.md`: la v1;
    - `2026-12-11-note-categorie-icone-design.md`: note con titolo, riservate, categorie con forma e colore, icone;
    - `2026-12-19-categorie-speciali-avvisi-design.md`: la 1.1, prima parte (Riservata e Importante, avvisi).
 5. **I passaggi di consegne**, dal più recente:

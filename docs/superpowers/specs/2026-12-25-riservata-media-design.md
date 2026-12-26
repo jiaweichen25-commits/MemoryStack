@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — «Riservata» in Leggere, Immagini e Audio
+# MemoryStack 1.1 — «Riservata» in Leggere, Immagini e Audio
 
 - Data: 2026-12-25
 - Stato: riletta da un revisore con il contesto pulito e **approvata dall'utente il 2026-12-25**

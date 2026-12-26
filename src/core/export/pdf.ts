@@ -21,7 +21,7 @@ export async function buildPdf(data: BackupData, today: DateKey): Promise<Blob> 
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const pageHeight = doc.internal.pageSize.getHeight()
   doc.setFontSize(18)
-  doc.text('SessionTracker', MARGIN, 50)
+  doc.text('MemoryStack', MARGIN, 50)
   doc.setFontSize(10)
   doc.text(printable(`Esportato ${longDate(today)}`), MARGIN, 68)
   // y: dove scrivere sulla pagina, in pt dall'alto.

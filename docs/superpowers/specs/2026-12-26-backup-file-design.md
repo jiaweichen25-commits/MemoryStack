@@ -1,4 +1,4 @@
-# SessionTracker 1.1 — Backup dei file
+# MemoryStack 1.1 — Backup dei file
 
 - Data: 2026-12-26
 - Stato: approvata dall'utente il 2026-12-26, insieme al mockup
@@ -8,7 +8,7 @@
 
 ## 1. Intento
 
-I PDF, le immagini, gli audio e i video vivono solo nella cartella privata dell'app: disinstallandola, o perdendo il telefono, spariscono. Il backup JSON salva le schede ma non i file. L'utente vuole una **cartella vera**, fuori dall'app, che si aggiorna copiando solo quello che manca, con i file apribili anche senza SessionTracker. [utente]
+I PDF, le immagini, gli audio e i video vivono solo nella cartella privata dell'app: disinstallandola, o perdendo il telefono, spariscono. Il backup JSON salva le schede ma non i file. L'utente vuole una **cartella vera**, fuori dall'app, che si aggiorna copiando solo quello che manca, con i file apribili anche senza MemoryStack. [utente]
 
 ## 2. Obiettivi
 
@@ -101,13 +101,13 @@ Dentro «Esporta» la riga del JSON continua a dire quando è stato fatto l'ulti
 
 ### 7.2 La cartella
 
-L'app crea dentro la cartella scelta una sua cartella **`SessionTracker`** e lavora solo lì. Se quella scelta si chiama già così, o contiene già un backup, usa quella. [builder] Dopo la scelta una snackbar dice dove: «Il backup andrà nella cartella SessionTracker, in Documenti.», anche se è la stessa di prima; se era sparita, «Cartella ritrovata.»
+L'app crea dentro la cartella scelta una sua cartella **`MemoryStack`** e lavora solo lì. Se quella scelta si chiama già così, o contiene già un backup, usa quella. [builder] Dopo la scelta una snackbar dice dove: «Il backup andrà nella cartella MemoryStack, in Documenti.», anche se è la stessa di prima; se era sparita, «Cartella ritrovata.»
 
 ```
-SessionTracker/
+MemoryStack/
   LEGGIMI.txt              cos'è, cosa non toccare
   .nomedia                 niente doppioni nella Galleria
-  SessionTracker.json      dati non riservati e indice dei file in chiaro
+  MemoryStack.json      dati non riservati e indice dei file in chiaro
   Leggere/                 Dispensa reti.pdf …
   Immagini/                Lavagna.jpg …
   Audio/                   …
@@ -123,7 +123,7 @@ SessionTracker/
 
 ### 7.3 La prima volta
 
-1. Schermata «Backup», vuota: «Una copia fuori dall'app», «Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.» Pulsanti **«Scegli la cartella»** e **«Ripristina da un backup»**.
+1. Schermata «Backup», vuota: «Una copia fuori dall'app», «Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza MemoryStack.» Pulsanti **«Scegli la cartella»** e **«Ripristina da un backup»**.
 2. Si apre il selettore di Android. Mostra solo le cartelle del telefono e delle chiavette collegate, non quelle in rete. [builder]
 3. **La cartella contiene già un backup di un'altra installazione** (telefono nuovo, app reinstallata): l'app non ci scrive sopra. «Qui c'è già un backup del 20 dicembre 2026, con 214 file.» **«Ripristina»** o **«Scegli un'altra cartella»**. [proposta: così un'app vuota non può svuotarlo] Lo stesso se nella cartella ha scritto per ultimo un altro telefono, per esempio con una chiavetta usata da due.
 4. **La cartella contiene un backup che non si legge:** l'app non ci scrive sopra. Rovinato: «I dati di questo backup sono rovinati. I file non riservati si aprono dal gestore file.» Fatto da un'app più nuova: «Questo backup è di una versione più recente: aggiorna l'app.» Si sceglie un'altra cartella. Se a rovinarsi è la cartella in uso, il telefono ha tutto per rifarla: il file rovinato si mette da parte con un altro nome e si riscrive. [builder]
@@ -193,7 +193,7 @@ Da «Backup» → **«Ripristina»** (la cartella in uso) o **«Ripristina da un
 
 L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di oggi.
 
-**Il file `SessionTracker.json` scelto da «Importa backup»** non si importa, perché gli mancano i riservati: «Questo file fa parte di una cartella di backup: usa Backup → Ripristina.» [builder]
+**Il file `MemoryStack.json` scelto da «Importa backup»** non si importa, perché gli mancano i riservati: «Questo file fa parte di una cartella di backup: usa Backup → Ripristina.» [builder]
 
 ### 7.9 Correzioni che servono qui
 
@@ -202,7 +202,7 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 
 ## 8. Dati
 
-- **`SessionTracker.json`:** `app: 'SessionTracker-cartella'` (così le versioni di oggi lo rifiutano invece di importarlo a metà), `format: 1`, `folderId`, `writerId` (l'installazione che ci ha scritto per ultima: se è un'altra vale il §7.3.3), `exportedAt`, `data` (un backup JSON normale, schema 9, **senza** note e schede riservate), `files` (id → percorso, percorso precedente se è appena cambiato, grandezza, data del file, SHA-256) e, se c'è una password, `lock`.
+- **`MemoryStack.json`:** `app: 'MemoryStack-cartella'` (così le versioni di oggi lo rifiutano invece di importarlo a metà), `format: 1`, `folderId`, `writerId` (l'installazione che ci ha scritto per ultima: se è un'altra vale il §7.3.3), `exportedAt`, `data` (un backup JSON normale, schema 9, **senza** note e schede riservate), `files` (id → percorso, percorso precedente se è appena cambiato, grandezza, data del file, SHA-256) e, se c'è una password, `lock`.
 - **`lock`:** algoritmo, giri e sale della password, la chiave principale chiusa, il nome del file con i dati riservati.
 - **`.nomedia`** contiene il `folderId`: così un primo backup interrotto, che non ha ancora l'indice, si riconosce anche se la cartella cambia posto.
 - **I dati riservati** (`Riservati/<nome a caso>.cifrato`): note riservate, schede riservate con anteprime, il loro indice, e le copie in chiaro ancora da cancellare. I nomi dei file cifrati sono a caso, senza legami con l'id.
@@ -226,7 +226,7 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 0. Se il backup di prima si era fermato mentre scriveva l'indice, per prima cosa si finisce quel passaggio: l'unica copia buona non si riapre mai in scrittura.
 1. Ogni file si copia come `nome.parziale`, si porta davvero sul disco, si controlla la grandezza e si rinomina.
 2. Finiti i file, i dati riservati vanno in un file cifrato con un nome nuovo.
-3. `SessionTracker.json.parziale`, poi via il vecchio, poi il nome giusto. Chi legge e trova solo il `.parziale` lo usa: il vecchio si toglie solo quando il nuovo è completo.
+3. `MemoryStack.json.parziale`, poi via il vecchio, poi il nome giusto. Chi legge e trova solo il `.parziale` lo usa: il vecchio si toglie solo quando il nuovo è completo.
 4. **Solo ora** si rinomina e si cancella ciò che non serve più, copie in chiaro dei riservati per prime, e ognuna solo se la copia che la sostituisce è già nell'indice. Se ci si ferma qui, finisce il backup dopo. Un nome ancora occupato non si riusa nello stesso giro: due file che si scambiano il nome passano da «(2)».
 
 ### I pezzi

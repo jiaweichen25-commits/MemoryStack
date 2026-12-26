@@ -1,10 +1,10 @@
-# Passaggio di consegne — SessionTracker v1 completata
+# Passaggio di consegne — MemoryStack v1 completata
 
 Data: 2026-12-11. Segue `handoff-2026-12-11.md` (Task 8–14), che resta il riferimento per le regole dell'utente, l'ambiente Android e le decisioni dei Task 1–14.
 
 ## Stato
 
-- **Piano:** `docs/superpowers/plans/2026-12-10-sessiontracker-v1.md`. Fatti tutti i Task 1–15, prove sul telefono comprese.
+- **Piano:** `docs/superpowers/plans/2026-12-10-memorystack-v1.md`. Fatti tutti i Task 1–15, prove sul telefono comprese.
 - **Commit di questa sessione** (branch `feat/sessiontracker-v1`):
   - `e573bad`: barre di sistema di Android, trovate con le prove sul telefono del Task 14;
   - `721a2b9`: Task 15, colore dinamico;

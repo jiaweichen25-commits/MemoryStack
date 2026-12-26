@@ -7,7 +7,7 @@
  *   chiave del file  = HKDF-SHA256(chiave, sale, nome del file, 32 byte)
  *   nonce del pezzo  = prefisso || numero del pezzo (4 byte) || 1 se è l'ultimo (1 byte)
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import java.io.IOException;
 import java.io.InputStream;

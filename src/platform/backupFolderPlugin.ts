@@ -8,7 +8,7 @@ import type { FolderFile, Listed, Lock } from '../core/folderPlan'
 /** 'mine': la cartella dell'app; 'picked': quella appena scelta, che non lo è ancora. */
 export type Where = 'mine' | 'picked'
 
-/** Dov'è il backup. `inside`: la cartella SessionTracker sta dentro `name`; altrimenti è proprio `name`. */
+/** Dov'è il backup. `inside`: la cartella MemoryStack sta dentro `name`; altrimenti è proprio `name`. */
 export interface Place {
   name: string
   /** Nella memoria del telefono, e quindi persa con lui. */

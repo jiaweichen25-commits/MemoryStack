@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-10T00:00:00Z",
-  "title": "Design System: SessionTracker",
+  "title": "Design System: MemoryStack",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -564,7 +564,7 @@
       "kind": "custom",
       "refersTo": "date-picker-dialog",
       "description": "Il dialog di conferma, la prima volta che si accende «Importante»: propone di autorizzare «Non disturbare» nelle Impostazioni di Android. Compare una volta sola.",
-      "html": "<section class=\"ds-dialog\" role=\"alertdialog\"><p class=\"ds-dtext\">Per ricevere l'avviso anche con Non disturbare, autorizza SessionTracker nelle Impostazioni di Android.</p><div class=\"ds-dfoot\"><button class=\"ds-dbtn\">Non ora</button><button class=\"ds-dbtn\">Apri Impostazioni</button></div></section>",
+      "html": "<section class=\"ds-dialog\" role=\"alertdialog\"><p class=\"ds-dtext\">Per ricevere l'avviso anche con Non disturbare, autorizza MemoryStack nelle Impostazioni di Android.</p><div class=\"ds-dfoot\"><button class=\"ds-dbtn\">Non ora</button><button class=\"ds-dbtn\">Apri Impostazioni</button></div></section>",
       "css": "font-family:Roboto,system-ui,sans-serif;.ds-dialog{width:312px;box-sizing:border-box;padding:24px 24px 12px;background:#ECE6F0;border-radius:28px} .ds-dtext{margin:0 0 20px;font:400 14px/20px Roboto,sans-serif;color:#49454F} .ds-dfoot{display:flex;justify-content:flex-end;gap:8px} .ds-dbtn{height:40px;padding:0 12px;border:0;border-radius:20px;background:none;color:#6750A4;font:500 14px/20px Roboto,sans-serif;cursor:pointer} .ds-dbtn:hover{background:rgba(103,80,164,.08)} .ds-dbtn:focus-visible{outline:3px solid #6750A4;outline-offset:2px}"
     },
     {
@@ -610,7 +610,7 @@
   ],
   "narrative": {
     "northStar": "La giornata in due secondi",
-    "overview": "SessionTracker non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.\n\nLa densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di dodici colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.\n\nRifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.",
+    "overview": "MemoryStack non ha un mondo visivo proprio, per scelta dell'utente: è Material 3 in purezza, al livello di cura di Microsoft To Do e Todoist. Ogni elemento è un componente che un utente Android riconosce al volo (barra in alto, tab primarie, liste a due righe, chip, FAB, menù laterale modale, pannello dal basso, snackbar, selettore di data). L'originalità non sta nella forma ma nella precisione: la giornata si legge in due secondi, si spunta col pollice, e niente sulla schermata chiede attenzione senza motivo.\n\nLa densità è quella di una lista Material: righe da almeno 56px, margine laterale di 16px, una sola colonna. La profondità è tonale (superfici `surface` e `surface-container`), le ombre esistono solo dove M3 le prevede. Il colore è scarso e funzionale: il primary viola baseline fa da riserva al colore dinamico di Android 12+, le categorie hanno una loro palette armonizzata di dodici colori, le scadenze usano warn ed error solo quando servono. Tema chiaro e tema scuro sono di pari livello e seguono l'impostazione del telefono.\n\nRifiutati esplicitamente: interfaccia carica, effetti decorativi, controlli in stile iPhone, qualsiasi cosa che un utente Android non riconosca al volo.",
     "keyCharacteristics": [
       "Material 3 standard, senza stravaganze: componenti, ruoli colore e scala tipografica M3.",
       "Superfici tonali al posto delle ombre; ombre solo su FAB, snackbar e riga sollevata durante il trascinamento.",

@@ -64,7 +64,7 @@ watch(
 
 <template>
   <nav ref="drawer" class="drawer" :class="{ open }" aria-label="Menù" tabindex="-1" :inert="!open">
-    <div class="drawer-head">SessionTracker</div>
+    <div class="drawer-head">MemoryStack</div>
     <button
       v-for="item in mainItems"
       :key="item.dest"

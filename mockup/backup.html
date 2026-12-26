@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Mockup cliccabile del backup dei file (SessionTracker 1.1, ultima parte): la schermata «Backup», la cartella da scegliere, la password dei
+  Mockup cliccabile del backup dei file (MemoryStack 1.1, ultima parte): la schermata «Backup», la cartella da scegliere, la password dei
   riservati, l'avanzamento con «Annulla», il promemoria nel menù, il ripristino e gli errori principali. Serve a provare aspetto e comportamento
   prima di costruire e non fa parte dell'app. File, cartelle, selettore e impronta sono finti: non legge e non scrive niente.
   Riferimento: docs/superpowers/specs/2026-12-26-backup-file-design.md. Si apre con un server statico sulla cartella;
@@ -270,7 +270,7 @@ button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cu
 
       <div class="scrim" id="scrim"></div>
       <nav class="drawer" id="drawer" aria-label="Menù" inert>
-        <div class="drawer-head">SessionTracker</div>
+        <div class="drawer-head">MemoryStack</div>
         <button class="nav-item"><span class="ms" aria-hidden="true">task_alt</span><span class="nav-label">Giornata</span></button>
         <button class="nav-item"><span class="ms" aria-hidden="true">update</span><span class="nav-label">Più avanti</span></button>
         <button class="nav-item"><span class="ms" aria-hidden="true">ink_pen</span><span class="nav-label">Note</span></button>
@@ -346,7 +346,7 @@ const icon = (n, cls = '') => `<span class="ms ${cls}" aria-hidden="true">${n}</
 function draw() {
   const p = $('pane')
   if (!S.configured && !S.run) {
-    p.innerHTML = `<div class="empty">${icon('folder_copy')}<h2>Una copia fuori dall'app</h2><p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.</p>
+    p.innerHTML = `<div class="empty">${icon('folder_copy')}<h2>Una copia fuori dall'app</h2><p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza MemoryStack.</p>
       <button class="btn filled" data-do="choose">Scegli la cartella</button><button class="btn text" data-do="restoreFrom">Ripristina da un backup</button></div>`
   } else {
     const n = pending(), copied = S.files.filter(f => f.inFolder)
@@ -361,7 +361,7 @@ function draw() {
     }
     const dis = S.run ? 'disabled' : ''
     p.innerHTML = `<div class="card">${card}</div>
-      <button class="set-row" data-do="choose" ${dis}>${icon('folder')}<span class="set-text">Cartella<small>SessionTracker, in ${S.place ?? 'Documenti'}${copied.length ? ` · ${copied.length} file, ${size(sum(copied))}` : ''}</small></span></button>
+      <button class="set-row" data-do="choose" ${dis}>${icon('folder')}<span class="set-text">Cartella<small>MemoryStack, in ${S.place ?? 'Documenti'}${copied.length ? ` · ${copied.length} file, ${size(sum(copied))}` : ''}</small></span></button>
       ${S.password ? `<button class="set-row" data-do="password" ${dis}>${icon('key')}<span class="set-text">Cambia password<small>Apre i contenuti riservati del backup</small></span></button>` : ''}
       <button class="set-row" data-do="restore" ${dis || (copied.length ? '' : 'disabled')}>${icon('settings_backup_restore')}<span class="set-text">Ripristina<small>Rimette nell'app quello che manca</small></span></button>
       ${S.place === 'Documenti' ? '<p class="set-note">La cartella è su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.</p>' : ''}`
@@ -374,7 +374,7 @@ function draw() {
 function drawTree() {
   const there = S.files.filter(f => f.inFolder)
   if (!there.length) { $('tree').textContent = S.configured ? '(ancora vuota)' : '(nessuna cartella)'; return }
-  const lines = ['SessionTracker/', '  LEGGIMI.txt', ...(S.days === null ? [] : ['  SessionTracker.json'])]
+  const lines = ['MemoryStack/', '  LEGGIMI.txt', ...(S.days === null ? [] : ['  MemoryStack.json'])]
   for (const d of ['Leggere', 'Immagini', 'Audio', 'Video']) {
     const l = there.filter(f => f.dir === d && f.inFolder === 'plain')
     if (l.length) lines.push(`  ${d}/`, ...l.map(f => `    ${f.name}`))
@@ -443,7 +443,7 @@ async function choose() {
   const back = S.problem === 'sparita'
   if (S.configured && !back && f !== S.place) S.files.forEach(x => (x.inFolder = null))
   Object.assign(S, { configured: true, place: f, problem: null })
-  snack(back ? 'Cartella ritrovata.' : `Il backup andrà nella cartella SessionTracker, in ${f}.`)
+  snack(back ? 'Cartella ritrovata.' : `Il backup andrà nella cartella MemoryStack, in ${f}.`)
   draw()
 }
 async function update() {
@@ -522,7 +522,7 @@ const DO = {
   choose, update,
   cancel: () => (S.run.stop = true),
   restore: () => restore(false),
-  restoreFrom: async () => { const f = await pick(); if (f === 'Vecchio telefono') restore(true); else if (f) snack("Qui non c'è un backup di SessionTracker.") },
+  restoreFrom: async () => { const f = await pick(); if (f === 'Vecchio telefono') restore(true); else if (f) snack("Qui non c'è un backup di MemoryStack.") },
   password: async () => { if (!(await finger('Cambia la password del backup'))) return; const pw = await askPassword(true); if (pw) { S.password = pw; snack('Password cambiata.') } },
 }
 $('pane').onclick = e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do]() }

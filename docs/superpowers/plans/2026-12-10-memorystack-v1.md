@@ -1,10 +1,10 @@
-# SessionTracker v1 — Piano di implementazione
+# MemoryStack v1 — Piano di implementazione
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
 > Regole del progetto: le skill si avviano solo con l'ok dell'utente; i commit si fanno solo dopo il suo via libera all'esecuzione; il software di sistema (Android Studio) lo installa l'utente.
 
-**Obiettivo:** costruire la v1 di SessionTracker, un'app Android offline (Vue 3 + Capacitor) con giornata a 3 tab, riporto automatico, Più avanti, categorie, note, archivio, cestino, export e import.
+**Obiettivo:** costruire la v1 di MemoryStack, un'app Android offline (Vue 3 + Capacitor) con giornata a 3 tab, riporto automatico, Più avanti, categorie, note, archivio, cestino, export e import.
 
 **Architettura:** quattro livelli.
 - `src/core` è TypeScript puro (date, riporto, raggruppamenti, export) e non importa né Vue né Capacitor.
@@ -24,8 +24,8 @@
 
 Sempre l'ultima versione stabile di ogni pacchetto.
 
-**Spec:** `docs/superpowers/specs/2026-12-09-sessiontracker-design.md`. Insieme alla spec, chi esegue legge:
-- il brief `docs/design/2026-12-10-sessiontracker-brief.md`;
+**Spec:** `docs/superpowers/specs/2026-12-09-memorystack-design.md`. Insieme alla spec, chi esegue legge:
+- il brief `docs/design/2026-12-10-memorystack-brief.md`;
 - `DESIGN.md` e `.impeccable/design.json`, per i token;
 - `mockup/index.html`, riferimento per aspetto, testi e comportamento.
 
@@ -394,7 +394,7 @@ test('dopo settimane di assenza arriva dritto a oggi (Review Focus 2)', async ()
 
 **Interfaces:**
 - Produces:
-  - `type BackupData = { app: 'SessionTracker'; schemaVersion: 1; exportedAt: number; categories; tasks; entries; notes; settings }`;
+  - `type BackupData = { app: 'MemoryStack'; schemaVersion: 1; exportedAt: number; categories; tasks; entries; notes; settings }`;
   - `toJson(data): string`;
   - `parseBackup(text: string): BackupData`, che lancia `BackupError` (con `message`);
   - `toCsv(data, today: DateKey): string`;
@@ -402,7 +402,7 @@ test('dopo settimane di assenza arriva dritto a oggi (Review Focus 2)', async ()
   - sul repository: `exportData(): Promise<BackupData>` (tutto, eliminati compresi), `importData(data): Promise<void>` (sostituisce tutto in una transazione), `markBackup(): Promise<void>` (salva `lastBackupAt`).
 - Testi esatti degli errori di import:
   - "Il file è danneggiato.";
-  - "Questo file non è un backup di SessionTracker.";
+  - "Questo file non è un backup di MemoryStack.";
   - "Questo backup viene da una versione più nuova dell'app.".
 - Formato del CSV:
   - intestazione `Giorno;Task;Categoria;Scadenza;Stato`;
@@ -421,8 +421,8 @@ test('backup: andata e ritorno', async () => {
 })
 test('file sbagliati rifiutati, dati intatti (Review Focus 3)', async () => {
   expect(() => parseBackup('{')).toThrow('Il file è danneggiato.')
-  expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di SessionTracker.')
-  expect(() => parseBackup(JSON.stringify({ app: 'SessionTracker', schemaVersion: 2 }))).toThrow('più nuova')
+  expect(() => parseBackup('{"app":"Altro"}')).toThrow('Questo file non è un backup di MemoryStack.')
+  expect(() => parseBackup(JSON.stringify({ app: 'MemoryStack', schemaVersion: 2 }))).toThrow('più nuova')
   expect((await repoA.exportData()).tasks.length).toBe(before)
 })
 test('CSV con caratteri difficili (Review Focus 4)', () => {
@@ -649,7 +649,7 @@ test('PDF valido anche con emoji', async () => {
   - azioni 'Ripristina' ed 'Elimina per sempre', con la conferma 'Eliminare per sempre? Non si può annullare.'.
 - **Esporta:**
   - voci 'PDF', 'CSV (Excel, Fogli Google)', 'Backup completo (JSON)';
-  - nomi dei file `sessiontracker-2026-12-09.pdf`, `.csv`, `.json`;
+  - nomi dei file `memorystack-2026-12-09.pdf`, `.csv`, `.json`;
   - dopo il JSON, `markBackup()`.
 
 - [ ] **Step 1: Test che falliscono.**
@@ -657,9 +657,9 @@ test('PDF valido anche con emoji', async () => {
   - Eliminare una categoria chiede conferma, poi le task restano senza categoria.
   - L'import di un file valido sostituisce i dati.
   - L'import di `'{'` mostra 'Il file è danneggiato.' e non cambia nulla.
-  - Export JSON chiama `saveAndShare('sessiontracker-2026-12-09.json', 'application/json', …)` e aggiorna 'Ultimo backup: oggi' nel menù.
+  - Export JSON chiama `saveAndShare('memorystack-2026-12-09.json', 'application/json', …)` e aggiorna 'Ultimo backup: oggi' nel menù.
   - Il Cestino ripristina ed elimina per sempre.
-  - `saveAndShare` sul web crea un link con `download="sessiontracker-2026-12-09.csv"`.
+  - `saveAndShare` sul web crea un link con `download="memorystack-2026-12-09.csv"`.
   - `saveAndShare` su Android (con `Capacitor.isNativePlatform()` finto a `true` e `@capacitor/filesystem` / `@capacitor/share` finti con `vi.mock`) chiama `writeFile` con `directory: 'CACHE'` e poi `share` con l'URI restituito.
 - [ ] **Step 2:** `npx vitest run tests/ui/settings-export.test.ts tests/platform/files.test.ts` → FAIL.
 - [ ] **Step 3: Implementa.**
@@ -686,7 +686,7 @@ test('PDF valido anche con emoji', async () => {
 - [ ] **Step 3: Implementa.**
   - Installa `@capacitor/cli @capacitor/android @capacitor/text-zoom`.
   - Scrivi `textZoom.ts` e chiamalo in `main.ts` prima di montare l'app.
-  - Esegui `npx cap init SessionTracker com.sessiontracker.app --web-dir dist`, poi `npm run build`, `npx cap add android`, `npx cap sync`.
+  - Esegui `npx cap init MemoryStack com.memorystack.app --web-dir dist`, poi `npm run build`, `npx cap add android`, `npx cap sync`.
 - [ ] **Step 4: Configura il manifest.** Nel tag `<application>` imposta `android:allowBackup="false"` e togli `android:fullBackupContent` e `android:dataExtractionRules`. Da Android 12 il trasferimento diretto a un nuovo telefono resta possibile.
 - [ ] **Step 5: Verifica.**
   - `npm test` → tutti PASS.
@@ -705,10 +705,10 @@ test('PDF valido anche con emoji', async () => {
 
 **Files:**
 - Create:
-  - `android/app/src/main/java/com/sessiontracker/app/DynamicColorPlugin.java`;
+  - `android/app/src/main/java/com/memorystack/app/DynamicColorPlugin.java`;
   - `src/platform/dynamicColor.ts`;
   - `src/core/theme.ts`.
-- Modify: `android/app/src/main/java/com/sessiontracker/app/MainActivity.java`
+- Modify: `android/app/src/main/java/com/memorystack/app/MainActivity.java`
 - Test: `tests/core/theme.test.ts`
 
 **Interfaces:**

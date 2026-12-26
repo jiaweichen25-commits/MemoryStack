@@ -9,8 +9,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.sessiontracker.app',
-  appName: 'SessionTracker',
+  appId: 'com.memorystack.app',
+  appName: 'MemoryStack',
   webDir: 'dist',
   loggingBehavior: 'none',
   plugins: {

@@ -11,7 +11,7 @@
  * torna in primo piano. Se la pagina non esiste sul telefono, si aprono le impostazioni del canale, dove alcune versioni hanno
  * l'opzione «Ignora Non disturbare». Da verificare sul Pixel 8a (Task 9 del piano).
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;

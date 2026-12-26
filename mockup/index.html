@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  Mockup cliccabile approvato di SessionTracker: Giornata, Più avanti, menù, pannello della task e selettore di data,
+  Mockup cliccabile approvato di MemoryStack: Giornata, Più avanti, menù, pannello della task e selettore di data,
   con dati d'esempio inventati. È il riferimento per aspetto, testi e comportamento dell'app (che ne riprende markup e CSS),
   ma non fa parte dell'app. Si apre con un server statico sulla cartella: vedi mockup/README.md.
 -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SessionTracker · mockup</title>
+<title>MemoryStack · mockup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
@@ -349,7 +349,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
       <div class="snackbar" id="snackbar" role="status" aria-live="polite"><span id="snackText"></span><button class="snack-action" id="snackAction">Annulla</button></div>
       <div class="scrim" id="scrim"></div>
       <nav class="drawer" id="drawer" aria-label="Menù" tabindex="-1" inert>
-        <div class="drawer-head">SessionTracker</div>
+        <div class="drawer-head">MemoryStack</div>
         <button class="nav-item" data-dest="day"><span class="ms" aria-hidden="true">task_alt</span>Giornata</button>
         <button class="nav-item" data-dest="later"><span class="later-icon" aria-hidden="true"><span class="ms">update</span></span>Più avanti<span class="badge-dot" hidden></span></button>
         <button class="nav-item" data-dest="notes"><span class="ms" aria-hidden="true">sticky_note_2</span>Note</button>
@@ -406,7 +406,7 @@ input{caret-color:var(--primary);accent-color:var(--primary)}
   </div>
 
   <aside class="controls" aria-labelledby="ctlTitle">
-    <h1 id="ctlTitle">SessionTracker</h1>
+    <h1 id="ctlTitle">MemoryStack</h1>
     <p>Mockup cliccabile con dati d'esempio inventati. Usalo come sul telefono: spunta le task, cambia giorno con le tab o trascinando di lato, tieni premuta una task e trascinala per cambiarne l'ordine, toccala per modificarla, apri il menù.</p>
     <div class="grp"><span class="lbl" id="lblTheme">Tema</span>
       <div class="seg" role="group" aria-labelledby="lblTheme">

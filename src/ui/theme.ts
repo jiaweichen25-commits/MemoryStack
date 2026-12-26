@@ -9,7 +9,7 @@ import { setSystemBarsTheme } from '../platform/systemBars'
 export type Theme = 'light' | 'dark'
 
 /** La chiave in localStorage: sincrona, così il tema giusto c'è già al primo disegno, senza lampi dell'altro tema. */
-const STORAGE_KEY = 'sessiontracker.theme'
+const STORAGE_KEY = 'memorystack.theme'
 
 const phoneQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
 /** Il tema del telefono. */

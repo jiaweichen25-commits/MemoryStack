@@ -1,7 +1,7 @@
 /*
  * I percorsi che FolderTree accetta: un nome, o una cartella e un nome. Gli altri potrebbero portare fuori dalla cartella di backup.
  */
-package com.sessiontracker.app;
+package com.memorystack.app;
 
 import static org.junit.Assert.*;
 

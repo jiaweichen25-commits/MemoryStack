@@ -51,7 +51,7 @@ export const backupFolder = {
   /** Apre il selettore delle cartelle; null se l'utente annulla. Quella scelta è 'picked' finché non la si adotta. */
   pick: async (): Promise<Place | null> => (await ask(plugin().pick())).place ?? null,
 
-  /** Fa di 'picked' la cartella dell'app: il permesso resta anche dopo un riavvio, SessionTracker/ si crea se manca, e quella di prima si lascia. */
+  /** Fa di 'picked' la cartella dell'app: il permesso resta anche dopo un riavvio, MemoryStack/ si crea se manca, e quella di prima si lascia. */
   adopt: (): Promise<void> => ask(plugin().adopt()),
 
   /** La cartella dell'app e come sta adesso; null se non ce n'è una. */

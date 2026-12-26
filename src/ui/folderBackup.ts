@@ -294,7 +294,7 @@ async function restoreFrom(repo: Repo): Promise<void> {
 
 async function runRestore(repo: Repo, where: Where): Promise<(() => Promise<void>) | undefined> {
   const { read, half } = await loadIndex(folder, where)
-  if (read.kind === 'none') return void snackbar.show("Qui non c'è un backup di SessionTracker.")
+  if (read.kind === 'none') return void snackbar.show("Qui non c'è un backup di MemoryStack.")
   if (read.kind !== 'ok') {
     const text = read.kind === 'newer' ? NEWER : BROKEN
     if (where === 'mine') return void (problem.value = text)

@@ -37,7 +37,7 @@
 |---|---|
 | `src/ui/busy.ts` (nuovo) | Un lavoro alla volta |
 | `src/core/folderPlan.ts` (nuovo) | Nomi, piano, conti e frasi |
-| `src/core/folderIndex.ts` (nuovo) | `SessionTracker.json`: divisione tra riservato e no, lettura, unione |
+| `src/core/folderIndex.ts` (nuovo) | `MemoryStack.json`: divisione tra riservato e no, lettura, unione |
 | `src/core/restore.ts` (nuovo) | Cosa manca, cosa è diverso, unione dei dati |
 | `src/platform/backupFolder.ts`, `backupFolderPlugin.ts` (nuovi) | La cartella vista da TypeScript |
 | `SealedStream.java`, `KeyLock.java` (nuovi) | Formato cifrato e password, solo Java, provati sul computer |
@@ -69,7 +69,7 @@ SettingKey += 'folderJournal' | 'lastFolderBackupAt'      // tutt'e due in LOCAL
 test('claim occupa, il secondo riceve null, liberare due volte non toglie il lavoro di un altro')
 test('importData tiene le impostazioni locali e sostituisce le altre')          // dndPromptShown, folderJournal, lastFolderBackupAt restano; archiveAutoClean è del backup
 test('exportData non porta folderJournal né lastFolderBackupAt')
-test('SessionTracker.json scelto da Importa backup si rifiuta')                  // BackupError 'Questo file fa parte di una cartella di backup: usa Backup → Ripristina.'
+test('MemoryStack.json scelto da Importa backup si rifiuta')                  // BackupError 'Questo file fa parte di una cartella di backup: usa Backup → Ripristina.'
 test('Importa backup con un import di file in corso non parte e lo dice')        // snackbar "Un'importazione è già in corso.", niente dialog
 test('con il dialog di Importa backup aperto, un import di file non comincia')   // il lavoro 'json' si prende prima di leggere il file e si libera in finally
 ```
@@ -143,9 +143,9 @@ test('folderLabel e le frasi')   // '1 file nuovo', '2 da proteggere'; stale olt
 
 **Interfaces — Consumes:** `FolderFile`, `Lock` (Task 2), `BackupData`, `parseBackup`. **Produces:**
 ```ts
-const INDEX = 'SessionTracker.json', PARTIAL = 'SessionTracker.json.parziale', README = 'LEGGIMI.txt', MARK = '.nomedia'
+const INDEX = 'MemoryStack.json', PARTIAL = 'MemoryStack.json.parziale', README = 'LEGGIMI.txt', MARK = '.nomedia'
 interface IndexFile extends FolderFile { was?: string }        // il percorso di prima, se il file è ancora da rinominare
-interface FolderIndex { app: 'SessionTracker-cartella'; format: 1; folderId; writerId; exportedAt: number; data: BackupData; files: Record<string, IndexFile>; cleanup: FolderFile[]; lock?: Lock; sealedData?: string }
+interface FolderIndex { app: 'MemoryStack-cartella'; format: 1; folderId; writerId; exportedAt: number; data: BackupData; files: Record<string, IndexFile>; cleanup: FolderFile[]; lock?: Lock; sealedData?: string }
 interface SealedData { data: Pick<BackupData, 'notes' | 'documents'>; files: Record<string, IndexFile>; cleanup: FolderFile[] }
 splitIndex(data: BackupData, files, cleanup, ids: { folderId; writerId; lock: Lock | null; sealedData: string | null }): { index: FolderIndex; sealed: SealedData | null }
 type ReadIndex = { kind: 'none' } | { kind: 'broken' } | { kind: 'newer' } | { kind: 'ok'; index: FolderIndex }
@@ -161,7 +161,7 @@ Con un `lock`, `cleanup` sta solo nella parte cifrata. Senza riservati e senza `
 test('nel testo dell\'indice non c\'è niente di riservato')   // JSON.stringify(index) non contiene titolo, testo, nome, anteprima, id o fileName riservati, nemmeno di quelli nel Cestino, né in files né in cleanup
 test('split e join ridanno gli stessi dati')                 // toEqual, a meno dell'ordine
 test('join senza la parte cifrata ha solo il resto')
-test.each(['', 'null', '{"app":"altro"}', '{"app":"SessionTracker-cartella","format":1}', testo tagliato a metà])('%s → broken')
+test.each(['', 'null', '{"app":"altro"}', '{"app":"MemoryStack-cartella","format":1}', testo tagliato a metà])('%s → broken')
 test('format 2, o data di uno schema più nuovo → newer')
 test('un indice con data di schema 8 esce alla 9')
 test('un percorso con .., una barra di troppo o fuori dalle cinque cartelle → broken')
@@ -209,7 +209,7 @@ test('se una scrittura fallisce non cambia niente')
 
 ### Task 5: Il formato cifrato e la password, in Java
 
-**Files:** Create `android/app/src/main/java/com/sessiontracker/app/SealedStream.java`, `KeyLock.java`, `android/app/src/test/java/com/sessiontracker/app/SealedStreamTest.java`, `KeyLockTest.java` · Modify `android/app/build.gradle` (`testImplementation "com.google.crypto.tink:tink:1.7.0"`), `android/README.md`
+**Files:** Create `android/app/src/main/java/com/memorystack/app/SealedStream.java`, `KeyLock.java`, `android/app/src/test/java/com/memorystack/app/SealedStreamTest.java`, `KeyLockTest.java` · Modify `android/app/build.gradle` (`testImplementation "com.google.crypto.tink:tink:1.7.0"`), `android/README.md`
 
 **Interfaces — Produces:**
 ```java
@@ -241,17 +241,17 @@ Formato: `Header = 40 (1 byte) || sale (32) || prefisso (7)`; `chiave del file =
 
 ### Task 6: La cartella, tra Android e TypeScript
 
-**Files:** Create `FolderKeys.java`, `FolderTree.java`, `BackupFolderPlugin.java`, `src/platform/backupFolderPlugin.ts`, `src/platform/backupFolder.ts`, `tests/platform/backupFolder.test.ts`, `android/app/src/test/java/com/sessiontracker/app/FolderTreeTest.java` · Modify `MainActivity.java`, `capacitor.config.ts`, `src/platform/README.md`, `android/README.md`
+**Files:** Create `FolderKeys.java`, `FolderTree.java`, `BackupFolderPlugin.java`, `src/platform/backupFolderPlugin.ts`, `src/platform/backupFolder.ts`, `tests/platform/backupFolder.test.ts`, `android/app/src/test/java/com/memorystack/app/FolderTreeTest.java` · Modify `MainActivity.java`, `capacitor.config.ts`, `src/platform/README.md`, `android/README.md`
 
 **Interfaces — Produces** (`where`: `'mine'` la cartella dell'app, `'picked'` quella appena scelta):
 ```ts
 type Where = 'mine' | 'picked'
-interface Place { name: string; onPhone: boolean; inside: boolean }          // inside: SessionTracker sta dentro `name`
+interface Place { name: string; onPhone: boolean; inside: boolean }          // inside: MemoryStack sta dentro `name`
 class FolderError extends Error { code: 'MISSING' | 'DENIED' | 'NO_SPACE' | 'CANCELLED' | 'NOT_FOUND' | 'DAMAGED' | 'WRONG_PASSWORD' | 'NO_KEY' | 'FAILED' }
 const backupFolder: {
   available(): boolean                                                        // falso nel browser
   pick(): Promise<Place | null>
-  adopt(): Promise<void>                                                      // la 'picked' diventa 'mine': permesso duraturo, SessionTracker/ creata; lascia il permesso di quella di prima
+  adopt(): Promise<void>                                                      // la 'picked' diventa 'mine': permesso duraturo, MemoryStack/ creata; lascia il permesso di quella di prima
   mine(): Promise<{ place: Place; state: 'ok' | 'missing' | 'denied' } | null>
   list(where: Where): Promise<Listed[]>
   readText(where: Where, path: string): Promise<string | null>               // null se non c'è
@@ -326,7 +326,7 @@ test('aggiunto, rinominato o reso riservato durante la copia: è giusto nell\'in
 test('eliminato per sempre mentre lo si copia: non è in missed e la copia sparisce')       // Review Focus 2
 test('un file della cartella cambiato a mano resta, e l\'originale torna con (2)')
 test('un file estraneo non si tocca mai')
-test('indice rovinato nella propria cartella: si mette da parte e si riscrive')            // 'SessionTracker (rovinato).json'
+test('indice rovinato nella propria cartella: si mette da parte e si riscrive')            // 'MemoryStack (rovinato).json'
 ```
 - [x] **Step 2: Test di `folder-crash`** — uno scenario con tutto insieme (nuovo, rinominato, eliminato, reso riservato, riservato già cifrato, nota riservata): si contano le operazioni N; per ogni n da 1 a N, `before` e `after`, e per un campione di coppie (n, m) di due interruzioni di fila:
 ```ts
