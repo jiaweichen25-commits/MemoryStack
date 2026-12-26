@@ -8,9 +8,9 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Spec:** `docs/superpowers/specs/2026-12-26-backup-file-design.md`, approvata dall'utente con il mockup `mockup/backup.html`.
 - **Piano:** `docs/superpowers/plans/2026-12-26-backup-file.md`, 10 task, fatti tutti.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, poi la revisione di tutto il branch da un revisore con il contesto pulito.
-- **Branch:** `claude/backup-file-2f5a99`, partito da `main` a `89c93a7`. Non unito e non caricato.
+- **Branch:** `claude/backup-file-2f5a99`, partito da `main` a `89c93a7`, unito in `main` e caricato su GitHub il 26 dicembre 2026.
 - **Verifiche:** 1148 test verdi, `npx vue-tsc --noEmit` pulito, 15 test Java verdi, APK di debug compilato.
-- **Sul Pixel non è stato provato niente.** Le prove, con in fondo quella sui dati veri, sono in `TODO-v1.1.md`, «Backup dei file (1.1 ultima parte)».
+- **Sul Pixel sono provati** il primo backup (impronta, password e una nota riservata) e il ripristino di un PDF di prova. Le altre prove, con in fondo quella sui dati veri, sono in `TODO-v1.1.md`, «Backup dei file (1.1 ultima parte)».
 
 ## Il nome nuovo
 
@@ -59,7 +59,7 @@ Il 2026-12-26 l'utente ha cambiato il nome dell'app da SessionTracker a **Memory
 - **Nomi, testi riservati e password** cercati nel log di Android, nei file leggibili della cartella e, la password, nei dati dell'app: zero risultati.
 - **Schermate** in chiaro, e ripristino anche in scuro.
 
-**Non provati da nessuna parte:** impronta vera (l'emulatore non ha il blocco schermo), chiavetta USB, backup lungo a schermo spento o in secondo piano, tempi sul Pixel, migliaia di file.
+**Non provati da nessuna parte:** chiavetta USB, backup lungo a schermo spento o in secondo piano, tempi sul Pixel, migliaia di file.
 
 ## Crescita dell'APK (debug)
 
