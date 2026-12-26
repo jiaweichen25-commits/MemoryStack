@@ -101,7 +101,7 @@ Dentro «Esporta» la riga del JSON continua a dire quando è stato fatto l'ulti
 
 ### 7.2 La cartella
 
-L'app crea dentro la cartella scelta una sua cartella **`MemoryStack`** e lavora solo lì. Se quella scelta si chiama già così, o contiene già un backup, usa quella. [builder] Dopo la scelta una snackbar dice dove: «Il backup andrà nella cartella MemoryStack, in Documenti.», anche se è la stessa di prima; se era sparita, «Cartella ritrovata.»
+L'app crea dentro la cartella scelta una sua cartella **`MemoryStack`** e lavora solo lì. Usa invece proprio quella scelta, senza crearne un'altra dentro, se contiene già un backup o se è fatta apposta: ha «MemoryStack» nel nome, o è nuova e vuota. Le cartelle di tutti, come Documenti, e una chiavetta intera non contano come fatte apposta, nemmeno vuote (richiesta dell'utente dopo la prima prova sul Pixel). Dopo la scelta una snackbar dice dove: «Il backup andrà nella cartella MemoryStack, in Documenti.», anche se è la stessa di prima; se era sparita, «Cartella ritrovata.»
 
 ```
 MemoryStack/
