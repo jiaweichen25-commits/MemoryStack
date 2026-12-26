@@ -15,6 +15,7 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | `folderIndex.test.ts` | Niente di riservato nell'indice leggibile, dividere e riunire, indici rovinati, a metà o più nuovi. |
 | `folderPlan.test.ts` | I nomi nella cartella di backup, le copie rimaste a metà, il piano (nuovi, rinominati, riservati, eliminati), i conti e le scritte. |
 | `restore.test.ts` | Il ripristino: app vuota e app con dati, ciò che è diverso, Cestino, riservati, categorie omonime, voci dei giorni. |
+| `restoreText.test.ts` | Le frasi del ripristino: singolari, plurali, elenchi di nomi, file che non tornano. |
 | `video.test.ts` | Se un video è largo, il fotogramma dell'anteprima, il punto da cui si riparte, le dimensioni scritte e lo spazio che manca, nomi ed estensioni. |
 | `imageFile.test.ts` | Il formato riconosciuto dai primi byte (HEIC, WAV e file vuoti rifiutati), il ritaglio, il tetto dei megapixel, i nomi strani e la frase finale dell'import. |
 | `pdfRender.test.ts` | La scala del disegno (densità fermata a 2, tetto ai pixel del canvas) e la pagina che sta tutta dentro, in verticale come in orizzontale. |
