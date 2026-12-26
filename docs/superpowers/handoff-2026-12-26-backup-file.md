@@ -18,7 +18,7 @@ Il 2026-12-26 l'utente ha cambiato il nome dell'app da SessionTracker a **Memory
 
 - Per Android è un'altra app: si installa accanto a quella di prima, vuota.
 - I JSON di SessionTracker si importano ancora (`OLD_APP` in `src/core/export/backup.ts`).
-- Restano con il nome di prima, perché è quello vero: la repo su GitHub finché l'utente non la rinomina, la cartella del progetto sul computer, i vecchi branch e le app di prova.
+- Restano con il nome di prima, perché è quello vero: la cartella del progetto sul computer, i vecchi branch e le app di prova. La repo su GitHub si chiama MemoryStack dal 2026-12-26.
 
 ## Cosa c'è di nuovo
 
