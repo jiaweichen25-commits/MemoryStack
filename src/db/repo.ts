@@ -3,8 +3,11 @@
  * riporto, spunta, riordino, Più avanti, Cestino, Archivio, backup. Le azioni annullabili restituiscono il loro Undo.
  * Lo crea main.ts; l'interfaccia lo prende con useRepo() (ui/repo.ts).
  */
+import type { Table } from 'dexie'
 import { addDays, type DateKey, longDate, monthsBefore, todayKey } from '../core/dates'
 import { type BackupData, LOCAL_SETTINGS, portableSettings, SCHEMA_VERSION } from '../core/export/backup'
+import { noteLabel } from '../core/noteLabel'
+import { isEmpty, merge, type Take, type Tables } from '../core/restore'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
 import { planRollover } from '../core/rollover'
@@ -27,20 +30,10 @@ export type ArchiveAutoClean = 'off' | '1m' | '3m' | '1y'
 const DAY_MS = 86_400_000
 /** Dopo 30 giorni nel Cestino un elemento si elimina per sempre. */
 const TRASH_DAYS = 30
-const NOTE_LABEL_MAX = 40
 /** Il nome di un documento si taglia qui: è un'etichetta, e l'elenco non deve diventare illeggibile per un nome di file assurdo. */
 const DOCUMENT_NAME_MAX = 80
 /** I mesi di ogni scelta della pulizia automatica; 0 = spenta. */
 const AUTO_CLEAN_MONTHS: Record<ArchiveAutoClean, number> = { off: 0, '1m': 1, '3m': 3, '1y': 12 }
-
-/** Il testo di una nota nel Cestino, tagliato a 40 caratteri. */
-const noteLabel = (text: string) => (text.length > NOTE_LABEL_MAX ? `${text.slice(0, NOTE_LABEL_MAX).trimEnd()}…` : text)
-
-/** Il nome di una nota riservata senza titolo (arriva solo da dati incoerenti): il testo non si mostra mai. */
-const RESERVED_LABEL = 'Nota riservata'
-
-/** L'etichetta di una nota nel Cestino: il titolo se c'è; altrimenti l'inizio del testo, ma mai per una riservata. */
-const noteTrashLabel = (n: Note) => n.title || (n.reserved ? RESERVED_LABEL : noteLabel(n.text))
 
 /** Una nota come la compila il pannello: titolo ('' se manca), testo, categoria e riservata; titolo e testo senza spazi in testa e in coda. */
 export interface NewNote {
@@ -108,6 +101,15 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return { id: crypto.randomUUID(), createdAt: t, updatedAt: t, deletedAt: null }
   }
 
+  /** Tutte le righe, impostazioni a parte. */
+  const tables = async (): Promise<Tables> => ({
+    categories: await db.categories.toArray(),
+    tasks: await db.tasks.toArray(),
+    entries: await db.entries.toArray(),
+    notes: await db.notes.toArray(),
+    documents: await db.documents.toArray(),
+  })
+
   /** Il posto dopo l'ultima voce da fare di un giorno. */
   async function nextOpenPosition(date: DateKey): Promise<number> {
     const open = (await db.entries.where('date').equals(date).toArray()).filter(e => alive(e) && !e.done)
@@ -165,7 +167,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       .map(t => ({ kind: 'task', id: t.id, label: t.title, deletedAt: t.deletedAt as number }))
     const notes: TrashItem[] = (await db.notes.toArray())
       .filter(n => n.deletedAt !== null)
-      .map(n => ({ kind: 'note', id: n.id, label: noteTrashLabel(n), deletedAt: n.deletedAt as number }))
+      .map(n => ({ kind: 'note', id: n.id, label: noteLabel(n), deletedAt: n.deletedAt as number }))
     const documents: TrashItem[] = (await db.documents.toArray())
       .filter(d => d.deletedAt !== null)
       .map(d => ({ kind: 'document', documentKind: d.kind, id: d.id, label: d.name, deletedAt: d.deletedAt as number }))
@@ -658,11 +660,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         app: 'SessionTracker',
         schemaVersion: SCHEMA_VERSION,
         exportedAt: now(),
-        categories: await db.categories.toArray(),
-        tasks: await db.tasks.toArray(),
-        entries: await db.entries.toArray(),
-        notes: await db.notes.toArray(),
-        documents: await db.documents.toArray(),
+        ...(await tables()),
         settings: portableSettings(await db.settings.toArray()),
       }
     },
@@ -699,6 +697,40 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         await db.settings.bulkAdd(portableSettings(data.settings))
         const nominati = new Set(data.documents.map(d => d.fileName))
         return prima.filter(f => !nominati.has(f))
+      })
+    },
+
+    /** Vero se nell'app non c'è niente da perdere (core/restore.ts). */
+    async isEmpty(): Promise<boolean> {
+      return isEmpty(await tables())
+    },
+
+    /** Tutte le schede, anche quelle nel Cestino: il loro file resta, e quindi sta nel backup. */
+    async allDocuments(): Promise<Document[]> {
+      return db.documents.toArray()
+    },
+
+    /**
+     * Unisce un backup ai dati che ci sono (core/restore.ts), in un'unica transazione: o entra tutto o non cambia niente. Dove le due versioni
+     * sono diverse vale quella di `take`. Le impostazioni del backup entrano solo ad app vuota, e mai quelle che restano sul telefono.
+     */
+    async mergeBackup(data: BackupData, take: Take): Promise<void> {
+      await db.transaction('rw', [db.categories, db.tasks, db.entries, db.notes, db.documents, db.settings], async () => {
+        const before = await tables()
+        const after = merge(before, data, take, now())
+        if (isEmpty(before)) await db.settings.bulkPut(portableSettings(data.settings))
+        // Si scrive solo ciò che cambia: le anteprime di tutte le schede pesano.
+        const write = async <T extends { id: string }>(table: Table<T, string>, old: T[], rows: T[]) => {
+          const same = new Set(old)
+          const kept = new Set(rows.map(r => r.id))
+          await table.bulkDelete(old.filter(r => !kept.has(r.id)).map(r => r.id))
+          await table.bulkPut(rows.filter(r => !same.has(r)))
+        }
+        await write(db.categories, before.categories, after.categories)
+        await write(db.tasks, before.tasks, after.tasks)
+        await write(db.entries, before.entries, after.entries)
+        await write(db.notes, before.notes, after.notes)
+        await write(db.documents, before.documents, after.documents)
       })
     },
 

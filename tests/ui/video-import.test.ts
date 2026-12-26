@@ -117,7 +117,8 @@ test('uno solo: pannello con l\'anteprima, e si copia solo dopo Salva', async ()
   // la copia si è spostata a metà e ha mostrato un fotogramma
   expect(fakeVideo.opened).toEqual(['/picked/Lezione 4.MP4', `/file/${doc.fileName}`])
   expect(fakeVideo.sought).toEqual([1, 30, 1])
-  expect(names(wrapper)).toEqual(['Lezione 4'])
+  // L'elenco arriva dalla query viva, che può finire un attimo dopo il messaggio.
+  await vi.waitFor(() => expect(names(wrapper)).toEqual(['Lezione 4']))
   expect(videos(wrapper).text()).not.toContain('File mancante')
 })
 
