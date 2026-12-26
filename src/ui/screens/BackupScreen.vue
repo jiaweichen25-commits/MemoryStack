@@ -19,7 +19,7 @@ const { today } = defineProps<{ today: DateKey }>()
 
 const repo = useRepo()
 const layers = useLayers()
-const { place, needsFolder, problem, job, refresh, choose, update, changePassword, cancel } = useFolderBackup()
+const { place, needsFolder, problem, job, refresh, choose, update, restore, restoreFrom, changePassword, cancel } = useFolderBackup()
 const status = useFolderStatus(repo)
 
 onMounted(() => void refresh())
@@ -66,15 +66,17 @@ const where = computed(() => {
   <section class="screen" aria-label="Backup">
     <TopBar title="Backup" nav="back" @nav="layers.close()" />
     <div class="content">
-      <div v-if="place === null" class="pane">
+      <div v-if="place === null && !job" class="pane">
         <div class="empty">
           <span class="ms" aria-hidden="true">folder_copy</span>
           <h2>Una copia fuori dall'app</h2>
           <p>Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.</p>
           <button class="btn filled" @click="choose(repo)">Scegli la cartella</button>
+          <button class="btn text" @click="restoreFrom(repo)">Ripristina da un backup</button>
+          <p v-if="problem" class="bad"><span class="ms" aria-hidden="true">error</span><span>{{ problem }}</span></p>
         </div>
       </div>
-      <div v-else-if="place && status !== undefined" class="pane">
+      <div v-else-if="job || (place && status !== undefined)" class="pane">
         <div v-if="job" class="card">
           <h2>{{ job.title }}</h2>
           <p class="now">{{ job.text }}</p>
@@ -88,6 +90,7 @@ const where = computed(() => {
           <button v-if="needsFolder" class="btn filled" @click="choose(repo)">Scegli la cartella</button>
           <button v-else class="btn filled" @click="update(repo)">Aggiorna backup</button>
         </div>
+        <template v-if="place">
         <button class="set-row" :disabled="job !== null" @click="choose(repo)">
           <span class="ms" aria-hidden="true">folder</span>
           <span class="set-text">Cartella<small>{{ where }}</small></span>
@@ -96,7 +99,12 @@ const where = computed(() => {
           <span class="ms" aria-hidden="true">key</span>
           <span class="set-text">Cambia password<small>Apre i contenuti riservati del backup</small></span>
         </button>
+        <button class="set-row" :disabled="job !== null || needsFolder || status?.last == null" @click="restore(repo, 'mine')">
+          <span class="ms" aria-hidden="true">settings_backup_restore</span>
+          <span class="set-text">Ripristina<small>Rimette nell'app quello che manca</small></span>
+        </button>
         <p v-if="place.onPhone" class="set-note">La cartella è su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.</p>
+        </template>
       </div>
     </div>
   </section>
@@ -114,8 +122,9 @@ const where = computed(() => {
 .card>p{margin:4px 0 0;color:var(--on-surface-variant);overflow-wrap:anywhere}
 .card>.btn{display:block;margin-top:16px}
 .card .now{min-height:20px}
-.card .bad{display:flex;gap:8px;margin-top:12px;color:var(--error)}
-.bad .ms{font-size:20px}
+.bad{display:flex;gap:8px;color:var(--error);text-align:left}
+.card .bad{margin-top:12px;color:var(--error)}
+.bad .ms{flex:none;font-size:20px}
 .bad span:last-child{min-width:0}
 .prog-bar{height:4px;margin-top:16px;border-radius:2px;background:var(--surface-c-highest);overflow:hidden}
 .prog-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s linear}

@@ -80,10 +80,19 @@ export async function loadIndex(folder: BackupFolder, where: Where): Promise<{ r
 }
 
 /** Cambia l'indice senza restare mai senza: il vecchio si toglie solo quando il nuovo è intero sul disco. */
-export async function writeIndex(folder: BackupFolder, index: FolderIndex): Promise<void> {
+async function writeIndex(folder: BackupFolder, index: FolderIndex): Promise<void> {
   await folder.writeText(PARTIAL, JSON.stringify(index))
   await folder.discard(INDEX)
   await folder.rename(PARTIAL, INDEX)
+}
+
+/** Riscrive l'indice com'è, con poche voci cambiate. Con `half` il file in arrivo è l'unico intero: prima diventa l'indice, poi se ne scrive un altro. */
+export async function replaceIndex(folder: BackupFolder, index: FolderIndex, half: boolean): Promise<void> {
+  if (half) {
+    await folder.discard(INDEX)
+    await folder.rename(PARTIAL, INDEX)
+  }
+  await writeIndex(folder, index)
 }
 
 /** Mette da parte un indice rovinato, se c'è: può servire a chi vuole provare a recuperarlo. */

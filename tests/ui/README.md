@@ -24,6 +24,7 @@ Montano l'app intera su un database finto, di solito con i dati di esempio del m
 | `backup-screen.test.ts` | La schermata Backup: scelta della cartella, avanzamento, scritte che restano, cartella sparita o di un altro telefono, promemoria nel menù, lavori che si escludono. |
 | `backup-password.test.ts` | La password dei riservati: quando si chiede, il pannello, la chiave persa, «Non la ricordo», il cambio. |
 | `fakeFolder.ts` | Una cartella di backup in memoria: nomi che si scontrano come su Android, cifrati finti, e un punto a scelta in cui si spegne tutto. |
+| `folder-restore.test.ts` | Il ripristino, dalla schermata: riepilogo, password, cose diverse, file assenti o rovinati, interruzione, e quando la cartella diventa quella dell'app. |
 | `folder-update.test.ts` | «Aggiorna backup»: cosa si copia, cifra, rinomina e toglie, le domande, gli errori, le modifiche fatte mentre copia. |
 | `folder-crash.test.ts` | L'aggiornamento interrotto in ogni punto, anche due volte di fila: la cartella resta ripristinabile e poi si sistema. |
 | `media-import.test.ts` | L'import fuori dalle schermate: uscire e rientrare durante una copia non la interrompe, non ne cancella il file e non la fa sembrare mancante. |

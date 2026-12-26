@@ -15,6 +15,7 @@ import NavDrawer from './ui/components/NavDrawer.vue'
 import DocumentSheet from './ui/components/DocumentSheet.vue'
 import NoteSheet from './ui/components/NoteSheet.vue'
 import PasswordSheet from './ui/components/PasswordSheet.vue'
+import RestoreSheet from './ui/components/RestoreSheet.vue'
 import Snackbar from './ui/components/Snackbar.vue'
 import TaskSheet from './ui/components/TaskSheet.vue'
 import { useFolderBackup, useFolderStatus } from './ui/folderBackup'
@@ -23,6 +24,7 @@ import { usePasswordSheet } from './ui/passwordSheet'
 import { usePlayer, usePlayerSync } from './ui/player'
 import { useReader } from './ui/reader'
 import { useRepo } from './ui/repo'
+import { useRestoreSheet } from './ui/restoreSheet'
 import ArchiveScreen from './ui/screens/ArchiveScreen.vue'
 import AudioScreen from './ui/screens/AudioScreen.vue'
 import BackupScreen from './ui/screens/BackupScreen.vue'
@@ -90,7 +92,7 @@ const topScreen = computed<ScreenLayer | 'day'>(() => [...layers.stack.value].re
 // Il velo scuro sta sotto menù e pannello e un tocco chiude il livello in cima (i dialog hanno il loro velo).
 // Con un livello aperto sopra, le schermate sotto diventano inert.
 const scrimShown = computed(() => layers.isOpen('drawer') || layers.isOpen('sheet'))
-const overlayOpen = computed(() => scrimShown.value || layers.isOpen('passwordSheet') || layers.isOpen('dialog'))
+const overlayOpen = computed(() => scrimShown.value || layers.isOpen('passwordSheet') || layers.isOpen('restoreSheet') || layers.isOpen('dialog'))
 // La barretta c'è finché un audio è caricato, tranne nel suo lettore, in quello dei video e a schermo intero (PDF e immagini).
 const { id: audioId } = usePlayer()
 const miniShown = computed(
@@ -143,6 +145,9 @@ const categoryRequest = computed(() => categorySheet.request.value)
 // Il pannello della password del backup, con la sua richiesta (ui/passwordSheet.ts).
 const passwordSheet = usePasswordSheet()
 const passwordRequest = computed(() => passwordSheet.request.value)
+// Quello del ripristino (ui/restoreSheet.ts).
+const restoreSheet = useRestoreSheet()
+const restoreRequest = computed(() => restoreSheet.request.value)
 /** Il pannello della categoria ha finito: il chip che l'ha aperto riceve l'id della categoria creata (o null) e il pannello si chiude. */
 function onCategoryDone(createdId: string | null): void {
   categorySheet.done(createdId)
@@ -292,6 +297,17 @@ onUnmounted(() => offBack?.())
       :check="passwordRequest.check"
       :open="layers.isOpen('passwordSheet')"
       @answer="passwordSheet.answer"
+    />
+    <div class="scrim cat-scrim restore-scrim" :class="{ show: layers.isOpen('restoreSheet') }" @click="layers.isOpen('restoreSheet') && layers.closeFrom('restoreSheet')"></div>
+    <RestoreSheet
+      v-if="restoreRequest"
+      :key="restoreRequest.id"
+      :at="restoreRequest.at"
+      :plan="restoreRequest.plan"
+      :locked="restoreRequest.locked"
+      :unlock="restoreRequest.unlock"
+      :open="layers.isOpen('restoreSheet')"
+      @answer="restoreSheet.answer"
     />
     <ConfirmDialog
       v-if="question"

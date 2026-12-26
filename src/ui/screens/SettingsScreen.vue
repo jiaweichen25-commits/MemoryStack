@@ -223,11 +223,4 @@ async function replaceData(data: BackupData): Promise<void> {
 /* La riga Informazioni non si tocca: niente cursore a mano né velo al tocco */
 .set-info{cursor:default}
 .set-info::before{display:none}
-/* Pulsanti radio della pulizia automatica, disegnati a mano nello stile Material 3 */
-.radio{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 16px;font:400 16px/24px Roboto;color:var(--on-surface);cursor:pointer}
-.radio input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0 2px;border:2px solid var(--on-surface-variant);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
-.radio input::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .15s var(--ease-std)}
-.radio input:checked{border-color:var(--primary)}
-.radio input:checked::before{transform:scale(1)}
-.radio input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 </style>

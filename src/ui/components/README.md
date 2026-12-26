@@ -30,6 +30,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `CategorySheet.vue` | Il pannello della categoria, sopra quello della task, della nota o del documento: crearne una (nome, colore, forma) o modificarla ed eliminarla. |
 | `PasswordSheet.vue` | Il pannello della password del backup: una nuova scritta due volte, o quella di prima con «Non la ricordo»; schermo protetto e regola del minuto. |
 | `PasswordField.vue` | Un campo per la password, con l'occhio per vederla. |
+| `RestoreSheet.vue` | Il pannello del ripristino: cosa manca all'app, cosa è diverso e chi vince, la password dei riservati o «Ripristina senza i riservati». |
 | `ConfirmDialog.vue` | La finestra di conferma per le azioni che non si possono annullare, e per l'invito ad autorizzare «Non disturbare» («Non ora» / «Apri Impostazioni»). |
 | `CategoryMark.vue` | Il segno di una categoria: la sua forma piena nel suo colore, al posto del pallino. |
 | `AppIcon.vue` | Un'icona dell'app: un glifo di Material Symbols, o il disegno di «Audio» (Play con le onde), pieno nella voce attiva del menù. |

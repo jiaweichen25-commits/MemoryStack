@@ -2,6 +2,7 @@
  * La password dei riservati nella schermata Backup (spec Backup §7.4): quando si chiede, il pannello, la chiave persa e il cambio.
  * La cartella è finta (fakeFolder.ts): il lucchetto finto porta scritta la password con cui si apre.
  */
+import { nextTick } from 'vue'
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import { INDEX } from '../../src/core/folderIndex'
 import type { FolderJournal, Lock } from '../../src/core/folderPlan'
@@ -47,6 +48,7 @@ const tap = async (w: VueWrapper, text: string) => {
 /** Il pannello della password, quando c'è. */
 const panel = async (w: VueWrapper, title: string) => {
   await vi.waitFor(() => expect(stack().at(-1)).toBe('passwordSheet'))
+  await nextTick()
   const el = w.findAll('.sheet').at(-1)!
   expect(el.get('h2').text()).toBe(title)
   return el

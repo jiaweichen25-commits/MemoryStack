@@ -63,6 +63,12 @@ async function refresh(repo: Repo): Promise<void> {
   if (orphans.length > 0) await deleteDocuments(orphans)
 }
 
+/** Un file appena arrivato, da un import o da un ripristino: senza, comparirebbe come «File mancante» finché non si rilegge la cartella privata. */
+function landedFile(fileName: string): void {
+  landed.push(fileName)
+  if (files.value) files.value = new Set(files.value).add(fileName)
+}
+
 /** Quanto si aspetta un video: l'originale, da cui serve solo l'anteprima, e la copia, che deve dimostrare di funzionare. */
 const ORIGINAL_MS = 5000
 const COPY_MS = 15_000
@@ -100,9 +106,7 @@ async function store(
     onProgress(0)
     const size = await original.copy(fileName, onProgress)
     const doc = await repo.addDocument(await card({ id, fileName, size }), after)
-    landed.push(fileName)
-    // Senza questa riga il file appena importato comparirebbe subito come «File mancante».
-    if (files.value) files.value = new Set(files.value).add(fileName)
+    landedFile(fileName)
     return doc
   } catch (err) {
     await deleteDocuments([fileName])
@@ -360,6 +364,7 @@ export function useMediaImport() {
     files: files as Readonly<Ref<ReadonlySet<string> | null>>,
     progress: readonly(progress),
     refresh,
+    landedFile,
     importPdf,
     importImages: (repo: Repo, files: File[], target: ImportTarget) => importMedia(IMAGES, repo, files, target),
     importAudio: (repo: Repo, files: File[], target: ImportTarget) => importMedia(AUDIOS, repo, files, target),

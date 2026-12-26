@@ -1,20 +1,23 @@
 /**
  * Il backup nella cartella, fuori dalle schermate (spec Backup §7.1-7.7): quale cartella è, se risponde, il lavoro in corso, la scelta e la password.
  * Lo stato è uno solo per tutta l'app, quindi un lavoro continua e le scritte restano anche uscendo dalla schermata. L'aggiornamento è in
- * folderUpdate.ts. Lo usano BackupScreen, App.vue (la scritta del menù) e i pannelli di note e file (`warnIfPlain`).
+ * folderUpdate.ts, il ripristino in folderRestore.ts. Lo usano BackupScreen, App.vue (la scritta del menù) e i pannelli di note e file (`warnIfPlain`).
  */
 import { computed, readonly, shallowRef } from 'vue'
 import { fullDate } from '../core/dates'
-import { type FolderIndex, INDEX, MARK, PARTIAL } from '../core/folderIndex'
+import { type FolderIndex, MARK, type SealedData } from '../core/folderIndex'
 import { type FolderCounts, folderCounts, type FolderJournal, type Lock, SEALED_FOLDER } from '../core/folderPlan'
+import { restoredText } from '../core/restoreText'
 import type { Repo } from '../db/repo'
 import { backupFolder as folder, FolderError, type Place, type Where } from '../platform/backupFolder'
 import { useBusy } from './busy'
 import { useConfirm } from './confirm'
-import { type FolderProgress, loadIndex, newJournal, stopReason, updateFolder, writeIndex } from './folderUpdate'
+import { adoptFolder, openSealed, planRestore, restoreFolder } from './folderRestore'
+import { type FolderProgress, loadIndex, newJournal, replaceIndex, stopReason, updateFolder } from './folderUpdate'
 import { usePasswordSheet } from './passwordSheet'
 import { usePlayer } from './player'
 import { askUnlock } from './reserved'
+import { useRestoreSheet } from './restoreSheet'
 import { useSnackbar } from './snackbar'
 import { useLiveQuery } from './useLiveQuery'
 
@@ -38,6 +41,7 @@ const busy = useBusy()
 const snackbar = useSnackbar()
 const confirm = useConfirm()
 const passwords = usePasswordSheet()
+const restores = useRestoreSheet()
 
 const journalOf = (repo: Repo) => repo.getSetting<FolderJournal | null>('folderJournal', null)
 const isOurs = (index: FolderIndex, journal: FolderJournal | null) => index.folderId === journal?.folderId && index.writerId === journal.writerId
@@ -56,9 +60,9 @@ async function refresh(): Promise<void> {
 }
 
 /** Fa un lavoro alla volta sulla cartella; se non si può cominciare lo dice. */
-async function alone<T>(work: () => Promise<T>): Promise<T | undefined> {
+async function alone<T>(work: () => Promise<T>, kind: 'backup' | 'restore' = 'backup'): Promise<T | undefined> {
   if (!folder.available()) return void snackbar.show('Si usa dal telefono.')
-  const free = busy.claim('backup')
+  const free = busy.claim(kind)
   if (!free) return void snackbar.show(busy.text())
   problem.value = null
   try {
@@ -83,8 +87,8 @@ async function describe(index: FolderIndex, where: Where): Promise<string> {
 }
 
 /** La cartella ha già un backup che non è il nostro: non ci si scrive. */
-async function offerRestore(repo: Repo, text: string): Promise<void> {
-  if (await confirm.ask(`Qui c'è già ${text}. L'app non ci scrive sopra.`, 'Ripristina', "Scegli un'altra")) return
+async function offerRestore(repo: Repo, text: string, where: Where): Promise<void> {
+  if (await confirm.ask(`Qui c'è già ${text}. L'app non ci scrive sopra.`, 'Ripristina', "Scegli un'altra")) return restore(repo, where)
   return choose(repo)
 }
 
@@ -119,7 +123,7 @@ async function take(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   }
   if (read.kind === 'ok' && !ours) {
     const text = await describe(read.index, 'picked')
-    return () => offerRestore(repo, text)
+    return () => offerRestore(repo, text, 'picked')
   }
   const lost = state.value !== 'ok'
   await folder.adopt()
@@ -141,17 +145,20 @@ async function newLock(): Promise<Lock | null> {
   return password === null ? null : folder.newKey(password)
 }
 
+/** Apre la chiave di `lock`; falso se la password non è quella. */
+async function tryPassword(lock: Lock, password: string): Promise<boolean> {
+  try {
+    await folder.unlock(lock, password)
+    return true
+  } catch (err) {
+    if (err instanceof FolderError && err.code === 'WRONG_PASSWORD') return false
+    throw err
+  }
+}
+
 /** Chiede la password di `lock`. */
 const enterPassword = (lock: Lock) =>
-  passwords.enter(async password => {
-    try {
-      await folder.unlock(lock, password)
-      return true
-    } catch (err) {
-      if (err instanceof FolderError && err.code === 'WRONG_PASSWORD') return false
-      throw err
-    }
-  })
+  passwords.enter(password => tryPassword(lock, password))
 
 /** La chiave dei riservati, quando l'aggiornamento non la trova: con una password nuova, o con quella di prima. */
 async function password(lock: Lock | null): Promise<Lock | null> {
@@ -190,8 +197,10 @@ async function runUpdate(repo: Repo): Promise<(() => Promise<void>) | undefined>
     else if (result.kind === 'newer') problem.value = NEWER
     else if ('index' in result) {
       const text = await describe(result.index, 'mine')
-      if (result.kind === 'foreign') return () => offerRestore(repo, text)
-      return async () => void (await confirm.ask(`L'app è vuota, ma nella cartella c'è ${text}. Aggiornandolo andrebbe perso.`, 'Ripristina'))
+      if (result.kind === 'foreign') return () => offerRestore(repo, text, 'mine')
+      return async () => {
+        if (await confirm.ask(`L'app è vuota, ma nella cartella c'è ${text}. Aggiornandolo andrebbe perso.`, 'Ripristina')) await restore(repo, 'mine')
+      }
     }
   } catch (err) {
     tellStop(err)
@@ -225,7 +234,7 @@ async function change(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   }
   if (read.kind === 'ok' && !isOurs(read.index, journal)) {
     const text = await describe(read.index, 'mine')
-    return () => offerRestore(repo, text)
+    return () => offerRestore(repo, text, 'mine')
   }
 
   if (!(await folder.hasKey(journal.lock.keyId))) {
@@ -246,16 +255,80 @@ async function change(repo: Repo): Promise<(() => Promise<void>) | undefined> {
   if (text === null) return
   const lock = await folder.changePassword(journal.lock.keyId, text)
   // Prima la cartella: se non risponde non cambia niente. Senza un indice, o con uno rovinato, lo scrive il prossimo aggiornamento.
-  if (read.kind === 'ok') {
-    if (half) {
-      // Il file in arrivo è l'unico intero: prima diventa l'indice, poi se ne scrive un altro.
-      await folder.discard(INDEX)
-      await folder.rename(PARTIAL, INDEX)
-    }
-    await writeIndex(folder, { ...read.index, lock })
-  }
+  if (read.kind === 'ok') await replaceIndex(folder, { ...read.index, lock }, half)
   await repo.setSetting('folderJournal', { ...journal, lock })
   snackbar.show('Password cambiata.')
+}
+
+/** «Ripristina» dalla cartella dell'app, o da quella appena scelta. */
+async function restore(repo: Repo, where: Where): Promise<void> {
+  const next = await alone(async () => {
+    try {
+      return await runRestore(repo, where)
+    } catch (err) {
+      return tellStop(err)
+    } finally {
+      job.value = null
+    }
+  }, 'restore')
+  await refresh()
+  await next?.()
+}
+
+/** «Ripristina da un backup»: prima si sceglie la cartella. */
+async function restoreFrom(repo: Repo): Promise<void> {
+  if (!folder.available()) return snackbar.show('Si usa dal telefono.')
+  if (busy.work.value !== null) return snackbar.show(busy.text())
+  if (await folder.pick().catch(err => tellStop(err))) await restore(repo, 'picked')
+}
+
+async function runRestore(repo: Repo, where: Where): Promise<(() => Promise<void>) | undefined> {
+  const { read, half } = await loadIndex(folder, where)
+  if (read.kind === 'none') return void snackbar.show("Qui non c'è un backup di SessionTracker.")
+  if (read.kind !== 'ok') {
+    const text = read.kind === 'newer' ? NEWER : BROKEN
+    if (where === 'mine') return void (problem.value = text)
+    return async () => {
+      if (await confirm.ask(text, "Scegli un'altra")) await restoreFrom(repo)
+    }
+  }
+  const { index } = read
+  const lock = index.sealedData ? index.lock : undefined
+  let sealed: SealedData | null = null
+  const locked = lock !== undefined && !(await folder.hasKey(lock.keyId))
+  if (lock && !locked) sealed = await openSealed(folder, where, index)
+
+  const answer = await restores.ask({
+    at: index.exportedAt,
+    plan: await planRestore(repo, index, sealed),
+    locked,
+    async unlock(password) {
+      if (!lock || !(await tryPassword(lock, password))) return null
+      sealed = await openSealed(folder, where, index)
+      return planRestore(repo, index, sealed)
+    },
+  })
+  if (!answer) return
+  if (!answer.sealed) sealed = null
+
+  const mine = (abort = new AbortController())
+  const title = 'Ripristino in corso…'
+  job.value = { title, text: '', count: '', fraction: 0 }
+  const result = await restoreFolder(repo, folder, where, index, { sealed, take: answer.take }, { progress: p => (job.value = { title, ...p }), signal: mine.signal })
+  if (result.kind === 'noRoom') problem.value = result.text
+  else if (result.kind === 'failed') problem.value = 'Ripristino non riuscito: i dati non sono cambiati.'
+  else if (result.kind === 'stopped') {
+    tellStop(result.why)
+    problem.value = `${result.why === 'space' ? 'Spazio finito. ' : ''}Ripristino interrotto. Rifallo per completarlo.`
+  } else {
+    // Diventa la cartella dell'app se l'app non ne ha una, o se è la sua e ci aveva scritto un altro telefono. Senza i riservati no: il prossimo aggiornamento li toglierebbe.
+    const journal = await journalOf(repo)
+    const free = (await folder.mine()) === null || (index.folderId === journal?.folderId && index.writerId !== journal.writerId)
+    if (free && answer.sealed) await adoptFolder(repo, folder, where, index, sealed, half)
+    const text = restoredText(result, result.lost, answer.sealed)
+    snackbar.show(text)
+    if (result.lost.length > 0) problem.value = text
+  }
 }
 
 /** Se qualcosa di appena diventato riservato è già in chiaro nella cartella, lo dice. */
@@ -299,6 +372,8 @@ export function useFolderBackup() {
     refresh,
     choose,
     update,
+    restore,
+    restoreFrom,
     changePassword,
     /** Ferma il lavoro in corso: quello già copiato resta. */
     cancel: (): void => abort?.abort(),
