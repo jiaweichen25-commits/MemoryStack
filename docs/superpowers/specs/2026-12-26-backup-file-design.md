@@ -203,10 +203,11 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 
 - **`SessionTracker.json`:** `app: 'SessionTracker-cartella'` (così le versioni di oggi lo rifiutano invece di importarlo a metà), `format: 1`, `folderId`, `writerId` (l'installazione che ci ha scritto per ultima: se è un'altra vale il §7.3.3), `exportedAt`, `data` (un backup JSON normale, schema 9, **senza** note e schede riservate), `files` (id → percorso, percorso precedente se è appena cambiato, grandezza, data del file, SHA-256) e, se c'è una password, `lock`.
 - **`lock`:** algoritmo, giri e sale della password, la chiave principale chiusa, il nome del file con i dati riservati.
+- **`.nomedia`** contiene il `folderId`: così un primo backup interrotto, che non ha ancora l'indice, si riconosce anche se la cartella cambia posto.
 - **I dati riservati** (`Riservati/<nome a caso>.cifrato`): note riservate, schede riservate con anteprime, il loro indice, e le copie in chiaro ancora da cancellare. I nomi dei file cifrati sono a caso, senza legami con l'id.
-- **Il diario dell'app** (impostazione `folderJournal`, resta sul telefono): cosa è già nella cartella, file per file. Il percorso si segna **prima** di creare il file e si conferma dopo: così una copia in chiaro rimasta da un'interruzione si riconosce e si può togliere. Serve a non ricopiare dopo un'interruzione, a sapere cosa togliere e a contare i file nuovi per il menù. Se manca si rifà dall'indice.
+- **Il diario dell'app** (impostazione `folderJournal`, resta sul telefono): cosa è già nella cartella, file per file. Il percorso si segna **prima** di creare il file e si conferma dopo: così una copia in chiaro rimasta da un'interruzione si riconosce e si può togliere. Serve a non ricopiare dopo un'interruzione, a sapere cosa togliere e a contare i file nuovi per il menù. Tiene anche il `lock`, salvato **prima** di scrivere il primo file cifrato: senza, il backup non finisce. Se il diario manca, la cartella si tratta come quella di un'altra installazione, e il ripristino lo rifà dall'indice.
 - **`lastFolderBackupAt`,** anche lei locale. `lastBackupAt` resta del JSON.
-- **Sul telefono, in Java:** l'indirizzo della cartella e, legati al suo `folderId`, la chiave principale chiusa dal Keystore e il `lock`. Il `lock` si salva qui **prima** di scrivere il primo file cifrato; senza, il backup non finisce. Indirizzo e chiave non passano mai dalla pagina.
+- **Sul telefono, in Java:** l'indirizzo della cartella e la chiave principale chiusa dal Keystore, con il suo nome (`keyId`), che la lega al `lock` giusto. Indirizzo e chiave non passano mai dalla pagina.
 - **`SCHEMA_VERSION` resta 9 e il database resta alla versione 6:** nessuna scheda cambia. I backup da 1 a 9 si leggono come prima; anche `data` passa da `parseBackup`, quindi una cartella vecchia si leggerà con le app future.
 
 ## 9. Architettura
@@ -233,11 +234,11 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
   - `BackupFolderPlugin.java`: il ponte. Scelta, stato, elenco, copia nei due versi con avanzamento e annullamento, rinomina, cancella, testi, password;
   - `FolderTree.java`: le operazioni sulla cartella, con i percorsi al posto degli indirizzi di Android. Rifiuta nomi con `/` o `..`;
   - `SealedStream.java`: il formato cifrato. Solo Java, con i suoi test sul computer;
-  - `FolderKeys.java`: password, chiave principale, Keystore.
-- **`src/core/folderBackup.ts`,** funzioni pure: nomi, piano (cosa copiare, rinominare, togliere), conti per il menù, lettura e scrittura dell'indice, divisione tra riservato e no.
+  - `KeyLock.java`: password e chiave principale, anche lei solo Java; `FolderKeys.java`: il Keystore.
+- **`src/core/folderPlan.ts` e `folderIndex.ts`,** funzioni pure: nomi, piano (cosa copiare, rinominare, togliere), conti per il menù; lettura e scrittura dell'indice, divisione tra riservato e no.
 - **`src/core/restore.ts`,** funzioni pure: cosa manca, cosa è diverso, come si uniscono due insiemi di dati.
 - **`src/platform/backupFolder.ts`:** il plugin visto da TypeScript. Nel browser la cartella non c'è: la schermata dice «Si usa dal telefono.»
-- **`src/ui/folderBackup.ts`:** backup e ripristino, fuori dalla schermata perché continuano uscendo.
+- **`src/ui/folderBackup.ts`, `folderUpdate.ts`, `folderRestore.ts`:** stato, backup e ripristino, fuori dalla schermata perché continuano uscendo.
 - **`src/ui/screens/BackupScreen.vue`,** `components/PasswordSheet.vue`, `components/RestoreSheet.vue`; il livello `backup`.
 - **`src/ui/busy.ts`:** un solo lavoro alla volta tra import di file, import JSON, backup e ripristino.
 - **`src/db/repo.ts`:** l'unione dei dati in una transazione sola; `importData` tiene le impostazioni locali.
