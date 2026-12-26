@@ -91,7 +91,7 @@ Restano validi: tutto offline; `src/db/` non chiama mai `src/platform/`; Java so
 
 ### 7.1 Dove sta
 
-Una voce **«Backup»** nel menù, sotto «Esporta», con l'icona `backup`. [proposta] La scritta «Ultimo backup» passa da «Esporta» a questa voce:
+Una voce **«Backup»** nel menù, sotto «Esporta», con l'icona `folder_copy`, due cartelle: quella con la nuvola farebbe pensare a internet. [proposta] La scritta «Ultimo backup» passa da «Esporta» a questa voce:
 
 - senza cartella dice quello che dice oggi, cioè la data dell'ultimo JSON («Nessun backup ancora», «Ultimo backup: 3 giorni fa»);
 - con la cartella vale la cartella: «Ultimo backup: 3 giorni fa · 12 file nuovi». Resta evidenziata dopo 14 giorni, come oggi;
@@ -118,35 +118,38 @@ SessionTracker/
 - **Nomi:** quello che si legge nell'app più l'estensione. I caratteri non ammessi diventano `_`. Due uguali: «Lezione.pdf», «Lezione (2).pdf». Maiuscole e accenti non bastano a distinguerli. [proposta]
 - **Rinominato nell'app:** al backup dopo si rinomina anche lì, senza ricopiarlo. [builder]
 - **I file nel Cestino** restano nella cartella; eliminati per sempre, spariscono al backup dopo. [proposta]
-- **I file che l'app non ha messo lei non si toccano mai.** [builder]
+- **I file che l'app non ha messo lei non si toccano mai.** Vale anche per un suo file che qualcuno ha cambiato, per esempio un PDF annotato dal computer: prima di cancellare o sostituire l'app controlla grandezza e data, e se la data è diversa anche l'impronta. Se non è più il suo lo lascia dov'è, e rimette l'originale con un altro nome. [builder]
 - **Un file che nell'app manca** («File mancante») ma nella cartella c'è, lì resta. [builder]
 
 ### 7.3 La prima volta
 
 1. Schermata «Backup», vuota: «Una copia fuori dall'app», «Scegli una cartella: dentro trovi i tuoi file, che si aprono anche senza SessionTracker.» Pulsanti **«Scegli la cartella»** e **«Ripristina da un backup»**.
 2. Si apre il selettore di Android. Mostra solo le cartelle del telefono e delle chiavette collegate, non quelle in rete. [builder]
-3. **La cartella contiene già un backup di un'altra installazione** (telefono nuovo, app reinstallata): l'app non ci scrive sopra. «Qui c'è già un backup del 20 dicembre 2026, con 214 file.» **«Ripristina»** o **«Scegli un'altra cartella»**. [proposta: così un'app vuota non può svuotarlo]
-4. Poi c'è **«Aggiorna backup»**, che la prima volta copia tutto.
-5. Se la cartella è nella memoria del telefono, una riga lo ricorda: «È su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.» E tutto occupa il doppio. [proposta]
+3. **La cartella contiene già un backup di un'altra installazione** (telefono nuovo, app reinstallata): l'app non ci scrive sopra. «Qui c'è già un backup del 20 dicembre 2026, con 214 file.» **«Ripristina»** o **«Scegli un'altra cartella»**. [proposta: così un'app vuota non può svuotarlo] Lo stesso se nella cartella ha scritto per ultimo un altro telefono, per esempio con una chiavetta usata da due.
+4. **La cartella contiene un backup che non si legge:** l'app non ci scrive sopra. Rovinato: «I dati di questo backup sono rovinati. I file non riservati si aprono dal gestore file.» Fatto da un'app più nuova: «Questo backup è di una versione più recente: aggiorna l'app.» Si sceglie un'altra cartella. Se a rovinarsi è la cartella in uso, il telefono ha tutto per rifarla: il file rovinato si mette da parte con un altro nome e si riscrive. [builder]
+5. Poi c'è **«Aggiorna backup»**, che la prima volta copia tutto.
+6. Se la cartella è nella memoria del telefono, una riga lo ricorda: «È su questo telefono: copiala ogni tanto sul computer. Se perdi il telefono, perdi anche lei.» E tutto occupa il doppio. [proposta]
 
 ### 7.4 La password
 
 - **Si chiede al primo backup in cui c'è qualcosa di riservato,** non prima. Chi non ha niente di riservato non la vede. [proposta]
-- Pannello «Password per i contenuti riservati»: due campi, l'occhio per vederla, almeno 8 caratteri. Testo: «Senza password questi file non si aprono più, e nessuno può recuperarla: scrivila in un posto sicuro.» [proposta]
+- Pannello «Password per i contenuti riservati»: due campi, l'occhio per vederla, almeno 8 caratteri. Prima chiede l'**impronta**: se no, chi trova il telefono sbloccato metterebbe una password sua e si porterebbe via i riservati. Testo: «Senza password questi file non si aprono più, e nessuno può recuperarla: scrivila in un posto sicuro.» [proposta]
 - **«Annulla» ferma il backup:** non si salta il riservato in silenzio. [builder]
-- **Dimenticata, ma il telefono funziona:** «Cambia password» chiede l'impronta, non quella vecchia. Vale anche per i file già cifrati, senza rifarli. [builder] Limite: chi ha una **copia vecchia** della cartella la apre ancora con la password di prima.
+- **Dimenticata, ma il telefono funziona:** «Cambia password» chiede l'impronta, non quella vecchia. Vale subito e anche per i file già cifrati, senza rifarli; se la cartella non si raggiunge non cambia niente, e lo dice. [builder] Limite: chi ha una **copia vecchia** della cartella la apre ancora con la password di prima.
 - Mentre il pannello è aperto niente screenshot. [builder]
-- Se il telefono perde la chiave (per esempio dopo un trasferimento a un telefono nuovo) si richiede la password una volta. [builder]
+- Se il telefono perde la chiave (per esempio dopo un trasferimento a un telefono nuovo) si richiede la password una volta. Se non la si ricorda, **«Non la ricordo»**: con l'impronta se ne crea una nuova e i riservati si ricopiano tutti, dall'app. [builder]
 
 ### 7.5 «Aggiorna backup»
 
 1. **Prima di cominciare** controlla: cartella raggiungibile, nessun import in corso, spazio. «Spazio insufficiente: servono 1,8 GB, liberi 900 MB.», con 200 MB lasciati liberi come per i video. [proposta]
-2. **Se toglierebbe più di 10 file,** lo chiede: «Dalla cartella verranno tolti 120 file che non sono più nell'app.» **«Togli»** o **«Annulla»**. Succede per esempio dopo aver importato un backup vecchio. [builder]
+2. **Se farebbe sparire molto,** lo chiede: «Dalla cartella verranno tolti 120 file e 34 note che non sono più nell'app.» **«Togli»** o **«Annulla»**. Succede per esempio dopo aver importato un backup vecchio. Molto vuol dire più di 10 file, oppure più di 10 tra note e task che siano anche più di un quarto di quelle nel backup. [builder]
+   **Se l'app è vuota** e nella cartella c'è un backup, l'aggiornamento non parte proprio: «L'app è vuota, ma nella cartella c'è un backup del 23 dicembre 2026, con 9 file.» **«Ripristina»** o **«Annulla»**. [builder]
+   **Guarda cosa c'è davvero nella cartella,** ogni volta: un file conta come copiato solo se è al suo posto e della grandezza giusta. Uno cancellato a mano si ricopia. [builder]
 3. **Avanzamento** nella schermata: «Copio «Lezione 3»…», «5 di 12», la barra, **«Annulla»**. Di un file riservato si legge «un file riservato». Si può uscire dalla schermata e usare l'app. Lo schermo non si spegne finché si resta nella schermata. [builder]
 4. Intanto **non si importano file né backup:** «C'è un backup in corso.» E al contrario, con un import in corso il backup non parte. [builder]
 5. **Alla fine:** «Backup aggiornato.» La schermata dice «Ultimo backup: oggi» e «Tutti i file sono nella cartella.»
 6. **Quello che non è entrato si dice per nome,** e la scritta resta nella schermata, non solo in un messaggio che sparisce: «2 file non sono nel backup: «Lezione 3» e un altro.» Il backup vale lo stesso per gli altri. [proposta] Un file riservato si nomina, perché il nome si legge già negli elenchi.
-7. **Le modifiche fatte mentre copia entrano:** i dati si scrivono per ultimi, com'è l'app in quel momento. [builder]
+7. **Le modifiche fatte mentre copia entrano:** i dati si scrivono per ultimi, com'è l'app in quel momento. Se intanto è arrivato un file, o uno è diventato riservato, prima si copia anche quello. [builder]
 
 **Interruzioni.** Annulla, spazio finito, cartella sparita, app chiusa: i dati e l'indice si scrivono solo alla fine, quindi **il backup di prima resta valido**, con la sua data. La schermata dice «Backup interrotto: mancano 8 file. Quello di prima è ancora buono.», o la prima volta «Backup non finito: mancano 8 file.» Rifacendolo si riparte dai file che mancano. [proposta]
 
@@ -174,15 +177,18 @@ Da «Backup» → **«Ripristina»** (la cartella in uso) o **«Ripristina da un
 1. **Riepilogo:** «Backup del 20 dicembre 2026», quanti file, note e task, e **cosa manca all'app**. Se ci sono riservati e il telefono non ha la chiave, il campo della password. «Password sbagliata.» non tocca niente.
 2. **Senza password** si può scegliere **«Ripristina senza i riservati»**: il resto non deve andare perso con lei. In quel caso la cartella non diventa quella dell'app, così un aggiornamento non cancella i cifrati. [proposta]
 3. **App vuota** (nessuna task, nota o file, nemmeno nel Cestino): torna tutto com'era.
-4. **App con dati:** si aggiunge ciò che manca. Se qualcosa c'è in tutti e due ma è diverso, si chiede: «3 elementi sono diversi da quelli del backup.» **«Tieni quelli dell'app»** (già scelto) o **«Metti quelli del backup»**. [proposta]
+4. **App con dati:** si aggiunge ciò che manca. Se qualcosa c'è in tutti e due ma è diverso, si chiede: «3 elementi sono diversi da quelli del backup», con i nomi. **«Tieni quelli dell'app»** (già scelto) o **«Metti quelli del backup»**. [proposta]
+   - Diverso vuol dire testo, nome, categoria, data, spunta, «Riservata». Non contano pagina e punto a cui si era arrivati, avvisi già dati e date di modifica. [builder]
+   - **Ciò che nell'app è vivo non finisce mai nel Cestino,** anche se nel backup c'era. Ciò che torna nel Cestino ha di nuovo 30 giorni. [builder]
+   - Le task non finite di giorni passati tornano nel loro giorno, non su oggi. Nell'app vuota invece vale il riporto di sempre. [builder]
    - Ciò che era stato eliminato per sempre torna: per l'app è qualcosa che manca.
    - Una categoria con lo stesso nome e la stessa sezione non si raddoppia. [builder]
-   - Un file che sul telefono è riservato lo resta. [come già per il JSON]
+   - Un file o una nota che sul telefono è riservato lo resta. [i file: come già per il JSON]
    - Le impostazioni restano quelle dell'app.
 5. **Spazio** controllato prima, sul telefono.
 6. **Ordine:** prima i dati, in un colpo solo, poi i file uno alla volta. Un file si copia a parte, si controlla con la sua impronta e solo allora va al suo posto. **Dall'app non si cancella mai niente.** [builder]
 7. **Interrotto, o con file che mancano o sono rovinati:** le schede ci sono e dicono «File mancante». Il messaggio li conta: «Ripristinati 210 file. 4 non ci sono o sono rovinati: «Lezione 3» e altri 3.» Rifacendolo si completa. [proposta]
-8. Alla fine, se l'app non aveva una cartella sua, quella diventa la sua cartella. [builder]
+8. Alla fine, se l'app non aveva una cartella sua, quella diventa la sua cartella, con la sua password. Se ne aveva già una, resta quella: la password dell'altra serve solo per questo ripristino. [builder]
 
 L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di oggi.
 
@@ -195,12 +201,12 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 
 ## 8. Dati
 
-- **`SessionTracker.json`:** `app: 'SessionTracker-cartella'` (così le versioni di oggi lo rifiutano invece di importarlo a metà), `format: 1`, `folderId`, `exportedAt`, `data` (un backup JSON normale, schema 9, **senza** note e schede riservate), `files` (id → percorso, percorso precedente se è appena cambiato, grandezza, SHA-256) e, se c'è una password, `lock`.
+- **`SessionTracker.json`:** `app: 'SessionTracker-cartella'` (così le versioni di oggi lo rifiutano invece di importarlo a metà), `format: 1`, `folderId`, `writerId` (l'installazione che ci ha scritto per ultima: se è un'altra vale il §7.3.3), `exportedAt`, `data` (un backup JSON normale, schema 9, **senza** note e schede riservate), `files` (id → percorso, percorso precedente se è appena cambiato, grandezza, data del file, SHA-256) e, se c'è una password, `lock`.
 - **`lock`:** algoritmo, giri e sale della password, la chiave principale chiusa, il nome del file con i dati riservati.
-- **I dati riservati** (`Riservati/<nome a caso>.cifrato`): note riservate, schede riservate con anteprime, il loro indice. I nomi dei file cifrati sono a caso, senza legami con l'id.
-- **Il diario dell'app** (impostazione `folderJournal`, resta sul telefono): cosa è già nella cartella, file per file, aggiornato dopo ognuno. Serve a non ricopiare dopo un'interruzione, a sapere cosa togliere e a contare i file nuovi per il menù. Se manca si rifà dall'indice.
+- **I dati riservati** (`Riservati/<nome a caso>.cifrato`): note riservate, schede riservate con anteprime, il loro indice, e le copie in chiaro ancora da cancellare. I nomi dei file cifrati sono a caso, senza legami con l'id.
+- **Il diario dell'app** (impostazione `folderJournal`, resta sul telefono): cosa è già nella cartella, file per file. Il percorso si segna **prima** di creare il file e si conferma dopo: così una copia in chiaro rimasta da un'interruzione si riconosce e si può togliere. Serve a non ricopiare dopo un'interruzione, a sapere cosa togliere e a contare i file nuovi per il menù. Se manca si rifà dall'indice.
 - **`lastFolderBackupAt`,** anche lei locale. `lastBackupAt` resta del JSON.
-- **Sul telefono, in Java:** l'indirizzo della cartella e la chiave principale chiusa dal Keystore. Non passano mai dalla pagina.
+- **Sul telefono, in Java:** l'indirizzo della cartella e, legati al suo `folderId`, la chiave principale chiusa dal Keystore e il `lock`. Il `lock` si salva qui **prima** di scrivere il primo file cifrato; senza, il backup non finisce. Indirizzo e chiave non passano mai dalla pagina.
 - **`SCHEMA_VERSION` resta 9 e il database resta alla versione 6:** nessuna scheda cambia. I backup da 1 a 9 si leggono come prima; anche `data` passa da `parseBackup`, quindi una cartella vecchia si leggerà con le app future.
 
 ## 9. Architettura
@@ -215,10 +221,11 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 
 ### Come si scrive senza rovinare
 
+0. Se il backup di prima si era fermato mentre scriveva l'indice, per prima cosa si finisce quel passaggio: l'unica copia buona non si riapre mai in scrittura.
 1. Ogni file si copia come `nome.parziale`, si porta davvero sul disco, si controlla la grandezza e si rinomina.
 2. Finiti i file, i dati riservati vanno in un file cifrato con un nome nuovo.
 3. `SessionTracker.json.parziale`, poi via il vecchio, poi il nome giusto. Chi legge e trova solo il `.parziale` lo usa: il vecchio si toglie solo quando il nuovo è completo.
-4. **Solo ora** si rinomina e si cancella ciò che non serve più, copie in chiaro dei riservati per prime. Se ci si ferma qui, finisce il backup dopo.
+4. **Solo ora** si rinomina e si cancella ciò che non serve più, copie in chiaro dei riservati per prime, e ognuna solo se la copia che la sostituisce è già nell'indice. Se ci si ferma qui, finisce il backup dopo. Un nome ancora occupato non si riusa nello stesso giro: due file che si scambiano il nome passano da «(2)».
 
 ### I pezzi
 
@@ -238,8 +245,8 @@ L'audio in ascolto si ferma durante la scrittura dei dati, come nell'import di o
 ## 10. Test
 
 - **TypeScript:** nomi (doppioni, maiuscole, accenti, caratteri vietati, lunghezza, scambio di nomi); piano (nuovo, rinominato, riservato e ritorno, eliminato, nel Cestino, mancante nell'app, grandezza diversa, diario perso); **nessun nome, testo o anteprima riservati nel JSON in chiaro**; indice rotto, a metà, più nuovo; unione (app vuota, con dati, diversi, categorie uguali, eliminati, riservati); backup 1-9 ancora letti; impostazioni locali tenute.
-- **Interfaccia,** con una cartella finta in memoria: prima volta, password, annulla in ogni punto, spazio, cartella sparita, cartella di un'altra installazione, molti file da togliere, file non copiati, modifiche durante la copia, import e backup che si escludono, ripristino in tutti i casi del §7.8, scritte del menù.
-- **Interruzione in ogni punto della scrittura:** per ogni operazione, fermarsi lì, e controllare che la cartella si ripristini e che il backup dopo la sistemi.
+- **Interfaccia,** con una cartella finta in memoria: prima volta, password, annulla in ogni punto, spazio, cartella sparita, cartella di un'altra installazione, molti file da togliere, file non copiati, modifiche durante la copia (anche un file che diventa riservato), app svuotata, due cartelle con due password, file cambiati o cancellati a mano nella cartella, import e backup che si escludono, ripristino in tutti i casi del §7.8, scritte del menù.
+- **Interruzione in ogni punto della scrittura,** anche due di fila: per ogni operazione, fermarsi lì, e controllare che la cartella si ripristini e che il backup dopo la sistemi.
 - **Java, sul computer:** il formato cifrato letto e scritto anche da Tink; pezzi tolti, spostati, tagliati, un byte cambiato; file vuoto e lunghezze ai bordi dei pezzi; password sbagliata, con accenti.
 - **Emulatore, con dati generati:** giro completo con disinstallazione e ripristino, file oltre 2 GB, disco pieno, app chiusa a metà, cartella spostata, permesso tolto, password cercata nel log.
 - **Sul Pixel:** le righe [da provare], una chiavetta USB, la Galleria senza doppioni, e la prova con i dati veri: la decide l'utente, dopo una copia dei dati dell'app sul computer.
