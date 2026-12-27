@@ -10,7 +10,9 @@ import { noteLabel } from '../core/noteLabel'
 import { isEmpty, merge, type Take, type Tables } from '../core/restore'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import type { ReminderTask } from '../core/reminders'
+import { type RepeatChoice, withDay } from '../core/repeat'
 import { planRollover } from '../core/rollover'
+import { createPeriodics } from './periodics'
 import type { SessionDb } from './schema'
 
 /** Una riga del Cestino: una task, una nota, un documento (PDF, immagine, audio o video) o una giornata intera. */
@@ -49,6 +51,12 @@ export interface NewTask {
   categoryId: string | null
   due: DateKey | null
   important: boolean
+}
+
+/** Una nuova task periodica: ha sempre una scadenza e una ripetizione. */
+export interface NewPeriodic extends NewTask {
+  due: DateKey
+  repeat: RepeatChoice
 }
 
 /** Quello che la scheda di un file appena importato ha in comune: il nome mostrato, il file nella cartella privata, quanto occupa, la categoria e se è riservato. */
@@ -100,6 +108,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     const t = now()
     return { id: crypto.randomUUID(), createdAt: t, updatedAt: t, deletedAt: null }
   }
+
+  /** Le regole delle task periodiche (db/periodics.ts). */
+  const periodics = createPeriodics(db, { stamp, now, today: () => todayKey(clock()), nextOpenPosition })
 
   /** Tutte le righe, impostazioni a parte. */
   const tables = async (): Promise<Tables> => ({
@@ -270,6 +281,25 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return task
     },
 
+    /** Crea una task periodica: resta in "Più avanti", e se scade oggi o prima entra anche in Giornata. */
+    async addPeriodic({ title, categoryId, due, important, repeat }: NewPeriodic): Promise<{ task: Task; undo: Undo }> {
+      const task: Task = { ...stamp(), title, categoryId, due, location: 'later', important, remindedDue: null, remindedAt: null, repeat: withDay(repeat, due, null), periodicId: null, lastDone: null }
+      const undo = await db.transaction('rw', db.tasks, db.entries, async () =>
+        periodics.tracked([task.id], async () => {
+          await db.tasks.add(task)
+          await periodics.settle(task.id)
+        }),
+      )
+      return { task, undo }
+    },
+
+    /** Gli id delle periodiche che hanno una volta in corso, cioè già in Giornata. */
+    async periodicsInDay(): Promise<Set<string>> {
+      const out = new Set<string>()
+      for (const t of await db.tasks.where('location').equals('later').toArray()) if (alive(t) && t.repeat && (await periodics.current(t.id))) out.add(t.id)
+      return out
+    },
+
     /** La task, se esiste e non è eliminata. */
     async getTask(id: string): Promise<Task | undefined> {
       const task = await db.tasks.get(id)
@@ -289,11 +319,18 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       // Le task che hanno una voce anche in un giorno dopo: nei giorni passati la riga mostra "Riportata".
       const laterDays = (await db.entries.where('date').above(date).toArray()).filter(alive)
       const carried = new Set(laterDays.map(e => e.taskId))
+      // Le volte in corso, con la loro periodica.
+      const turns = new Map<string, Task>()
+      for (const id of new Set([...tasks.values()].map(t => t.periodicId))) {
+        const periodic = await periodics.get(id)
+        const turn = periodic && (await periodics.current(periodic.id))
+        if (turn) turns.set(turn.id, periodic)
+      }
       const views: EntryView[] = entries.flatMap(e => {
         const task = tasks.get(e.taskId)
         if (!task) return []
         const category = task.categoryId ? (categories.get(task.categoryId) ?? null) : null
-        return [{ ...e, task, category, carriedForward: carried.has(e.taskId), periodic: null }]
+        return [{ ...e, task, category, carriedForward: carried.has(e.taskId), periodic: turns.get(e.taskId) ?? null }]
       })
       const open = views.filter(v => !v.done).sort((a, b) => a.position - b.position)
       const done = views.filter(v => v.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0))
@@ -334,13 +371,14 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /**
      * Il riporto: porta in oggi le task non fatte di ieri, prima di quelle già aggiunte oggi.
      * L'"ultimo giorno" è il più recente registrato prima di oggi, così dopo una lunga assenza si arriva dritti a oggi.
-     * Gira una volta al giorno (lastRolloverDate) e restituisce quante voci ha creato.
+     * Gira una volta al giorno (lastRolloverDate). Poi, ogni volta, le task periodiche scadute entrano in Giornata: rifarlo non cambia niente.
+     * Restituisce quante voci ha creato.
      */
     async runRollover(): Promise<number> {
       const today = todayKey(clock())
       return db.transaction('rw', db.entries, db.tasks, db.settings, async () => {
         const last = await db.settings.get('lastRolloverDate')
-        if (last?.value === today) return 0
+        if (last?.value === today) return periodics.settleAll()
         const before = (await db.entries.where('date').below(today).toArray()).filter(alive)
         let created = 0
         if (before.length > 0) {
@@ -361,32 +399,49 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           }
         }
         await db.settings.put({ key: 'lastRolloverDate', value: today })
-        return created
+        return created + (await periodics.settleAll())
       })
     },
 
     /**
      * Spuntare porta la voce in cima a "Completate". Spuntare in un giorno passato toglie anche le copie
      * riportate nei giorni dopo, perché la task è stata fatta davvero quel giorno. Togliere la spunta la manda in fondo alle da fare.
+     * Completare una periodica la porta alla data dopo (db/periodics.ts): `next` è quella data, e null in ogni altro caso.
      */
-    async setDone(entryId: string, done: boolean): Promise<Undo> {
+    async setDone(entryId: string, done: boolean): Promise<Undo & { next: DateKey | null }> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const entry = await db.entries.get(entryId)
         if (!alive(entry)) throw new Error(`Entry ${entryId} not found`)
+        const answer = (undo: Undo, next: DateKey | null = null) => Object.assign(undo, { next })
+        // Un secondo tocco sulla stessa casella non fa niente: una periodica salterebbe un'altra data.
+        if (entry.done === done) return answer(async () => {})
+        const task = await db.tasks.get(entry.taskId)
+        const periodic = alive(task) ? await periodics.of(task) : null
+        if (alive(task) && periodic) {
+          let next: DateKey | null = null
+          const undo = await periodics.tracked([periodic.id], async () => {
+            if (done) next = await periodics.tick(periodic, task, entry)
+            else await periodics.untick(periodic, task, entry)
+          })
+          return answer(undo, next)
+        }
         const t = now()
         if (!done) {
           const position = await nextOpenPosition(entry.date)
           await db.entries.put({ ...entry, done: false, doneAt: null, position, updatedAt: t })
+          // La volta di una periodica che non c'è più è una task come le altre.
+          const orphan = alive(task) && task.location === 'past' ? [task] : []
+          await db.tasks.bulkPut(orphan.map(o => ({ ...o, location: 'day' as const, updatedAt: t })))
           // Tolta la spunta in un giorno passato, la task torna anche in oggi; Annulla toglie anche quella copia.
           const created = await carryToToday(entry.taskId)
-          return undoFor({ entries: [entry], createdEntryIds: created ? [created] : [] })
+          return answer(undoFor({ tasks: orphan, entries: [entry], createdEntryIds: created ? [created] : [] }))
         }
         const laterCopies = (await db.entries.where('taskId').equals(entry.taskId).toArray()).filter(
           e => alive(e) && !e.done && e.date > entry.date,
         )
         await db.entries.put({ ...entry, done: true, doneAt: t, updatedAt: t })
         await db.entries.bulkPut(laterCopies.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
-        return undoFor({ entries: [entry, ...laterCopies] })
+        return answer(undoFor({ entries: [entry, ...laterCopies] }))
       })
     },
 
@@ -424,6 +479,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const task = await liveTask(taskId)
         // Un secondo tocco (doppio tocco su "In oggi") trova la task già fuori da Più avanti: non fa niente.
         if (task.location !== 'later') return async () => {}
+        // Una periodica resta in Più avanti: in oggi arriva una sua volta, se non c'è già.
+        const periodic = await periodics.get(taskId)
+        if (periodic) return (await periodics.current(taskId)) ? async () => {} : periodics.tracked([taskId], () => periodics.bring(periodic))
         const position = await nextOpenPosition(today)
         const entry: Entry = { ...stamp(), taskId, date: today, position, done: false, doneAt: null, since: today }
         await db.tasks.put({ ...task, location: 'day', updatedAt: now() })

@@ -1,0 +1,222 @@
+/**
+ * Le regole delle task periodiche nel database (spec task periodici §7.3-7.9). La periodica è una riga di Più avanti con `repeat`; ogni sua
+ * «volta» è una task normale della Giornata, legata da `periodicId`. La volta **in corso** è quella non eliminata, in Giornata, con la voce
+ * più recente da fare: mai più di una per periodica. `settle` rimette a posto una periodica qualunque cosa sia successa, e tutte le azioni
+ * finiscono lì. Lo usa solo repo.ts: tutto, tranne l'«Annulla», va chiamato dentro una transazione su tasks ed entries.
+ */
+import { type DateKey, fromKey } from '../core/dates'
+import type { Entry, Repeat, Task, Undo } from '../core/model'
+import { nextDue } from '../core/repeat'
+import type { SessionDb } from './schema'
+
+/** Una periodica: ha sempre una ripetizione e una scadenza. */
+export type Periodic = Task & { repeat: Repeat; due: DateKey }
+
+interface Base {
+  stamp(): { id: string; createdAt: number; updatedAt: number; deletedAt: null }
+  now(): number
+  today(): DateKey
+  /** Il posto dopo l'ultima voce da fare di un giorno. */
+  nextOpenPosition(date: DateKey): Promise<number>
+}
+
+const alive = <T extends { deletedAt: number | null }>(r: T | undefined): r is T => !!r && r.deletedAt === null
+const isPeriodic = (t: Task | undefined): t is Periodic => alive(t) && t.repeat !== null && t.due !== null
+
+export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosition }: Base) {
+  /** La periodica con quell'id; null se non c'è, è nel Cestino o non si ripete più. */
+  async function get(id: string | null): Promise<Periodic | null> {
+    const task = id === null ? undefined : await db.tasks.get(id)
+    return isPeriodic(task) ? task : null
+  }
+
+  /** La periodica di cui `task` è una volta, se c'è ancora. */
+  const of = (task: Task): Promise<Periodic | null> => get(task.periodicId)
+
+  /** Le voci non eliminate di una task, dalla più recente. */
+  const entriesOf = async (taskId: string): Promise<Entry[]> =>
+    (await db.entries.where('taskId').equals(taskId).toArray()).filter(alive).sort((a, b) => b.date.localeCompare(a.date))
+
+  /** Le volte in corso, ognuna con la sua voce più recente: di regola una o nessuna. */
+  async function openTurns(periodicId: string): Promise<Array<{ task: Task; latest: Entry }>> {
+    const turns = (await db.tasks.where('periodicId').equals(periodicId).toArray()).filter(t => alive(t) && t.location === 'day')
+    const latest = new Map<string, Entry>()
+    for (const e of await db.entries.where('taskId').anyOf(turns.map(t => t.id)).toArray()) {
+      if (alive(e) && e.date > (latest.get(e.taskId)?.date ?? '')) latest.set(e.taskId, e)
+    }
+    return turns.flatMap(task => {
+      const entry = latest.get(task.id)
+      return entry && !entry.done ? [{ task, latest: entry }] : []
+    })
+  }
+
+  /** La volta in corso di una periodica. */
+  const current = async (periodicId: string): Promise<Task | undefined> => (await openTurns(periodicId))[0]?.task
+
+  /** Aggiunge una voce da fare in oggi, in fondo. */
+  async function addToToday(taskId: string, since: DateKey): Promise<void> {
+    const date = today()
+    await db.entries.add({ ...stamp(), taskId, date, position: await nextOpenPosition(date), done: false, doneAt: null, since })
+  }
+
+  /** Una volta lascia la Giornata: la sua voce di oggi se ne va, e nei giorni passati resta scritta come non fatta. */
+  async function leave(turn: Task): Promise<void> {
+    const t = now()
+    const open = (await entriesOf(turn.id)).filter(e => !e.done && e.date >= today())
+    await db.entries.bulkPut(open.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
+    await db.tasks.put({ ...turn, location: 'past', updatedAt: t })
+  }
+
+  /** Porta la periodica in Giornata, con una volta nuova. */
+  async function bring(p: Periodic): Promise<void> {
+    const turn: Task = { ...stamp(), title: p.title, categoryId: p.categoryId, due: p.due, location: 'day', important: p.important, remindedDue: null, remindedAt: null, repeat: null, periodicId: p.id, lastDone: p.lastDone }
+    await db.tasks.add(turn)
+    await addToToday(turn.id, today())
+  }
+
+  /**
+   * Rimette a posto una periodica; se lo è già non scrive niente. Resta una volta in corso sola: quella con la scadenza della periodica,
+   * o la più nuova, di cui la periodica prende la scadenza. Se non ce n'è e la scadenza è arrivata, ne crea una. Quella che resta ha titolo,
+   * categoria e «Importante» della periodica, e una voce in oggi. Restituisce quante voci ha aggiunto.
+   */
+  async function settle(periodicId: string): Promise<number> {
+    const p = await get(periodicId)
+    if (!p) return 0
+    const open = (await openTurns(p.id)).sort((a, b) => (b.task.due ?? '').localeCompare(a.task.due ?? ''))
+    const kept = open.find(o => o.task.due === p.due) ?? open[0]
+    for (const o of open) if (o !== kept) await leave(o.task)
+    if (!kept) {
+      if (p.due > today()) return 0
+      await bring(p)
+      return 1
+    }
+    const { task, latest } = kept
+    if (task.due !== null && task.due !== p.due) await db.tasks.put({ ...p, due: task.due, updatedAt: now() })
+    if (task.title !== p.title || task.categoryId !== p.categoryId || task.important !== p.important) {
+      await db.tasks.put({ ...task, title: p.title, categoryId: p.categoryId, important: p.important, updatedAt: now() })
+    }
+    if (latest.date >= today()) return 0
+    await addToToday(task.id, latest.since)
+    return 1
+  }
+
+  /** Tutte le periodiche, dalla scadenza più vecchia: quelle arrivate entrano in Giornata. Restituisce quante voci ha aggiunto. */
+  async function settleAll(): Promise<number> {
+    const all = (await db.tasks.where('location').equals('later').toArray()).filter(isPeriodic)
+    all.sort((a, b) => a.due.localeCompare(b.due) || a.createdAt - b.createdAt)
+    let added = 0
+    for (const p of all) added += await settle(p.id)
+    return added
+  }
+
+  /** `turn` diventa la volta in corso, al posto di un'altra, e la periodica ne riprende la scadenza. */
+  async function makeCurrent(p: Periodic, turn: Task): Promise<void> {
+    for (const o of await openTurns(p.id)) if (o.task.id !== turn.id) await leave(o.task)
+    if (turn.location !== 'day') await db.tasks.put({ ...turn, location: 'day', updatedAt: now() })
+    await db.tasks.update(p.id, { due: turn.due ?? p.due, updatedAt: now() })
+  }
+
+  /**
+   * Spunta la voce di una volta. Conta come completarla se è quella in corso, o una tolta dalla Giornata la cui scadenza è ancora da fare:
+   * allora la periodica passa alla data dopo, che restituisce. Altrimenti cambia solo quel giorno, e restituisce null.
+   */
+  async function tick(p: Periodic, turn: Task, entry: Entry): Promise<DateKey | null> {
+    const t = now()
+    const entries = await entriesOf(turn.id)
+    const counts = !entries[0].done && turn.due === p.due
+    if (counts) await makeCurrent(p, turn)
+    const later = entries.filter(e => !e.done && e.date > entry.date)
+    await db.entries.put({ ...entry, done: true, doneAt: t, updatedAt: t })
+    await db.entries.bulkPut(later.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
+    const lastDone = p.lastDone !== null && p.lastDone > entry.date ? p.lastDone : entry.date
+    if (!counts) {
+      await db.tasks.update(p.id, { lastDone, updatedAt: t })
+      return null
+    }
+    const due = nextDue(p.due, p.repeat, entry.date)
+    // Contando dal completamento, il giorno del mese voluto è quello in cui è stata fatta.
+    const repeat = p.repeat.from === 'done' ? { ...p.repeat, day: fromKey(entry.date).getDate() } : p.repeat
+    await db.tasks.update(p.id, { due, repeat, lastDone, updatedAt: t })
+    await settle(p.id)
+    return due
+  }
+
+  /** L'ultimo giorno in cui la periodica risulta fatta, dalle spunte rimaste; `before` è quello che si sapeva prima della volta toccata. */
+  async function lastDoneLeft(p: Periodic, before: DateKey | null): Promise<DateKey | null> {
+    const turns = await db.tasks.where('periodicId').equals(p.id).primaryKeys()
+    // Contano anche le giornate mandate nel Cestino dalla pulizia dell'Archivio: la volta era stata fatta.
+    const done = (await db.entries.where('taskId').anyOf(turns).toArray()).filter(e => e.done && (e.deletedAt === null || e.trashedAsDay))
+    return done.reduce((max, e) => (max === null || e.date > max ? e.date : max), before)
+  }
+
+  /**
+   * Toglie la spunta alla voce di una volta (spec §7.5). In oggi ce n'è di nuovo una da fare; in un giorno passato torna in oggi solo se
+   * la serie non è andata avanti, cioè se la scadenza della periodica è ancora quella che quella spunta aveva prodotto.
+   */
+  async function untick(p: Periodic, turn: Task, entry: Entry): Promise<void> {
+    const t = now()
+    await db.entries.put({ ...entry, done: false, doneAt: null, position: await nextOpenPosition(entry.date), updatedAt: t })
+    if (p.lastDone === entry.date) await db.tasks.update(p.id, { lastDone: await lastDoneLeft(p, turn.lastDone), updatedAt: t })
+    // Fatta anche in un giorno dopo: resta fatta.
+    if ((await entriesOf(turn.id))[0].done) return
+    if (entry.date < today() && (turn.due === null || p.due !== nextDue(turn.due, p.repeat, entry.date))) {
+      await db.tasks.put({ ...turn, location: 'past', updatedAt: t })
+      return
+    }
+    await makeCurrent((await get(p.id)) ?? p, await swapWithNewer(p, turn))
+    await settle(p.id)
+  }
+
+  /** Se dopo `turn` ne è stata fatta un'altra, da fare torna la scadenza più nuova: le due volte si scambiano scadenza e «ultima volta». */
+  async function swapWithNewer(p: Periodic, turn: Task): Promise<Task> {
+    const newer: Task[] = []
+    for (const o of await db.tasks.where('periodicId').equals(p.id).toArray()) {
+      if (alive(o) && (o.due ?? '') > (turn.due ?? '') && (await entriesOf(o.id)).some(e => e.done)) newer.push(o)
+    }
+    const newest = newer.sort((a, b) => (b.due ?? '').localeCompare(a.due ?? ''))[0]
+    if (!newest) return turn
+    const swapped = { ...turn, due: newest.due, lastDone: newest.lastDone, updatedAt: now() }
+    await db.tasks.bulkPut([swapped, { ...newest, due: turn.due, lastDone: turn.lastDone, updatedAt: now() }])
+    return swapped
+  }
+
+  /** Le righe di alcune task, delle loro volte e di tutte le loro voci. */
+  async function family(ids: string[]): Promise<{ tasks: Task[]; entries: Entry[] }> {
+    const tasks = new Map([...(await db.tasks.bulkGet(ids)).filter(t => t !== undefined), ...(await db.tasks.where('periodicId').anyOf(ids).toArray())].map(t => [t.id, t]))
+    return { tasks: [...tasks.values()], entries: await db.entries.where('taskId').anyOf([...tasks.keys()]).toArray() }
+  }
+
+  /**
+   * Esegue `run`, che tocca solo le task `ids`, le loro volte e quelle che restituisce, e prepara l'«Annulla»: rimette com'erano le righe
+   * cambiate, toglie quelle nate con l'azione, e rimette a posto la periodica, perché intanto può essere passata la mezzanotte.
+   */
+  async function tracked(ids: string[], run: () => Promise<string[] | void>): Promise<Undo> {
+    const before = await family(ids)
+    const all = [...new Set([...ids, ...((await run()) ?? [])])]
+    const after = await family(all)
+    const changed = <T extends { id: string }>(old: T[], rows: T[]): T[] => {
+      const now = new Map(rows.map(r => [r.id, JSON.stringify(r)]))
+      return old.filter(r => now.get(r.id) !== JSON.stringify(r))
+    }
+    const born = <T extends { id: string }>(old: T[], rows: T[]): string[] => {
+      const known = new Set(old.map(r => r.id))
+      return rows.filter(r => !known.has(r.id)).map(r => r.id)
+    }
+    const tasks = changed(before.tasks, after.tasks)
+    const entries = changed(before.entries, after.entries)
+    const [newTasks, newEntries] = [born(before.tasks, after.tasks), born(before.entries, after.entries)]
+    return () =>
+      db.transaction('rw', db.tasks, db.entries, async () => {
+        await db.tasks.bulkPut(tasks)
+        await db.entries.bulkPut(entries)
+        await db.entries.bulkDelete(newEntries)
+        // Con una periodica nata qui se ne vanno anche le volte arrivate dopo.
+        const gone = [...newTasks, ...(await db.tasks.where('periodicId').anyOf(newTasks).primaryKeys())]
+        await db.tasks.bulkDelete(gone)
+        await db.entries.where('taskId').anyOf(gone).delete()
+        for (const id of all) await settle(id)
+      })
+  }
+
+  return { get, of, current, bring, leave, settle, settleAll, tick, untick, tracked }
+}
