@@ -61,6 +61,17 @@ function parseTime(time: string): [number, number] {
   return [Math.min(23, Number(match[1])), Math.min(59, Number(match[2]))]
 }
 
+/** Il momento degli avvisi di un giorno, all'orario 'HH:MM' delle Impostazioni. */
+export function momentOn(day: DateKey, time: string): Date {
+  const [hours, minutes] = parseTime(time)
+  const moment = fromKey(day)
+  moment.setHours(hours, minutes, 0, 0)
+  return moment
+}
+
+/** L'orario degli avvisi se l'utente non l'ha mai cambiato. */
+export const DEFAULT_REMINDER_TIME = '09:00'
+
 /** Il titolo dell'avviso: «Scade oggi» se parte il giorno della scadenza, altrimenti «Scade domani». */
 const titleFor = (due: DateKey, when: number): PlannedReminder['title'] => (toKey(new Date(when)) === due ? 'Scade oggi' : 'Scade domani')
 
@@ -79,7 +90,6 @@ export function planReminders(tasks: ReminderTask[], reminderTime: string, now: 
   const today = todayKey(now)
   const nowMs = now.getTime()
   const soon = nowMs + REMINDER_SOON_MS
-  const [hours, minutes] = parseTime(reminderTime)
   const plan: ReminderPlan = { reminders: [], mark: [], keep: [] }
   for (const task of tasks) {
     const due = task.due
@@ -90,8 +100,7 @@ export function planReminders(tasks: ReminderTask[], reminderTime: string, now: 
       plan.keep.push(id)
       continue
     }
-    const moment = fromKey(addDays(due, -1))
-    moment.setHours(hours, minutes, 0, 0)
+    const moment = momentOn(addDays(due, -1), reminderTime)
     if (moment.getTime() > nowMs) {
       plan.reminders.push({ id, taskId: task.id, at: moment, title: 'Scade domani', body: task.title })
       if (!handled || task.remindedAt !== moment.getTime()) plan.mark.push({ taskId: task.id, due, at: moment.getTime() })

@@ -6,14 +6,11 @@
  */
 import { liveQuery } from 'dexie'
 import { onScopeDispose } from 'vue'
-import { planReminders } from '../core/reminders'
+import { DEFAULT_REMINDER_TIME, planReminders } from '../core/reminders'
 import { onAppVisible } from '../platform/appLifecycle'
 import { onReminderTapped, scheduleReminders } from '../platform/reminders'
 import { useLayers } from './layers'
 import { useRepo } from './repo'
-
-/** L'orario degli avvisi se l'utente non l'ha mai cambiato. */
-export const DEFAULT_REMINDER_TIME = '09:00'
 
 /** Collega il ricalcolo degli avvisi ai dati e al ciclo di vita dell'app; si ferma con il componente che la chiama. */
 export function useReminderSync(): void {

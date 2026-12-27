@@ -9,10 +9,10 @@ import { type BackupData, LOCAL_SETTINGS, portableSettings, SCHEMA_VERSION } fro
 import { noteLabel } from '../core/noteLabel'
 import { isEmpty, merge, type Take, type Tables } from '../core/restore'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
-import type { ReminderTask } from '../core/reminders'
+import { DEFAULT_REMINDER_TIME, momentOn, type ReminderTask } from '../core/reminders'
 import { type RepeatChoice, withDay } from '../core/repeat'
 import { planRollover } from '../core/rollover'
-import { createPeriodics } from './periodics'
+import { createPeriodics, type Fields, type Moved } from './periodics'
 import type { SessionDb } from './schema'
 
 /** Una riga del Cestino: una task, una nota, un documento (PDF, immagine, audio o video) o una giornata intera. */
@@ -220,7 +220,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         for (const taskId of new Set(entries.map(e => e.taskId))) {
           const task = await db.tasks.get(taskId)
           const left = await db.entries.where('taskId').equals(taskId).count()
-          if (alive(task) && task.location === 'day' && left === 0) await db.tasks.delete(taskId)
+          if (alive(task) && task.location !== 'later' && left === 0) await db.tasks.delete(taskId)
         }
       }
       return []
@@ -306,9 +306,54 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       return alive(task) ? task : undefined
     },
 
-    /** Cambia titolo, categoria, scadenza o «Importante» di una task. */
-    async updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'categoryId' | 'due' | 'important'>>): Promise<void> {
-      await db.tasks.update(id, { ...patch, updatedAt: now() })
+    /**
+     * Cambia titolo, categoria, scadenza, «Importante» o ripetizione di una task (`repeat`: null spegne «Periodica», mancante non la tocca).
+     * Da una periodica o dalla sua volta in corso si cambiano tutte e due; una volta già fatta o tolta cambia solo titolo e categoria.
+     * `due` va passata solo se l'utente ha toccato la data. Il risultato non è null se la task è uscita dalla Giornata.
+     */
+    async updateTask(id: string, { repeat, ...fields }: Fields & { repeat?: RepeatChoice | null }): Promise<Moved> {
+      return db.transaction('rw', db.tasks, db.entries, db.settings, async () => {
+        const task = await db.tasks.get(id)
+        if (!task) return null
+        const p = (await periodics.get(id)) ?? (await periodics.of(task))
+        if (p && p.id !== id && (await periodics.current(p.id))?.id !== id) {
+          const { title = task.title, categoryId = task.categoryId } = fields
+          await db.tasks.put({ ...task, title, categoryId, updatedAt: now() })
+          return null
+        }
+        if (p && repeat === null) {
+          const time = (await db.settings.get('reminderTime'))?.value
+          await periodics.turnOff(p, fields, due => {
+            const at = due === todayKey(clock()) ? +momentOn(due, typeof time === 'string' ? time : DEFAULT_REMINDER_TIME) : null
+            return at !== null && at <= now() ? at : null
+          })
+          return null
+        }
+        if (p) return periodics.edit(p, fields, repeat ?? undefined)
+        if (repeat) return periodics.turnOn(task, fields, repeat)
+        await db.tasks.put({ ...task, ...fields, updatedAt: now() })
+        return null
+      })
+    },
+
+    /**
+     * Che posto ha una task tra le periodiche: `periodic`, se è una periodica o la sua volta in corso, e `turn`, la volta in corso se c'è.
+     * `past`: è una volta già fatta o tolta di una periodica che c'è ancora.
+     */
+    async periodicFor(taskId: string): Promise<{ periodic: Task | null; turn: Task | null; past: boolean }> {
+      const task = await db.tasks.get(taskId)
+      const periodic = alive(task) ? ((await periodics.get(taskId)) ?? (await periodics.of(task))) : null
+      if (!periodic) return { periodic: null, turn: null, past: false }
+      const turn = (await periodics.current(periodic.id)) ?? null
+      return periodic.id === taskId || turn?.id === taskId ? { periodic, turn, past: false } : { periodic: null, turn: null, past: true }
+    },
+
+    /** «Salta questa volta»: la volta esce dalla Giornata e la periodica passa alla data dopo. Null se non c'era niente da saltare. */
+    async skipPeriodic(periodicId: string): Promise<Moved> {
+      return db.transaction('rw', db.tasks, db.entries, async () => {
+        const p = await periodics.get(periodicId)
+        return p ? periodics.skip(p) : null
+      })
     },
 
     /** Le voci di un giorno: prima le da fare, per posizione, poi le fatte, dalla spuntata più di recente. */
@@ -464,9 +509,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     async moveToLater(taskId: string, fromDate: DateKey): Promise<Undo> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
+        const p = await periodics.of(task)
+        if (p) return periodics.postpone(p, task)
         const open = await openEntriesFrom(taskId, fromDate)
         const t = now()
-        await db.tasks.put({ ...task, location: 'later', updatedAt: t })
+        // La volta di una periodica che non c'è più diventa una task di Più avanti come le altre.
+        await db.tasks.put({ ...task, location: 'later', periodicId: null, updatedAt: t })
         await db.entries.bulkPut(open.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
         return undoFor({ tasks: [task], entries: open })
       })
@@ -494,6 +542,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     async deleteTask(taskId: string, fromDate: DateKey | null): Promise<Undo> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
+        // Dalla periodica o dalla sua volta in corso si elimina la periodica; una volta già fatta si elimina da sola.
+        const p = (await periodics.get(taskId)) ?? (await periodics.of(task))
+        if (p && (p.id === taskId || (await periodics.current(p.id))?.id === taskId)) return periodics.remove(p)
         const open = fromDate === null ? [] : await openEntriesFrom(taskId, fromDate)
         const t = now()
         await db.tasks.put({ ...task, deletedAt: t, updatedAt: t })
@@ -675,8 +726,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
           await db.tasks.update(item.id, { deletedAt: null, updatedAt: t })
           const sameAction = (await db.entries.where('taskId').equals(item.id).toArray()).filter(e => e.deletedAt === item.deletedAt)
           await db.entries.bulkPut(sameAction.map(e => ({ ...e, deletedAt: null, updatedAt: t })))
+          // Una periodica, o una sua volta, si rimette a posto da sé: se la scadenza è arrivata rientra in Giornata.
+          const task = await db.tasks.get(item.id)
+          const p = (await periodics.get(item.id)) ?? (task ? await periodics.of(task) : null)
+          if (p) await periodics.settle(p.id)
           // Eliminata in un giorno passato, la task tornerebbe solo lì: torna anche in oggi, se era ancora da fare.
-          await carryToToday(item.id)
+          else await carryToToday(item.id)
         } else if (item.kind === 'note') {
           await db.notes.update(item.id, { deletedAt: null, updatedAt: t })
         } else if (item.kind === 'document') {
@@ -702,6 +757,10 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       // Avanzi: voci eliminate che il Cestino non mostra, per esempio le copie tolte da una spunta o da "Rimanda a Più avanti".
       const leftovers = (await db.entries.toArray()).filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay)
       await db.entries.bulkDelete(leftovers.map(e => e.id))
+      // Avanzi delle periodiche: le volte tolte dalla Giornata che non hanno più nessun giorno.
+      for (const t of await db.tasks.where('location').equals('past').toArray()) {
+        if (alive(t) && t.updatedAt < cutoff && (await db.entries.where('taskId').equals(t.id).count()) === 0) await db.tasks.delete(t.id)
+      }
       return { count: expired.length, fileNames }
     },
 

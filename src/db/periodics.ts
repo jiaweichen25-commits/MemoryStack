@@ -6,11 +6,16 @@
  */
 import { type DateKey, fromKey } from '../core/dates'
 import type { Entry, Repeat, Task, Undo } from '../core/model'
-import { nextDue } from '../core/repeat'
+import { currentDue, nextDue, type RepeatChoice, sameRepeat, withDay } from '../core/repeat'
 import type { SessionDb } from './schema'
 
 /** Una periodica: ha sempre una ripetizione e una scadenza. */
 export type Periodic = Task & { repeat: Repeat; due: DateKey }
+
+/** Ciò che si cambia dal pannello di una task; `due` manca se l'utente non ha toccato la data. */
+export type Fields = Partial<Pick<Task, 'title' | 'categoryId' | 'due' | 'important'>>
+/** La volta è uscita dalla Giornata: quando torna, e come annullare. */
+export type Moved = { next: DateKey; undo: Undo } | null
 
 interface Base {
   stamp(): { id: string; createdAt: number; updatedAt: number; deletedAt: null }
@@ -218,5 +223,94 @@ export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosi
       })
   }
 
-  return { get, of, current, bring, leave, settle, settleAll, tick, untick, tracked }
+  /** «Salta questa volta»: solo una scaduta o che scade oggi. La periodica passa alla data dopo come se fosse fatta oggi, senza toccare «ultima volta». */
+  async function skip(p: Periodic): Promise<Moved> {
+    const turn = await current(p.id)
+    if (!turn || p.due > today()) return null
+    const next = nextDue(p.due, p.repeat, today())
+    const undo = await tracked([p.id], async () => {
+      await leave(turn)
+      await db.tasks.put({ ...p, due: next, updatedAt: now() })
+    })
+    return { next, undo }
+  }
+
+  /** «Rimanda a Più avanti» della volta portata in anticipo: esce, e la scadenza resta. Una scaduta si salta, non si rimanda. */
+  async function postpone(p: Periodic, turn: Task): Promise<Undo> {
+    return p.due <= today() ? async () => {} : tracked([p.id], () => leave(turn))
+  }
+
+  /** Nel Cestino ci va solo la periodica; la volta in corso esce da oggi e le altre restano. */
+  const remove = (p: Periodic): Promise<Undo> =>
+    tracked([p.id], async () => {
+      const turn = await current(p.id)
+      if (turn) await leave(turn)
+      const t = now()
+      await db.tasks.put({ ...p, deletedAt: t, updatedAt: t })
+    })
+
+  /** Cambia la periodica e la volta in corso con lei (spec §7.8). Non null se la volta era scaduta e la data nuova, futura, la porta fuori dalla Giornata. */
+  async function edit(p: Periodic, fields: Fields, choice: RepeatChoice = p.repeat): Promise<Moved> {
+    const shown = currentDue(p, today()) ?? p.due
+    const due = fields.due ?? shown
+    const moves = due !== shown
+    const changed = moves || !sameRepeat(choice, p.repeat)
+    const next: Periodic = { ...p, ...fields, due: p.due, updatedAt: now(), ...(changed && { due, repeat: withDay(choice, due, { repeat: p.repeat, due: shown }) }) }
+    const turn = await current(p.id)
+    const leaves = turn !== undefined && moves && p.due <= today() && due > today()
+    const undo = await tracked([p.id], async () => {
+      await db.tasks.put(next)
+      if (turn && leaves) await leave(turn)
+      else if (turn && turn.due !== next.due) await db.tasks.put({ ...turn, due: next.due, updatedAt: now() })
+      await settle(p.id)
+    })
+    return leaves ? { next: due, undo } : null
+  }
+
+  /**
+   * Accende «Periodica» su una task (spec §7.9). Senza voci nei giorni è la riga stessa a diventare la periodica; altrimenti la task diventa
+   * una volta e la periodica è una riga nuova. Una task già fatta conta come prima volta.
+   */
+  async function turnOn(task: Task, fields: Fields, choice: RepeatChoice): Promise<Moved> {
+    const due = fields.due ?? task.due ?? today()
+    const repeat = withDay(choice, due, null)
+    const t = now()
+    const latest = (await entriesOf(task.id))[0]
+    const asPeriodic = { ...task, ...fields, due, repeat, location: 'later' as const, periodicId: null, lastDone: null, remindedDue: null, remindedAt: null, updatedAt: t }
+    if (!latest) {
+      await db.tasks.put(asPeriodic)
+      await settle(task.id)
+      return null
+    }
+    const p: Periodic = { ...asPeriodic, ...stamp() }
+    if (task.location === 'day' && latest.done) {
+      p.lastDone = latest.date
+      if (due <= latest.date) p.due = nextDue(due, repeat, latest.date)
+    }
+    const turn: Task = { ...task, ...fields, due, periodicId: p.id, lastDone: null, location: task.location === 'later' ? 'past' : task.location, updatedAt: t }
+    const leaves = turn.location === 'day' && !latest.done && due > today()
+    const undo = await tracked([task.id], async () => {
+      await db.tasks.bulkPut([p, turn])
+      if (leaves) await leave(turn)
+      await settle(p.id)
+      return [p.id]
+    })
+    return leaves ? { next: due, undo } : null
+  }
+
+  /**
+   * Spegne «Periodica»: resta la riga della periodica, come task normale, con le voci della volta in corso; la riga di quella volta si toglie.
+   * `remindedOn` dice, per una scadenza, a che ora è già arrivato il suo avviso (o null).
+   */
+  async function turnOff(p: Periodic, fields: Fields, remindedOn: (due: DateKey | null) => number | null): Promise<void> {
+    const turn = await current(p.id)
+    const task: Task = { ...p, due: currentDue(p, today()), ...fields, repeat: null, lastDone: null, location: turn ? 'day' : 'later', updatedAt: now() }
+    const at = task.important ? remindedOn(task.due) : null
+    await db.tasks.put({ ...task, remindedDue: at === null ? null : task.due, remindedAt: at })
+    if (!turn) return
+    await db.entries.where('taskId').equals(turn.id).modify({ taskId: p.id })
+    await db.tasks.delete(turn.id)
+  }
+
+  return { get, of, current, bring, settle, settleAll, tick, untick, tracked, skip, postpone, remove, edit, turnOn, turnOff }
 }
