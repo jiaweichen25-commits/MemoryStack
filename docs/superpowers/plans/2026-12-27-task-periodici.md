@@ -229,7 +229,7 @@ Testi, posti e misure: quelli del mockup. «Salta questa volta» usa `keyboard_d
 test('nuova periodica da Più avanti: interruttore, scadenza oggi, Mese; salvata → riga «Ogni mese», «In giornata», e in Giornata')
 test('«Ogni…»: 2-99, unità, esempio «Se la completi oggi, torna il 5 feb»'); test('la scadenza di una periodica non si toglie')
 test('spunta → «Fatta. Torna il …», Annulla rimette'); test('«Salta questa volta» e «Rimanda a Più avanti» secondo la scadenza')
-test('volta già fatta: pannello ridotto'); test('«Fatta l\'ultima volta: …» solo se c\'è')
+test('una task normale non ha mai «Salta questa volta»'); test('volta già fatta: pannello ridotto'); test('«Fatta l\'ultima volta: …» solo se c\'è')
 test('data futura dalla Giornata: «In Più avanti: torna …» con Annulla')
 test('notifiche negate: «Notifiche spente», l\'interruttore resta acceso; nessun dialog di «Non disturbare» senza Importante')
 test('salvare dopo mezzanotte senza toccare la data non la manda')                                        // Review Focus 5

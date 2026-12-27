@@ -37,6 +37,17 @@ export interface Category extends Stamped {
   order: number
 }
 
+/** Come si ripete una task periodica (core/repeat.ts). */
+export interface Repeat {
+  /** Ogni quanti: da 1 a 99. */
+  every: number
+  unit: 'day' | 'week' | 'month' | 'year'
+  /** Da dove si conta la volta dopo: dalla scadenza, o dal giorno in cui è fatta. */
+  from: 'due' | 'done'
+  /** Il giorno del mese voluto, da 1 a 31: la mensile del 31 torna al 31 dopo febbraio. */
+  day: number
+}
+
 /** Una task. `due` è la scadenza; `location` dice se sta nelle liste dei giorni ('day') o in "Più avanti" ('later'). */
 export interface Task extends Stamped {
   title: string

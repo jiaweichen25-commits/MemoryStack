@@ -5,6 +5,7 @@ Funzioni in TypeScript che non usano né Vue né Capacitor né il database. Rice
 | File | Cosa contiene |
 |---|---|
 | `dates.ts` | Le date come chiavi `'YYYY-MM-DD'` del giorno locale (mai in UTC), i conti sui giorni (anche con l'ora legale) e tutte le etichette in italiano: tab, titoli, scadenze ("Scade oggi", "Entro lun 14"), riporto ("Da ieri"), ultimo backup, date di note e archivio, momento di un import. |
+| `repeat.ts` | Le date delle task periodiche: la data dopo (dalla scadenza o da quando è fatta), la scadenza da mostrare, le prossime per gli avvisi, il giorno del mese che non scivola a fine mese, e come si legge la ripetizione. |
 | `audio.ts` | I conti sugli audio: durate scritte e a parole, velocità (giro, limiti e passi), punto calcolato tra due eventi del lettore, regole di «Riascolta piano», playlist di un audio (la sua categoria), estensione e nome di partenza del file copiato, e l'errore di un file che non si può suonare. |
 | `folderIndex.ts` | L'indice della cartella di backup: i dati, dove sta ogni file, e i riservati divisi dal resto per essere cifrati. |
 | `folderPlan.ts` | Il piano del backup nella cartella: i nomi dei file, cosa c'è già, cosa copiare, rinominare e togliere, i conti e le scritte. |

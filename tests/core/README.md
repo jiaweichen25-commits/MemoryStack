@@ -5,6 +5,7 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | File | Cosa controlla |
 |---|---|
 | `dates.test.ts` | Etichette in italiano, scadenze e i loro toni, riporto, backup, date di note e archivio, e i conti dei giorni con l'ora legale. |
+| `repeat.test.ts` | Le date delle task periodiche: la tabella della spec, fine mese e 29 febbraio, ogni N, ora legale, le prossime scadenze. |
 | `reminders.test.ts` | Gli avvisi delle task importanti: il giorno prima all'orario, «subito» una volta sola, niente per le task fatte o scadute, avvisi passati da non cancellare, id stabili. |
 | `rollover.test.ts` | Quali task passano a oggi: solo le non fatte, nell'ordine, senza doppioni, senza quelle spostate o eliminate. |
 | `later.test.ts` | I gruppi di Più avanti e l'ordine dentro ogni gruppo. |

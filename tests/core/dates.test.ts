@@ -81,3 +81,15 @@ test('data di un backup: 9 dicembre 2026', () => {
   // la data che compare nella conferma prima di importare un backup
   expect(d.fullDate(+new Date(2026, 11, 9, 18, 30))).toBe('9 dicembre 2026')
 })
+
+test('oltre sei mesi una data porta l\'anno, prima e dopo oggi', () => {
+  expect(d.shortDate('2027-06-10', T)).toBe('10 giu') // tra 183 giorni
+  expect(d.shortDate('2027-06-11', T)).toBe('11 giu 2027')
+  expect(d.dueInfo('2027-12-08', T)?.text).toBe('Entro 8 dic 2027')
+  expect(d.shortDate('2026-06-08', T)).toBe('8 giu 2026')
+})
+
+test('quando torna una periodica, e quando è stata fatta', () => {
+  expect(['2026-12-09', '2026-12-10', '2026-12-15', '2026-12-16', '2027-12-08'].map(k => d.returnLabel(k, T))).toEqual(['oggi', 'domani', 'mar 15', 'il 16 dic', "l'8 dic 2027"])
+  expect(['2026-12-09', '2026-12-08', '2026-12-07', '2026-11-05'].map(k => d.lastDoneLabel(k, T))).toEqual(['oggi', 'ieri', 'lun 7', '5 nov'])
+})
