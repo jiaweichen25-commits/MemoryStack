@@ -171,7 +171,7 @@ async function replaceData(data: BackupData): Promise<void> {
         <h2 class="subhead">Avvisi</h2>
         <label class="set-row" @click="pickTime">
           <span class="ms" aria-hidden="true">schedule</span>
-          <span class="set-text">Orario degli avvisi<small>Il giorno prima della scadenza delle task importanti</small></span>
+          <span class="set-text">Orario degli avvisi<small>Il giorno prima per le importanti, il giorno stesso per le periodiche</small></span>
           <input ref="timeInput" class="time" type="time" aria-label="Orario degli avvisi" :value="reminderTime" required @change="saveTime" />
         </label>
         <button class="set-row" @click="openDndSettings()">

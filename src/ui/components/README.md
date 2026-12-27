@@ -10,7 +10,7 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini, Audio e Video (il gruppo dei media, tra due divisori), Esporta, Backup (con la data dell'ultimo e cosa manca) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
-| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, categoria, scadenza, riporto). |
+| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, ogni quanto si ripete, categoria, scadenza, riporto). |
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
 | `MediaList.vue` | L'elenco comune di «Leggere», «Immagini», «Audio» e «Video»: chip delle categorie della sezione, righe (con uno spazio a sinistra per l'anteprima, uno in testa per lo stato, e le pagine o la durata), avanzamento dell'import, stati vuoti, «File mancante» e «+». Ciò che è riservato ha lo scudo e il suo chip, e si apre o si modifica solo dopo impronta o PIN. |
 | `MediaThumb.vue` | L'anteprima quadrata di un'immagine o di un video (56 punti), nell'elenco e nel pannello; un'icona se manca, lo scudo nell'elenco se è riservata. |
@@ -21,9 +21,10 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `Fab.vue` | Il pulsante tondo "+" in basso a destra. |
 | `Snackbar.vue` | Il messaggio in basso con "Annulla". |
 | `BottomSheet.vue` | Il contenitore dei pannelli che salgono dal basso. |
-| `TaskSheet.vue` | Il pannello per creare o modificare una task, con l'interruttore «Importante» (permesso delle notifiche e, una volta, il dialog di «Non disturbare»), Rimanda, Porta in oggi ed Elimina. |
+| `TaskSheet.vue` | Il pannello per creare o modificare una task, con gli interruttori «Periodica» e «Importante» (permesso delle notifiche e, una volta, il dialog di «Non disturbare»), Rimanda, Porta in oggi ed Elimina; per una periodica anche Salta questa volta ed Elimina la periodica. |
 | `CategoryChips.vue` | Le chip della categoria nei pannelli della task, della nota e del documento: un tocco sceglie, la pressione lunga modifica o elimina, "Nuova" crea. |
-| `DueChips.vue` | Le chip della scadenza: Domani, il prossimo lunedì, Scegli data. |
+| `DueChips.vue` | Le chip della scadenza: Oggi, Domani, il prossimo lunedì, Scegli data. |
+| `RepeatFields.vue` | La ripetizione di una task periodica: ogni giorno, settimana, mese, anno o «Ogni…», da quando si conta la volta dopo, e l'esempio. |
 | `DatePickerDialog.vue` | Il calendario per scegliere la scadenza (settimana da lunedì, giorni passati disattivati). |
 | `NoteSheet.vue` | Il pannello per scrivere, modificare o eliminare una nota: titolo, testo, categoria delle note e «Riservata» (schermo protetto mentre è aperta; dal filtro «Riservata» una nota nuova parte già riservata). |
 | `ReservedSwitch.vue` | L'interruttore «Riservata» dei pannelli: si accende solo se il telefono ha un blocco schermo, altrimenti dice perché. |

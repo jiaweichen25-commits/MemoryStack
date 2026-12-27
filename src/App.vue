@@ -61,12 +61,12 @@ const question = computed(() => confirm.question.value)
 
 // Oggi, aggiornato a mezzanotte. Nel template è anche la :key di DayScreen: al cambio di giorno la giornata riparte da zero.
 const today = useDayClock()
-// Gli avvisi delle task importanti si ricalcolano da soli quando cambiano le task o l'orario, e al ritorno in primo piano.
+// Gli avvisi delle task importanti e periodiche si ricalcolano da soli quando cambiano le task o l'orario, e al ritorno in primo piano.
 useReminderSync()
 // L'audio caricato: i punti raggiunti tornano nelle schede, e se suonava già si ritrova.
 usePlayerSync()
-// Per il menù: il pallino delle scadenze vicine in "Più avanti" e la scritta dell'ultimo backup.
-const laterDues = useLiveQuery(async () => (await repo.laterTasks()).map(t => t.due), [] as Array<string | null>)
+// Per il menù: il pallino delle scadenze vicine in "Più avanti" (non le periodiche: una quotidiana lo terrebbe sempre acceso) e la scritta dell'ultimo backup.
+const laterDues = useLiveQuery(async () => (await repo.laterTasks()).filter(t => !t.repeat).map(t => t.due), [] as Array<string | null>)
 // undefined finché il database non risponde: intanto la scritta resta vuota, invece di un "Nessun backup ancora" provvisorio.
 const lastBackupAt = useLiveQuery(() => repo.getSetting<number | null>('lastBackupAt', null), undefined as number | null | undefined)
 const soon = computed(() => laterDues.value.some(due => isSoon(due, today.value)))

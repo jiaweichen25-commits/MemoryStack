@@ -1,6 +1,7 @@
 <!--
   Schermata Più avanti: le task a lungo termine, divise per categoria, con la scadenza più vicina in alto e quelle senza scadenza in fondo.
   Si apre dal menù laterale, voce "Più avanti".
+  Le periodiche restano qui anche quando sono in Giornata: allora al posto di "In oggi" c'è la scritta "In giornata".
   "In oggi" porta una task nella giornata di oggi, un tocco sulla riga la modifica e il FAB ne crea una nuova qui.
 -->
 <script setup lang="ts">
@@ -8,6 +9,7 @@ import { computed, shallowRef, useTemplateRef } from 'vue'
 import { type DateKey, dueInfo } from '../../core/dates'
 import { groupLater } from '../../core/later'
 import type { Category, Task } from '../../core/model'
+import { currentDue, repeatLabel } from '../../core/repeat'
 import CategoryMark from '../components/CategoryMark.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Fab from '../components/Fab.vue'
@@ -29,15 +31,16 @@ const layers = useLayers()
 const snackbar = useSnackbar()
 const sheet = useTaskSheet()
 
-// Le task di Più avanti e le categorie, lette insieme; null finché il database non risponde (intanto niente stato vuoto).
+// Le task di Più avanti, le periodiche già in Giornata e le categorie, lette insieme; null finché il database non risponde (intanto niente stato vuoto).
 const data = useLiveQuery(
-  async () => ({ tasks: await repo.laterTasks(), categories: await repo.categories('task') }),
-  null as { tasks: Task[]; categories: Category[] } | null,
+  async () => ({ tasks: await repo.laterTasks(), inDay: await repo.periodicsInDay(), categories: await repo.categories('task') }),
+  null as { tasks: Task[]; inDay: Set<string>; categories: Category[] } | null,
 )
 /** Gruppi pronti da disegnare: la categoria (per il segno nell'intestazione; nessuna per "Senza categoria") e, per ogni riga, il testo e il tono della scadenza. */
 const groups = computed(() =>
   data.value
-    ? groupLater(data.value.tasks, data.value.categories).map(g => ({
+    ? // Una periodica si ordina e si legge con la scadenza di adesso.
+      groupLater(data.value.tasks.map(t => ({ ...t, due: currentDue(t, today) })), data.value.categories).map(g => ({
         // 'none' è il gruppo finale "Senza categoria".
         key: g.category?.id ?? 'none',
         label: g.label,
@@ -46,7 +49,7 @@ const groups = computed(() =>
         rows: g.tasks.map(task => {
           const due = dueInfo(task.due, today)
           // Il tono diventa una classe CSS solo se è 'warn' (entro 2 giorni) o 'late' (scaduta).
-          return { task, due, tone: due && due.tone !== 'normal' ? due.tone : undefined }
+          return { task, due, tone: due && due.tone !== 'normal' ? due.tone : undefined, inDay: data.value?.inDay.has(task.id) ?? false }
         }),
       }))
     : null,
@@ -86,7 +89,7 @@ function add(): void {
           <template v-for="g in groups" :key="g.key">
             <h2 class="subhead"><CategoryMark v-if="g.category" :shape="g.category.shape" :color-index="g.category.colorIndex" />{{ g.label }}<span class="count">{{ g.count }}</span></h2>
             <ul class="list">
-              <li v-for="{ task, due, tone } in g.rows" :key="task.id" class="row later-row" :data-id="task.id">
+              <li v-for="{ task, due, tone, inDay } in g.rows" :key="task.id" class="row later-row" :data-id="task.id">
                 <button class="row-main" @click="edit(task)">
                   <span class="headline"><span>{{ task.title }}</span></span>
                   <span class="supporting">
@@ -94,11 +97,16 @@ function add(): void {
                       <span class="meta important"><span class="ms" aria-hidden="true">notification_important</span>Importante</span>
                       <span aria-hidden="true">·</span>
                     </template>
+                    <template v-if="task.repeat">
+                      <span class="meta"><span class="ms" aria-hidden="true">repeat</span>{{ repeatLabel(task.repeat) }}</span>
+                      <span aria-hidden="true">·</span>
+                    </template>
                     <span v-if="due" class="meta" :class="tone"><span class="ms" aria-hidden="true">{{ due.icon }}</span>{{ due.text }}</span>
                     <span v-else class="meta">Senza scadenza</span>
                   </span>
                 </button>
-                <button class="btn tonal" :aria-label="`Porta in oggi: ${task.title}`" @click="bring(task)">In oggi</button>
+                <span v-if="inDay" class="in-day">In giornata</span>
+                <button v-else class="btn tonal" :aria-label="`Porta in oggi: ${task.title}`" @click="bring(task)">In oggi</button>
               </li>
             </ul>
           </template>
