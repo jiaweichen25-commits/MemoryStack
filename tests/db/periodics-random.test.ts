@@ -1,11 +1,12 @@
 /**
  * Le periodiche sotto sequenze casuali di azioni e giorni (spec task periodici §10). Dopo ogni passo valgono sempre le stesse regole
  * (`faults`): mai due volte in corso, mai una scaduta che non è in oggi, mai due scadenze diverse, mai voci sulla riga della periodica.
+ * In più, spuntare e togliere la spunta rimette la scadenza di prima, e «Annulla» toccato subito rimette le righe identiche.
  */
 import { addDays, type DateKey } from '../../src/core/dates'
 import type { Undo } from '../../src/core/model'
 import type { RepeatChoice } from '../../src/core/repeat'
-import { DAILY, faults, MONTHLY, WEEKLY, world } from './periodicHelpers'
+import { DAILY, faults, MONTHLY, photo, WEEKLY, world } from './periodicHelpers'
 
 const REPEATS: RepeatChoice[] = [DAILY, WEEKLY, MONTHLY, { every: 2, unit: 'day', from: 'done' }]
 
@@ -25,6 +26,20 @@ test.each([7, 11, 99, 1234, 555])('seme %i', async start => {
     const later = pick((await w.repo.laterTasks()).filter(t => t.repeat))
     const kind = rnd(12)
     let step = ''
+    // L'ora cammina, come nella realtà: dice quale di due spunte dello stesso giorno è l'ultima.
+    w.clock(today, `${10 + Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')}`)
+    if (entry?.periodic && !entry.done) {
+      const due = async () => (await w.repo.getTask(entry.periodic!.id))?.due
+      const [before, rows] = [await due(), await photo(w.db)]
+      const untick = await w.repo.setDone(entry.id, true)
+      if (rnd(2)) {
+        await untick()
+        expect(await photo(w.db), steps.slice(-8).join(' | ')).toEqual(rows)
+      } else {
+        await w.repo.setDone(entry.id, false)
+        expect(await due(), steps.slice(-8).join(' | ')).toBe(before)
+      }
+    }
     if (kind < 2) {
       today = addDays(today, 1 + rnd(3))
       await w.go(today)

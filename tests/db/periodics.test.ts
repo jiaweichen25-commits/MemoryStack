@@ -199,6 +199,46 @@ describe('togliere la spunta', () => {
     expect(await faults(w.db, '2027-01-05')).toEqual([])
   })
 
+  test('fatta in anticipo giorni prima: togliere la spunta di oggi non riprende quella scadenza', async () => {
+    const w = await world()
+    const task = await w.make({ due: '2027-01-15', repeat: { every: 3, unit: 'day', from: 'done' } })
+    await w.repo.bringToday(task.id)
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    await w.go('2027-01-08')
+    const entry = await entryOf(w.repo, '2027-01-08')
+    await w.repo.setDone(entry.id, true)
+    await w.repo.setDone(entry.id, false)
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-08', lastDone: '2027-01-05' })
+    expect((await entryOf(w.repo, '2027-01-05')).task.due).toBe('2027-01-15')
+  })
+
+  test('data riportata indietro a mano dopo averla fatta in anticipo: togliere la spunta non la cambia', async () => {
+    const w = await world('2027-01-04')
+    const task = await w.make({ due: '2027-01-20' })
+    await w.repo.bringToday(task.id)
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-04')).id, true)
+    await w.repo.updateTask(task.id, { due: '2027-01-05' })
+    await w.go('2027-01-05')
+    const entry = await entryOf(w.repo, '2027-01-05')
+    await w.repo.setDone(entry.id, true)
+    await w.repo.setDone(entry.id, false)
+    expect((await p(w, task.id)).due).toBe('2027-01-05')
+  })
+
+  test('due volte fatte nello stesso giorno contando dal completamento: torna da fare l\'ultima fatta', async () => {
+    const w = await world()
+    const task = await w.make({ due: '2027-01-15', repeat: { every: 3, unit: 'day', from: 'done' } })
+    await w.repo.bringToday(task.id)
+    const first = await entryOf(w.repo, '2027-01-05')
+    await w.repo.setDone(first.id, true)
+    await w.repo.bringToday(task.id)
+    w.clock('2027-01-05', '11:00')
+    await w.repo.setDone((await w.repo.dayEntries('2027-01-05')).find(e => !e.done)!.id, true)
+    await w.repo.setDone(first.id, false)
+    expect((await p(w, task.id)).due).toBe('2027-01-08')
+    expect(await faults(w.db, '2027-01-05')).toEqual([])
+  })
+
   test('la stessa volta fatta anche il giorno dopo resta fatta', async () => {
     const w = await world()
     const task = await w.make()
@@ -211,6 +251,28 @@ describe('togliere la spunta', () => {
     expect(await day(w.repo, '2027-01-06')).toEqual(['☑ Palestra'])
     expect(await p(w, task.id)).toMatchObject({ due: '2027-02-05', lastDone: '2027-01-06' })
   })
+})
+
+test('con lo storico lungo resta aperta una riga sola: le volte fatte non si rileggono a ogni tocco', async () => {
+  const w = await world()
+  await w.make({ repeat: DAILY })
+  for (let d = 5; d <= 12; d++) {
+    const date = `2027-01-${String(d).padStart(2, '0')}`
+    await w.go(date)
+    await w.repo.setDone((await entryOf(w.repo, date)).id, true)
+  }
+  const turns = async () => (await w.db.tasks.toArray()).filter(t => t.periodicId !== null)
+  expect((await turns()).map(t => t.location)).toEqual(Array(8).fill('past'))
+  // tolta la spunta, quella torna in Giornata, e la riga sa di essere periodica
+  await w.repo.setDone((await entryOf(w.repo, '2027-01-12')).id, false)
+  expect((await turns()).filter(t => t.location === 'day')).toHaveLength(1)
+  expect((await entryOf(w.repo, '2027-01-12')).periodic?.title).toBe('Palestra')
+  expect((await entryOf(w.repo, '2027-01-11')).periodic).toBeNull()
+  // una task già fatta su cui si accende «Periodica» è subito storico
+  const task = await w.repo.addTask({ title: 'Bolletta', categoryId: null, due: null, important: false }, { day: '2027-01-12' })
+  await w.repo.setDone((await entryOf(w.repo, '2027-01-12', 'Bolletta')).id, true)
+  await w.repo.updateTask(task.id, { due: '2027-01-12', repeat: DAILY })
+  expect((await w.db.tasks.get(task.id))?.location).toBe('past')
 })
 
 test('se la periodica non c\'è più, una volta senza spunta torna da fare come una task normale', async () => {

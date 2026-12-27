@@ -110,7 +110,7 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 | in un **giorno passato**, e la serie è già andata avanti (fatta, saltata o cambiata dopo) | è «non fatta» in quel giorno, e basta: niente torna in oggi, la scadenza non cambia |
 
 - «La serie non è andata avanti» vuol dire: la scadenza della periodica è ancora quella che quella spunta aveva prodotto.
-- **Due volte fatte nello stesso giorno** (quella scaduta e quella dopo, portata in anticipo): qualunque spunta si tolga in oggi, da fare torna la scadenza **più nuova**. Le due volte si scambiano scadenza e «ultima volta».
+- **Due volte fatte nello stesso giorno** (quella scaduta e quella dopo, portata in anticipo): qualunque spunta si tolga in oggi, da fare torna **l'ultima fatta**. Le due volte si scambiano scadenza e «ultima volta».
 - Se la stessa volta risulta fatta anche in un giorno dopo, resta fatta: cambia solo il giorno toccato.
 - «Fatta l'ultima volta» si ricalcola sempre dalle spunte rimaste.
 - Una volta che torna in corso prende titolo, categoria e «Importante» di adesso dalla periodica.

@@ -51,7 +51,7 @@ export interface Repeat {
 /**
  * Una task. `due` è la scadenza; `location` dice se sta nelle liste dei giorni ('day') o in "Più avanti" ('later').
  * Una task periodica è una riga di "Più avanti" con `repeat`; ogni sua comparsa in Giornata (una «volta») è un'altra task, legata da
- * `periodicId`. Una volta che non è più da fare (saltata, rimandata, sostituita) ha `location` 'past': restano solo i suoi giorni passati.
+ * `periodicId`. Una volta che non è più da fare (fatta, saltata, rimandata, sostituita) ha `location` 'past': restano solo i suoi giorni.
  */
 export interface Task extends Stamped {
   title: string
@@ -181,7 +181,7 @@ export interface Setting {
 
 /**
  * Una voce del giorno pronta da mostrare, con la sua task e la categoria. `carriedForward`: la task ha una voce anche in un giorno successivo.
- * `periodic`: la periodica di cui la task è la volta in corso; null per ogni altra task, e per una volta già fatta o tolta.
+ * `periodic`: la periodica di cui la task è la volta in corso; null per ogni altra task, per una volta già fatta o tolta, e per una riga fatta.
  */
 export type EntryView = Entry & { task: Task; category: Category | null; carriedForward: boolean; periodic: Task | null }
 

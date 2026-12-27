@@ -106,6 +106,18 @@ describe('«Periodica» accesa o spenta da una parte sola', () => {
     expect(merge(on, plain, take, NOW)).toEqual(on)
   })
 
+  test.each(TAKES)('accesa solo nell\'app, e poi fatta: la spunta resta (%s)', take => {
+    const app = tables([P({ due: '2027-02-05', lastDone: '2027-01-06' }), V({ location: 'past' })], [E('v', 5), E('v', 6, done)])
+    expect(merge(app, plain, take, NOW)).toEqual(app)
+  })
+
+  test.each(TAKES)('fatta e poi eliminata nell\'app: il giorno resta fatto e niente torna da fare (%s)', take => {
+    const app = tables([P({ due: '2027-02-05', lastDone: '2027-01-06', deletedAt: 5 }), V({ location: 'past' })], [E('v', 5), E('v', 6, done)])
+    const out = merge(app, on, take, NOW)
+    expect(days(out, 'v')).toEqual(['5☐', '6☑'])
+    expect(row(out, 'v')?.location).toBe('past')
+  })
+
   // spenta: resta la riga della periodica, con le voci della volta
   const off = tables([P({ location: 'day', repeat: null })], [E('v', 5, { taskId: 'p' }), E('v', 6, { taskId: 'p' })])
 

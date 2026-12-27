@@ -65,6 +65,10 @@ export function mergePeriodics(app: Rows, backup: Rows, merged: Rows, take: 'app
   // 1. Le righe che ci sono da tutte e due le parti.
   /** Le volte il cui avanzamento si unisce: fatta da una parte vuol dire fatta. */
   const joined = new Set<string>()
+  /** Le task che nell'app sono volte e nel backup no: restano dell'app, voci comprese. */
+  const kept = new Set<string>()
+  /** Le volte di una periodica che nell'app è nel Cestino o cancellata: non tornano da fare, e ciò che è fatto da una parte resta fatto. */
+  const history = new Set<string>()
   for (const a of app.tasks) {
     const b = theirs.get(a.id)
     const row = tasks.get(a.id)
@@ -80,7 +84,11 @@ export function mergePeriodics(app: Rows, backup: Rows, merged: Rows, take: 'app
       tasks.set(a.id, { ...row, periodicId: b.periodicId, due: b.due, location: b.location, lastDone: b.lastDone })
     } else if (a.periodicId === null || a.periodicId !== b.periodicId) {
       // Periodica solo nell'app: la sua periodica è lì, e resta tutto com'è.
+      kept.add(a.id)
       tasks.set(a.id, a)
+    } else if (!mine.has(a.periodicId) || !alive(mine.get(a.periodicId)!)) {
+      history.add(a.id)
+      tasks.set(a.id, { ...row, due: a.due })
     } else if (advances(a.periodicId)) {
       joined.add(a.id)
       tasks.set(a.id, { ...row, due: latest(a.due, b.due) })
@@ -96,8 +104,14 @@ export function mergePeriodics(app: Rows, backup: Rows, merged: Rows, take: 'app
   /** Le volte che dall'unione hanno preso una spunta o una voce. */
   const touched = new Set<string>()
   for (const e of [...entries.values()]) {
-    if (!joined.has(e.taskId) || !alive(e)) continue
+    if (!alive(e)) continue
     const a = myEntries.get(e.id)
+    if (kept.has(e.taskId) || history.has(e.taskId)) {
+      if (!a) touched.add(e.taskId)
+      else if (kept.has(e.taskId) || a.done) entries.set(e.id, a)
+      continue
+    }
+    if (!joined.has(e.taskId)) continue
     const b = theirDays.get(`${e.taskId} ${e.date}`) ?? theirEntries.get(e.id)
     if (!a) touched.add(e.taskId)
     else if (a.done || !b?.done || !alive(b)) entries.set(e.id, a)

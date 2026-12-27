@@ -364,12 +364,12 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       // Le task che hanno una voce anche in un giorno dopo: nei giorni passati la riga mostra "Riportata".
       const laterDays = (await db.entries.where('date').above(date).toArray()).filter(alive)
       const carried = new Set(laterDays.map(e => e.taskId))
-      // Le volte in corso, con la loro periodica.
+      // Le volte in corso, con la loro periodica: si cercano solo tra le righe da fare, perché quelle fatte non la mostrano.
       const turns = new Map<string, Task>()
-      for (const id of new Set([...tasks.values()].map(t => t.periodicId))) {
-        const periodic = await periodics.get(id)
-        const turn = periodic && (await periodics.current(periodic.id))
-        if (turn) turns.set(turn.id, periodic)
+      for (const id of new Set(entries.filter(e => !e.done).map(e => e.taskId))) {
+        const task = tasks.get(id)
+        const periodic = task && (await periodics.of(task))
+        if (periodic && (await periodics.isOpen(task))) turns.set(id, periodic)
       }
       const views: EntryView[] = entries.flatMap(e => {
         const task = tasks.get(e.taskId)
@@ -466,7 +466,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const periodic = alive(task) ? await periodics.of(task) : null
         if (alive(task) && periodic) {
           let next: DateKey | null = null
-          const undo = await periodics.tracked([periodic.id], async () => {
+          const undo = await periodics.tracked([periodic.id, task.id], async () => {
             if (done) next = await periodics.tick(periodic, task, entry)
             else await periodics.untick(periodic, task, entry)
           })
@@ -757,12 +757,13 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       const fileNames: string[] = []
       for (const item of expired) fileNames.push(...(await deleteForever(item)))
       // Avanzi: voci eliminate che il Cestino non mostra, per esempio le copie tolte da una spunta o da "Rimanda a Più avanti".
-      const leftovers = (await db.entries.toArray()).filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay)
-      await db.entries.bulkDelete(leftovers.map(e => e.id))
-      // Avanzi delle periodiche: le volte tolte dalla Giornata che non hanno più nessun giorno.
-      for (const t of await db.tasks.where('location').equals('past').toArray()) {
-        if (alive(t) && t.updatedAt < cutoff && (await db.entries.where('taskId').equals(t.id).count()) === 0) await db.tasks.delete(t.id)
-      }
+      const entries = await db.entries.toArray()
+      const leftovers = new Set(entries.filter(e => e.deletedAt !== null && e.deletedAt < cutoff && !e.trashedAsDay).map(e => e.id))
+      await db.entries.bulkDelete([...leftovers])
+      // Avanzi delle periodiche: le volte fatte o tolte dalla Giornata che non hanno più nessun giorno.
+      const used = new Set(entries.filter(e => !leftovers.has(e.id)).map(e => e.taskId))
+      const empty = (await db.tasks.where('location').equals('past').toArray()).filter(t => alive(t) && t.updatedAt < cutoff && !used.has(t.id))
+      await db.tasks.bulkDelete(empty.map(t => t.id))
       return { count: expired.length, fileNames }
     },
 
