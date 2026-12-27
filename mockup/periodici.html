@@ -623,7 +623,7 @@ function openSheet(o) {
   $('#fullFields').hidden = part; $('#partHint').hidden = !part;
   const act = (a, i, l, c = '') => `<button class="act ${c}" data-act="${a}"><span class="ms" aria-hidden="true">${i}</span>${l}</button>`;
   $('#sheetActs').innerHTML = !t ? '' : part ? act('delete', 'delete', 'Elimina', 'danger')
-    : p ? (openTurn(p.id) ? (p.due <= TODAY ? act('skip', 'skip_next', 'Salta questa volta') : act('back', 'update', 'Rimanda a Più avanti')) : act('today', 'task_alt', 'Porta in oggi')) + act('deleteAll', 'delete', 'Elimina la periodica', 'danger')
+    : p ? (openTurn(p.id) ? (p.due <= TODAY ? act('skip', 'keyboard_double_arrow_right', 'Salta questa volta') : act('back', 'update', 'Rimanda a Più avanti')) : act('today', 'task_alt', 'Porta in oggi')) + act('deleteAll', 'delete', 'Elimina la periodica', 'danger')
     : (o.later ? act('today', 'task_alt', 'Porta in oggi') : act('later', 'update', 'Rimanda a Più avanti')) + act('delete', 'delete', 'Elimina', 'danger');
   renderSheet(); $('#sheet').scrollTop = 0; openLayer('#sheet');
 }

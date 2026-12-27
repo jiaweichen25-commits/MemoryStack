@@ -1,7 +1,7 @@
 # MemoryStack — Task periodici
 
 - Data: 2026-12-27
-- Stato: **da approvare** insieme al mockup `mockup/periodici.html`
+- Stato: **approvata** dall'utente il 2026-12-27, insieme al mockup `mockup/periodici.html`
 - Parte da: `main` a `92fbb89` (1.1 completa). Estende le spec precedenti; dove non concordano, vale questo documento.
 - Legenda: **[utente]** = deciso dall'utente · **[proposta]** = proposta, da approvare · **[builder]** = scelta tecnica
 
@@ -118,7 +118,7 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 ### 7.6 Toglierla dalla Giornata
 
 Dal pannello della volta in corso, al posto di «Rimanda a Più avanti»: [proposta]
-- **È scaduta o scade oggi → «Salta questa volta».** Esce dalla Giornata e la periodica passa alla data dopo, come se l'avessi fatta oggi, ma «Fatta l'ultima volta» non cambia. Snackbar «Saltata. Torna il 5 feb» con «Annulla».
+- **È scaduta o scade oggi → «Salta questa volta»**, con la doppia freccia avanti (`keyboard_double_arrow_right`) [utente]**.** Esce dalla Giornata e la periodica passa alla data dopo, come se l'avessi fatta oggi, ma «Fatta l'ultima volta» non cambia. Snackbar «Saltata. Torna il 5 feb» con «Annulla».
 - **L'avevi portata tu in anticipo → «Rimanda a Più avanti».** Esce dalla Giornata e la scadenza resta: tornerà quel giorno.
 - **«Elimina la periodica»** la manda nel Cestino, come da Più avanti, con la volta di oggi. Snackbar «Periodica eliminata» con «Annulla».
 
