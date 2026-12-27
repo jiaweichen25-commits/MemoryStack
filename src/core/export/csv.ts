@@ -18,10 +18,10 @@ const cell = (raw: string) => {
   return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }
 
-/** Separato da punto e virgola, UTF-8 con BOM e righe CRLF, così Excel in italiano lo apre come tabella. `_today` per ora non serve. */
-export function toCsv(data: BackupData, _today: DateKey): string {
+/** Separato da punto e virgola, UTF-8 con BOM e righe CRLF, così Excel in italiano lo apre come tabella. `today` serve alle scadenze delle periodiche. */
+export function toCsv(data: BackupData, today: DateKey): string {
   // Le task di "Più avanti" vanno in fondo, con "Più avanti" al posto del giorno.
-  const rows = [HEADER, ...dayRows(data), ...laterRows(data).map(([task, category, due]) => ['Più avanti', task, category, due, 'da fare'])]
+  const rows = [HEADER, ...dayRows(data, today), ...laterRows(data, today).map(([task, category, due]) => ['Più avanti', task, category, due, 'da fare'])]
   // La stringa tra apici contiene solo il BOM (U+FEFF), un carattere invisibile: dice a Excel che il file è in UTF-8.
   return '﻿' + rows.map(r => r.map(cell).join(';') + '\r\n').join('')
 }

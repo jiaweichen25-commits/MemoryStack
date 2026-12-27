@@ -47,8 +47,8 @@ export async function buildPdf(data: BackupData, today: DateKey): Promise<Blob> 
     y = ((doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 28
   }
 
-  section('Giornate', ['Giorno', 'Task', 'Categoria', 'Scadenza', 'Stato'], dayRows(data))
-  section('Più avanti', ['Task', 'Categoria', 'Scadenza'], laterRows(data))
+  section('Giornate', ['Giorno', 'Task', 'Categoria', 'Scadenza', 'Stato'], dayRows(data, today))
+  section('Più avanti', ['Task', 'Categoria', 'Scadenza'], laterRows(data, today))
   section('Note', ['Data', 'Titolo', 'Categoria', 'Nota'], noteRows(data))
   return doc.output('blob')
 }

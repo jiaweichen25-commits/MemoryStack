@@ -11,6 +11,7 @@ Funzioni in TypeScript che non usano né Vue né Capacitor né il database. Rice
 | `folderPlan.ts` | Il piano del backup nella cartella: i nomi dei file, cosa c'è già, cosa copiare, rinominare e togliere, i conti e le scritte. |
 | `noteLabel.ts` | Come si chiama una nota dove non se ne mostra il testo: Cestino e ripristino. |
 | `restore.ts` | Unire un backup ai dati che ci sono: cosa manca, cosa è diverso, e niente dell'app che sparisce. |
+| `restorePeriodics.ts` | Le task periodiche nell'unione di un backup: vince il lato andato più avanti, una volta fatta resta fatta, e alla fine c'è al massimo una volta in corso. La chiama `restore.ts`. |
 | `restoreText.ts` | Le frasi del ripristino: cosa manca, cosa è diverso, com'è andata. |
 | `video.ts` | I conti sui video: se è largo, il fotogramma dell'anteprima, il punto da cui si riparte, lo spazio che serve all'import e come si scrive, nomi di partenza, estensione, e l'errore di un file che non si può riprodurre. |
 | `imageFile.ts` | I conti sulle immagini: il formato dai primi byte, il ritaglio quadrato dell'anteprima, il tetto di 100 megapixel, e nomi e frase finale dell'import, con le regole di `importText.ts`. |

@@ -104,3 +104,18 @@ test('contenuti riservati nel backup: anche un file solo, anche nel Cestino', ()
   expect(hasReserved(backupWith({ documents: [docRow(), imageRow({ reserved: true })] }))).toBe(true)
   expect(hasReserved(backupWith({ documents: [docRow({ reserved: true, deletedAt: 3 })] }))).toBe(true)
 })
+
+test('CSV: la periodica e la volta in corso hanno la scadenza che si legge nell\'app, una volta fatta la sua', () => {
+  const periodic = task('p', 'Palestra', { location: 'later', due: '2027-01-05', repeat: { every: 1, unit: 'week', from: 'due', day: 5 } })
+  const data = {
+    ...withTitle('x'),
+    tasks: [periodic, task('v', 'Palestra', { due: '2027-01-05', periodicId: 'p' }), task('w', 'Palestra', { due: '2026-12-29', periodicId: 'p' })],
+    entries: [entry('a', 'v', '2027-01-14'), entry('b', 'v', '2027-01-13'), entry('c', 'w', '2026-12-29', { done: true })],
+  }
+  expect(toCsv(data, '2027-01-14').split('\r\n').slice(1, -1)).toEqual([
+    '14/01/2027;Palestra;;12/01/2027;da fare',
+    '13/01/2027;Palestra;;12/01/2027;da fare',
+    '29/12/2026;Palestra;;29/12/2026;fatta',
+    'Più avanti;Palestra;;12/01/2027;da fare',
+  ])
+})
