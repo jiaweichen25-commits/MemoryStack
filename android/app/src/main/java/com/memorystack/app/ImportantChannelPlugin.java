@@ -1,7 +1,7 @@
 /*
- * Il plugin Capacitor "ImportantChannel", per gli avvisi delle task importanti (spec 1.1 §7.5): crea il canale di notifica
- * «Importante», dice se i suoi avvisi possono suonare con «Non disturbare» e apre le impostazioni di Android che servono.
- * Gli avvisi li programma il plugin ufficiale @capacitor/local-notifications, sul canale con id "important".
+ * Il plugin Capacitor "ImportantChannel", per gli avvisi (spec 1.1 §7.5; spec task periodici §7.10): crea i canali di notifica
+ * «Importante» e «Periodiche», dice se gli avvisi di «Importante» possono suonare con «Non disturbare» e apre le impostazioni di Android che servono.
+ * Gli avvisi li programma il plugin ufficiale @capacitor/local-notifications, sui canali con id "important" e "periodic".
  * Lo chiama src/platform/reminders.ts; si registra in MainActivity.
  *
  * «Non disturbare»: un'app non può scavalcarlo da sola. setBypassDnd(true) sul canale vale solo se l'app ha l'accesso a
@@ -28,8 +28,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "ImportantChannel")
 public class ImportantChannelPlugin extends Plugin {
 
-    /** L'id del canale: lo stesso di IMPORTANT_CHANNEL in src/platform/reminders.ts. */
+    /** L'id del canale: lo stesso di PlannedReminder.channel in src/core/reminders.ts. */
     static final String CHANNEL_ID = "important";
+    /** Il canale delle periodiche non importanti. */
+    static final String PERIODIC_CHANNEL_ID = "periodic";
 
     private NotificationManager manager() {
         return (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
@@ -38,8 +40,16 @@ public class ImportantChannelPlugin extends Plugin {
     /** Crea il canale, o lo aggiorna: ad alta priorità (compare in alto sullo schermo), con il permesso di scavalcare «Non disturbare» se Android lo concede. */
     private void createImportantChannel() {
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Importante", NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("Avvisi il giorno prima della scadenza delle task importanti");
+        channel.setDescription("Avvisi delle task importanti");
         channel.setBypassDnd(true);
+        channel.enableVibration(true);
+        manager().createNotificationChannel(channel);
+    }
+
+    /** Crea il canale delle periodiche, o lo aggiorna: compare in alto e suona come l'altro, ma rispetta «Non disturbare». */
+    private void createPeriodicChannel() {
+        NotificationChannel channel = new NotificationChannel(PERIODIC_CHANNEL_ID, "Periodiche", NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("Avvisi delle task periodiche, il giorno della scadenza");
         channel.enableVibration(true);
         manager().createNotificationChannel(channel);
     }
@@ -59,9 +69,10 @@ public class ImportantChannelPlugin extends Plugin {
     public void createChannel(PluginCall call) {
         try {
             createImportantChannel();
+            createPeriodicChannel();
             call.resolve();
         } catch (RuntimeException e) {
-            call.reject("Canale non creato", e);
+            call.reject("Canali non creati", e);
         }
     }
 

@@ -1,5 +1,5 @@
 /**
- * Il ricalcolo automatico degli avvisi delle task importanti (spec 1.1 §7.4). Una query live guarda le task e l'orario
+ * Il ricalcolo automatico degli avvisi delle task importanti e periodiche (spec 1.1 §7.4; spec task periodici §7.10). Una query live guarda le task e l'orario
  * degli avvisi: a ogni cambio (spunta, Annulla, scadenza, «Importante», Cestino, riporto, import di un backup, orario
  * nelle Impostazioni) e a ogni ritorno in primo piano, rifà il calcolo di core/reminders.ts e riprogramma tutto con
  * platform/reminders.ts. Toccare un avviso riporta alla Giornata. La chiama App.vue, una volta.

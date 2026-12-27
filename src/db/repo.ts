@@ -385,6 +385,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     /**
      * Le task non eliminate, una per task, con quello che serve al calcolo degli avvisi (core/reminders.ts).
      * Una task della Giornata è fatta se la sua voce non eliminata più recente è fatta, o se non ha più voci; in Più avanti non si spunta.
+     * Per una periodica c'è solo la sua riga: le volte mancano, tranne quelle rimaste senza periodica, che sono task come le altre.
      */
     async reminderTasks(): Promise<ReminderTask[]> {
       const tasks = (await db.tasks.toArray()).filter(alive)
@@ -394,10 +395,11 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const seen = latest.get(e.taskId)
         if (!seen || e.date > seen.date) latest.set(e.taskId, e)
       }
-      return tasks.map(t => {
+      const periodicIds = new Set(tasks.filter(t => t.repeat).map(t => t.id))
+      return tasks.filter(t => t.periodicId === null || !periodicIds.has(t.periodicId)).map(t => {
         const entry = latest.get(t.id)
-        const done = t.location === 'day' && (!entry || entry.done)
-        return { id: t.id, title: t.title, due: t.due, important: t.important, done, remindedDue: t.remindedDue, remindedAt: t.remindedAt }
+        const done = t.location === 'past' || (t.location === 'day' && (!entry || entry.done))
+        return { id: t.id, title: t.title, due: t.due, important: t.important, done, remindedDue: t.remindedDue, remindedAt: t.remindedAt, repeat: t.repeat }
       })
     },
 

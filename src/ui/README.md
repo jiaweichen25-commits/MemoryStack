@@ -14,7 +14,7 @@ L'interfaccia in Vue 3 (`<script setup>` con TypeScript). Le sottocartelle conte
 | `snackbar.ts` | Il messaggio in basso ("Task eliminata"), con "Annulla", che sparisce dopo 4,5 secondi. |
 | `sheets.ts` | Quale pannello dal basso è aperto (task, nota, documento, «Nuova immagine» o «Nuovo audio», che rispondono all'import con nome e categoria) e il pannello della categoria, che si apre sopra e restituisce l'id della categoria creata. |
 | `confirm.ts` | Le richieste di conferma (`await ask(testo, sì, no)`), mostrate dal dialog in `App.vue`. |
-| `reminderSync.ts` | Il ricalcolo degli avvisi delle task importanti: ogni volta che cambiano le task o l'orario degli avvisi, e al ritorno in primo piano, riprogramma tutto; toccare un avviso riporta alla Giornata. Lo avvia `App.vue`. |
+| `reminderSync.ts` | Il ricalcolo degli avvisi delle task importanti e periodiche: ogni volta che cambiano le task o l'orario degli avvisi, e al ritorno in primo piano, riprogramma tutto; toccare un avviso riporta alla Giornata. Lo avvia `App.vue`. |
 | `useLiveQuery.ts` | Legge dal database e si aggiorna da solo quando i dati cambiano. |
 | `useDayClock.ts` | Il giorno di oggi: cambia a mezzanotte e quando riapri l'app, e fa partire il riporto. |
 | `useDaySwipe.ts` | Lo scorrimento di lato sulla giornata per cambiare giorno. |
