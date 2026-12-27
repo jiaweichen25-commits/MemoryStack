@@ -62,6 +62,7 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 - **Una periodica ha sempre una scadenza.** Accendendo l'interruttore senza scadenza, diventa oggi, e si vede dal chip scelto; finché è periodica la scadenza si cambia ma non si toglie. L'etichetta diventa «Prossima scadenza». [proposta]
 - **Chip «Oggi»** tra le scadenze, prima di «Domani», per tutte le task. Era tra le migliorie consigliate. [proposta]
 - **Permesso:** accendendo «Periodica» l'app chiede quello delle notifiche, se manca. Negato: l'interruttore resta acceso e compare «Notifiche spente: attivale per ricevere l'avviso», come per «Importante». [proposta]
+- **«Annulla» e «Salva»** restano fermi in fondo al pannello mentre il resto scorre: con i campi nuovi non ci starebbe più tutto. [proposta]
 - **«Fatta l'ultima volta: 5 gen»** sotto il titolo del pannello; prima della prima volta non c'è niente. [utente]
 
 ### 7.2 Le righe
@@ -77,7 +78,7 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 - **Non fatta**, passa al giorno dopo con il riporto di sempre («Da ieri»). [utente]
 - **Se arriva la scadenza dopo e la volta è ancora lì**, resta quella sola, e la sua scadenza diventa la nuova. Vale solo contando dalla scadenza: contando dal completamento, la data dopo non esiste finché non la fai. [utente: una sola; proposta: il resto]
   - Settimanale del 5 gennaio, non fatta: il 12 la riga dice «Da 7 giorni · Scade oggi», il 14 «Da 9 giorni · Scaduta lun 12».
-- **«In oggi»** la porta in Giornata prima del tempo; in Più avanti resta, con la stessa scadenza. [proposta]
+- **«In oggi»** la porta in Giornata prima del tempo; in Più avanti resta, con la stessa scadenza. Non fatta, si riporta ogni giorno come le altre, anche prima della scadenza. [proposta]
 
 ### 7.4 Completarla
 
@@ -94,16 +95,25 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 - **Il giorno in cui l'hai fatta** è quello della tab in cui la spunti.
 - **Snackbar** dopo la spunta: «Fatta. Torna il 5 feb» («domani», «ven 1»), con «Annulla». [proposta]
 - **Spunta nella tab di ieri o dell'altro ieri:** la copia riportata in oggi sparisce, come per ogni task. Se la data dopo è già arrivata, oggi compare la volta nuova. Una quotidiana fatta ieri e spuntata stamattina: ieri è fatta, quella di oggi è da fare. [proposta]
+- **Spuntare in un giorno passato una volta tolta dalla Giornata** (saltata, rimandata, sostituita): [proposta]
+  - se la sua scadenza è ancora quella da fare della periodica, conta come completarla, e un'eventuale altra volta in corso esce dalla Giornata;
+  - altrimenti cambia solo quel giorno. In tutti e due i casi «Fatta l'ultima volta» prende la data più recente.
 
 ### 7.5 Annullare
 
-«Annulla» rimette tutto com'era: spunta, scadenza, «ultima volta», volta nuova. Togliere la spunta fa lo stesso, anche molto dopo: [proposta]
+«Annulla» rimette tutto com'era: spunta, scadenza, «ultima volta», volta nuova. Togliere la spunta, anche molto dopo, segue tre regole: [proposta]
 
-| Tolgo la spunta a… | Succede |
+| Tolgo la spunta… | Succede |
 |---|---|
-| l'ultima volta fatta, e la dopo non è ancora arrivata | torna da fare, la periodica riprende quella scadenza |
-| l'ultima volta fatta, e la dopo è già in Giornata da fare | la nuova sparisce e torna questa, riportata in oggi: ne resta una sola |
-| una volta più vecchia, con altre fatte dopo | è «non fatta» in quel giorno, e basta: niente torna in oggi, la scadenza non cambia |
+| nella tab di **oggi** | in oggi ce n'è di nuovo una da fare, e la periodica riprende la sua scadenza. La volta dopo, se era già comparsa, sparisce |
+| in un **giorno passato**, e da allora la serie non è andata avanti | torna da fare e si riporta in oggi, al posto della volta dopo se era già comparsa |
+| in un **giorno passato**, e la serie è già andata avanti (fatta, saltata o cambiata dopo) | è «non fatta» in quel giorno, e basta: niente torna in oggi, la scadenza non cambia |
+
+- «La serie non è andata avanti» vuol dire: la scadenza della periodica è ancora quella che quella spunta aveva prodotto.
+- **Due volte fatte nello stesso giorno** (quella scaduta e quella dopo, portata in anticipo): qualunque spunta si tolga in oggi, da fare torna la scadenza **più nuova**. Le due volte si scambiano scadenza e «ultima volta».
+- Se la stessa volta risulta fatta anche in un giorno dopo, resta fatta: cambia solo il giorno toccato.
+- «Fatta l'ultima volta» si ricalcola sempre dalle spunte rimaste.
+- Una volta che torna in corso prende titolo, categoria e «Importante» di adesso dalla periodica.
 
 ### 7.6 Toglierla dalla Giornata
 
@@ -119,7 +129,7 @@ Nei giorni passati in cui non è stata fatta resta scritta come non fatta.
 ### 7.7 Eliminare e ripristinare
 
 - **Eliminando la periodica, le volte già fatte restano** nei loro giorni e in Archivio. [proposta già detta all'utente]
-- **Nel Cestino** c'è una riga sola, la periodica. Ripristinata, torna in Più avanti; se la scadenza è arrivata, rientra anche in Giornata.
+- **Nel Cestino** c'è una riga sola, la periodica. La volta in corso esce da oggi e non va nel Cestino; i giorni passati in cui era riportata restano. Ripristinata la periodica, torna in Più avanti; se la scadenza è arrivata, rientra anche in Giornata.
 - **Cancellata per sempre**, le volte fatte restano come task normali. Lo stesso vale per una volta a cui si toglie la spunta quando la periodica non c'è più: torna da fare come una task normale.
 - **Pulizia automatica dell'Archivio:** manda via le giornate vecchie come oggi. «Fatta l'ultima volta» resta, perché è scritta sulla periodica.
 
@@ -129,6 +139,7 @@ Nei giorni passati in cui non è stata fatta resta scritta come non fatta.
 - **Titolo e categoria:** cambiano nella periodica e nella volta in corso, anche nei giorni in cui è stata riportata. Le volte già fatte tengono quelli di allora. [proposta]
 - **Scadenza:** la serie riparte dalla nuova data. Se la volta era in Giornata perché scaduta e la data nuova è futura, esce dalla Giornata. Se l'avevi portata tu, resta. [proposta]
 - **Ripetizione:** la prossima scadenza resta quella che si legge; cambia ciò che viene dopo.
+- **Salvare senza toccare scadenza e ripetizione non sposta niente**, nemmeno il giorno del mese: una mensile del 31 che ora scade il 28 febbraio torna al 31 marzo anche dopo aver corretto il titolo. [builder]
 
 ### 7.9 Accendere e spegnere «Periodica»
 
@@ -146,6 +157,9 @@ Nei giorni passati in cui non è stata fatta resta scritta come non fatta.
 - **Un secondo canale di Android, «Periodiche»**, con suono e comparsa in alto, senza il permesso di scavalcare. Le periodiche importanti usano il canale «Importante», la cui descrizione diventa «Avvisi delle task importanti».
 - **Se l'app resta chiusa:** contando dalla scadenza sono già programmati gli avvisi delle prossime **14** scadenze (due settimane per una quotidiana, più di un anno per una mensile), e si rinnovano a ogni apertura. Contando dal completamento ce n'è uno solo. [proposta]
 - **Un orario già passato non si recupera:** una periodica creata alle 15 con scadenza oggi è già in Giornata, e l'avviso comincia dalla volta dopo. [proposta]
+- **Limite: telefono spento all'orario dell'avviso.** Quell'avviso si perde: il plugin, dopo il riavvio, rimette solo quelli futuri. La task si trova comunque in Giornata aprendo l'app, e l'avviso della scadenza dopo arriva. [proposta]
+- **Avvisi già comparsi nella tendina:** quelli di giorni passati, o di una volta non più da fare, spariscono quando l'app ricalcola gli avvisi. Una quotidiana non ne accumula una fila. [proposta]
+- **Spenta «Periodica» su una task importante** che scade oggi, a orario passato: non arriva un secondo avviso.
 - **Fatta, saltata, eliminata o spenta:** i suoi avvisi non arrivano. Fatta in anticipo, non arriva quello della scadenza originale.
 - **Impostazioni:** sotto «Orario degli avvisi» si legge «Il giorno prima per le importanti, il giorno stesso per le periodiche».
 
@@ -177,15 +191,21 @@ location: 'day' | 'later' | 'past'
 ```
 
 - **`location: 'past'`:** una volta che non è più da fare (saltata, rimandata, sostituita): restano solo i suoi giorni passati. Il riporto la ignora e non sta in Più avanti.
-- **`due` della periodica** è la scadenza della volta da fare; non si riscrive quando passa la scadenza dopo. Quella da mostrare si calcola (§9). La volta in corso ha lo stesso `due`.
+- **Chi tiene l'id** accendendo e spegnendo (§7.9), perché storico e backup restino coerenti:
+  - accesa su una task senza voci nei giorni: la riga stessa diventa la periodica;
+  - accesa su una task con voci: quella diventa la volta, e la periodica è una riga nuova;
+  - spenta: resta la riga della periodica, che riceve le voci della volta in corso; la riga della volta si toglie.
+- **`due` della periodica** è la scadenza della volta da fare; non si riscrive quando passa la scadenza dopo. Quella da mostrare si calcola (§9). La volta in corso ha sempre lo stesso `due`.
 - **La volta in corso** di una periodica: non eliminata, `location: 'day'`, con la voce più recente da fare. **Mai più di una.**
 - **Database:** versione 7, con l'indice `periodicId`. Le task di prima ricevono `repeat: null`, `periodicId: null`, `lastDone: null` (`core/upgrade.ts`).
 - **Backup JSON e cartella:** `SCHEMA_VERSION` 10; si leggono ancora tutti quelli da 1 a 9.
 - **Importare un JSON:** sostituisce tutto; dopo, le periodiche scadute entrano in Giornata.
 - **Ripristino dalla cartella (unione):**
-  - di una periodica diversa si prende per intero la versione scelta: titolo, categoria, scadenza, «Importante», ripetizione, ultima volta;
+  - **vince la più avanti:** se la ripetizione è uguale, scadenza e ultima volta vengono sempre dal lato andato più avanti, e una volta fatta da una parte resta fatta. Un backup vecchio non fa rifare ciò che è già fatto; [proposta]
+  - la scelta tra le due versioni riguarda titolo, categoria, «Importante» e ripetizione. Se la ripetizione è diversa, la versione scelta porta con sé anche scadenza e ultima volta; `repeat` e `location` si prendono sempre insieme;
+  - una differenza solo di avanzamento non si segnala tra le cose diverse;
   - una volta che manca nell'app entra solo come storico, se la sua periodica nell'app c'è già, anche nel Cestino: non rientra nella Giornata di oggi;
-  - se dopo l'unione ce n'è più d'una in corso, vale quella con la scadenza della periodica; le altre diventano storico;
+  - se dopo l'unione ce n'è più d'una in corso, vale quella con la scadenza della periodica; le altre diventano `'past'`, senza la voce di oggi;
   - nell'elenco delle cose diverse, una periodica e le sue volte sono un nome solo.
 - **PDF e CSV:** stesse colonne. In Più avanti e per la volta in corso, la scadenza è quella mostrata nell'app; le volte fatte hanno quella della loro volta.
 - **Pulizia:** insieme agli avanzi del Cestino spariscono, dopo 30 giorni, le volte `'past'` rimaste senza nessuna voce.
@@ -199,12 +219,14 @@ location: 'day' | 'later' | 'past'
   - `upcomingDues(task, from, n)`: le prossime n, per gli avvisi;
   - `repeatLabel(repeat)`: «Ogni mese», «Ogni 2 settimane».
 - **`src/db/repo.ts`:**
-  - `placePeriodics()`, dentro `runRollover` ma **ogni volta**, non solo la prima del giorno: per ogni periodica con `due` arrivato si assicura che ci sia una volta in corso con una voce in oggi. Ripeterla non fa niente;
-  - la stessa regola, per una sola periodica, dentro ogni azione che può farla scadere: salvare, spuntare in un giorno passato, ripristinare dal Cestino;
+  - `placePeriodics()`, dentro `runRollover` ma **ogni volta**, non solo la prima del giorno: per ogni periodica con `due` arrivato si assicura che ci sia una volta in corso, e a **ogni** volta in corso, anche non ancora scaduta, dà una voce in oggi. Ripeterla non fa niente;
+  - ripristinare dal Cestino passa da qui: se una volta in corso c'è già, resta quella e la periodica ne prende il `due`;
+  - la stessa regola, per una sola periodica, dentro ogni azione che può farla scadere: salvare, spuntare in un giorno passato;
   - `setDone`, `bringToday`, `deleteTask`, `restore` riconoscono periodica e volta; nuova `skipPeriodic`; ogni azione è in un'unica transazione, e il suo «Annulla» rimette le righe com'erano;
   - `dayEntries` dà a ogni voce la sua periodica (`periodic: Task | null`), solo per la volta in corso;
-  - `reminderTasks` esclude le volte: per loro parla la periodica.
-- **`src/core/reminders.ts`:** `PlannedReminder` prende il canale; per le periodiche una lista di avvisi futuri, senza `remindedDue`. Un avviso di oggi il cui orario è appena passato resta tra quelli da non cancellare, se la volta è ancora da fare. Un id per periodica e data. In tutto non più di 400 avvisi, i più vicini (Android ne ammette 500).
+  - `reminderTasks` esclude una volta solo se la sua periodica c'è, non è nel Cestino e ha ancora `repeat`: per lei parla la periodica. Altrimenti la volta è una task normale, con i suoi avvisi.
+- **`src/core/reminders.ts`:** `PlannedReminder` prende il canale; per le periodiche una lista di avvisi futuri, senza `remindedDue`. Spegnendo «Periodica» con la scadenza a oggi e l'orario passato si segnano `remindedDue` e `remindedAt`, così non ne parte un altro. Un avviso di oggi il cui orario è appena passato resta tra quelli da non cancellare, se la volta è ancora da fare. Un id per periodica e data. In tutto non più di 400 avvisi, i più vicini (Android ne ammette 500).
+- **`src/platform/reminders.ts`:** prima programma gli avvisi nuovi (lo stesso id sostituisce il vecchio), poi cancella solo gli id non più in elenco: se il ricalcolo si interrompe non resta mai senza avvisi. Toglie dalla tendina quelli superati con `removeDeliveredNotificationsById`.
 - **`src/core/restore.ts`:** le regole di §8.
 - **Android:** `ImportantChannelPlugin` crea anche il canale «Periodiche» (`periodic`).
 - **`src/ui`:** un componente per la ripetizione (`RepeatFields.vue`), `TaskSheet`, `DueChips`, `TaskRow`, `LaterScreen`, `DayScreen`, `App.vue` (pallino), testo delle Impostazioni.
@@ -212,9 +234,9 @@ location: 'day' | 'later' | 'past'
 ## 10. Test
 
 - **Date:** la tabella di §7.4; 30, 31 e 29 febbraio su più anni; ogni 2 mesi e ogni 3 settimane; assenze lunghe; cambio dell'ora.
-- **Repository:** ogni riga di §7.3–7.9, ognuna con il suo «Annulla» che riporta le righe identiche; mai due volte in corso, provato anche con sequenze casuali di azioni e giorni.
-- **Avvisi:** 14 date, «Importante» cambia canale e non il numero, fatta in anticipo, saltata, orario passato, ricalcolo un attimo dopo l'orario, tetto di 400.
-- **Dati:** database dalla 6 alla 7; backup da 1 a 9; unione con la periodica più avanti o più indietro nel backup.
+- **Repository:** ogni riga di §7.3–7.9, ognuna con il suo «Annulla» che riporta le righe identiche; con sequenze casuali di azioni e giorni, dopo ogni passo: mai due volte in corso, mai una periodica scaduta senza la sua volta in oggi, mai una scadenza diversa tra le due (le stesse tre prove già passate sul mockup).
+- **Avvisi:** 14 date, «Importante» cambia canale e non il numero, fatta in anticipo, saltata, orario passato, spenta dopo l'orario, avvisi superati tolti dalla tendina, ricalcolo un attimo dopo l'orario, tetto di 400.
+- **Dati:** database dalla 6 alla 7; backup da 1 a 9; unione con la periodica più avanti o più indietro nel backup, con ripetizione uguale e diversa, e con «Periodica» accesa o spenta da un lato solo.
 - **Interfaccia:** pannello, righe, snackbar, pallino, pannello ridotto.
 - **Sul telefono:** avviso all'orario con l'app chiusa; la quotidiana per due giorni senza aprire l'app; «Non disturbare» con e senza «Importante»; dopo un riavvio; aggiornamento sopra i dati veri.
 

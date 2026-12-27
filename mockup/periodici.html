@@ -449,6 +449,8 @@ function step(k, r, times) {
 /* La scadenza da mostrare: l'ultima data della serie già arrivata */
 function current(t) { if (!t.repeat || t.repeat.from === 'done' || t.due > TODAY) return t.due; let i = 0; while (step(t.due, t.repeat, i + 1) <= TODAY) i++; return step(t.due, t.repeat, i); }
 function nextDue(due, r, on) { if (r.from === 'done') return step(on, { ...r, day: dayOf(on) }, 1); let i = 1; while (step(due, r, i) <= on) i++; return step(due, r, i); }
+/* Il giorno del mese voluto: quello della data, o quello di prima se la data è un fine mese più corto (28 feb di una mensile del 31) */
+const wantedDay = (k, before) => { const d = parse(k); return before > d.getDate() && d.getDate() === new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() ? before : d.getDate(); };
 const UNITS = { day: ['Giorno', 'giorni', 'Ogni giorno'], week: ['Settimana', 'settimane', 'Ogni settimana'], month: ['Mese', 'mesi', 'Ogni mese'], year: ['Anno', 'anni', 'Ogni anno'] };
 const repeatLabel = r => r.every === 1 ? UNITS[r.unit][2] : `Ogni ${r.every} ${UNITS[r.unit][1]}`;
 
@@ -480,7 +482,7 @@ const undoTo = snap => () => { S = JSON.parse(snap); renderAll(); };
 
 /* ---------- Le regole: la periodica e la sua volta in corso ---------- */
 /** La volta in corso: in Giornata, con la voce più recente da fare. */
-function openTurn(pid) { return S.tasks.find(t => t.pid === pid && t.loc === 'day' && entriesOf(t.id).length && !entriesOf(t.id).at(-1).done) || null; }
+function openTurn(pid) { return S.tasks.find(t => t.pid === pid && isOpen(t)) || null; }
 /** La periodica di cui questa task è la volta in corso, se lo è. */
 function periodicOf(t) { const p = t.pid && task(t.pid); return p && p.repeat && openTurn(p.id) === t ? p : null; }
 function addEntry(tid, since = TODAY) { const open = S.entries.filter(e => e.date === TODAY && !e.done); S.entries.push({ id: 'e' + nextId++, tid, date: TODAY, pos: Math.max(-1, ...open.map(e => e.pos)) + 1, done: false, at: 0, since }); }
@@ -494,14 +496,20 @@ function bring(p) {
 const place = p => { if (p.repeat && p.due <= TODAY) bring(p); };
 /** Toglie la volta dalla Giornata di oggi; restano solo i giorni passati. */
 function leave(o) { S.entries = S.entries.filter(e => !(e.tid === o.id && !e.done && e.date >= TODAY)); o.loc = 'past'; }
+const isOpen = t => t.loc === 'day' && entriesOf(t.id).length > 0 && !entriesOf(t.id).at(-1).done;
+/** La volta torna (o resta) quella in corso, al posto di un'altra. */
+function makeCurrent(p, t) { S.tasks.filter(o => o !== t && o.pid === p.id && isOpen(o)).forEach(leave); t.loc = 'day'; p.due = t.due; Object.assign(t, { title: p.title, cat: p.cat, important: p.important }); }
 function toggle(eid) {
-  const e = S.entries.find(x => x.id === eid), t = task(e.tid), snap = snapshot(), p = periodicOf(t);
+  const e = S.entries.find(x => x.id === eid), t = task(e.tid), snap = snapshot(), own = t.pid && task(t.pid), p = own && own.repeat ? own : null;
   if (!e.done) {
+    // Conta come completarla se è la volta in corso, o una tolta dalla Giornata ma con la scadenza ancora da fare
+    const counts = p && !entriesOf(t.id).at(-1).done && t.due === p.due;
+    if (counts) makeCurrent(p, t);
     const later = S.entries.filter(x => x.tid === t.id && !x.done && x.date > e.date);
     e.done = true; e.at = ++clock; S.entries = S.entries.filter(x => !later.includes(x));
-    if (p) {
+    if (p && (!p.lastDone || p.lastDone < e.date)) p.lastDone = e.date;
+    if (counts) {
       p.due = nextDue(t.due, p.repeat, e.date); if (p.repeat.from === 'done') p.repeat.day = dayOf(e.date);
-      if (!p.lastDone || p.lastDone < e.date) p.lastDone = e.date;
       place(p);
       return snack(`${e.date === TODAY ? 'Fatta' : 'Fatta ' + WDL[parse(e.date).getDay()]}. Torna ${backOn(p.due)}`, undoTo(snap));
     }
@@ -509,17 +517,14 @@ function toggle(eid) {
     return;
   }
   e.done = false;
-  const own = t.pid && task(t.pid);
-  if (own && own.repeat) {
-    const newer = S.tasks.some(o => o.pid === own.id && o !== t && o.due > t.due && S.entries.some(x => x.tid === o.id && x.done));
-    if (own.lastDone === e.date) { const others = S.entries.filter(x => x.done && x !== e && (task(x.tid) || {}).pid === own.id).map(x => x.date); own.lastDone = [t.lastDone, ...others].filter(Boolean).sort().at(-1) || null; }
-    // Fatta anche in un giorno dopo: resta fatta, cambia solo il giorno toccato
-    if (entriesOf(t.id).at(-1).done) return;
-    if (newer) { t.loc = 'past'; return; }
-    const cur = S.tasks.find(x => x !== t && x.pid === own.id && x.loc === 'day' && entriesOf(x.id).length && !entriesOf(x.id).at(-1).done);
-    t.loc = 'day';
-    if (cur) leave(cur);
-    own.due = t.due; Object.assign(t, { title: own.title, cat: own.cat, important: own.important });
+  if (p) {
+    if (p.lastDone === e.date) { const others = S.entries.filter(x => x.done && (task(x.tid) || {}).pid === p.id).map(x => x.date); p.lastDone = [t.lastDone, ...others].filter(Boolean).sort().at(-1) || null; }
+    if (entriesOf(t.id).at(-1).done) return; // fatta anche in un giorno dopo: resta fatta
+    if (e.date < TODAY && p.due !== nextDue(t.due, p.repeat, e.date)) { t.loc = 'past'; return; } // la serie è già andata avanti: cambia solo quel giorno
+    // In oggi ne resta una sola: se dopo questa ne hai fatta un'altra, torna da fare la più nuova
+    const newer = S.tasks.filter(o => o.pid === p.id && o !== t && o.due > t.due && S.entries.some(x => x.tid === o.id && x.done)).sort((a, b) => b.due.localeCompare(a.due))[0];
+    if (newer) [newer.due, t.due, newer.lastDone, t.lastDone] = [t.due, newer.due, t.lastDone, newer.lastDone];
+    makeCurrent(p, t);
   }
   if (e.date < TODAY && t.loc === 'day' && !entriesOf(t.id).some(x => x.date === TODAY)) addEntry(t.id, e.since);
 }
@@ -528,7 +533,7 @@ let clock = 1000;
 function openApp() {
   const last = S.entries.filter(e => e.date < TODAY).map(e => e.date).sort().at(-1);
   S.entries.filter(e => e.date === last && !e.done && task(e.tid) && task(e.tid).loc === 'day').sort((a, b) => a.pos - b.pos).forEach(e => { if (!S.entries.some(x => x.tid === e.tid && x.date === TODAY)) addEntry(e.tid, e.since); });
-  S.tasks.filter(t => t.repeat).forEach(place);
+  S.tasks.filter(t => t.repeat).forEach(p => { if (openTurn(p.id)) bring(p); else place(p); });
 }
 /** Gli avvisi di un giorno, programmati prima: uno per ogni periodica con una scadenza quel giorno. */
 function noticesOn(day) {
@@ -636,7 +641,7 @@ function renderSheet() {
   $('#everyBox').hidden = !s.custom; $('#everyN').textContent = r.every; $('#less').disabled = r.every <= 2; $('#more').disabled = r.every >= 99;
   $('#everyUnits').innerHTML = Object.keys(UNITS).map(u => chip(`data-unit="${u}"`, r.unit === u, UNITS[u][1])).join('');
   $('#fromChips').innerHTML = chip('data-from="due"', r.from === 'due', 'Dalla scadenza') + chip('data-from="done"', r.from === 'done', 'Da quando la completo');
-  if (s.periodic) $('#example').textContent = `Se la completi oggi, torna ${backOn(nextDue(s.due, { ...r, day: s.due === s.wasDue && s.p ? r.day : dayOf(s.due) }, TODAY))}.`;
+  if (s.periodic) $('#example').textContent = `Se la completi oggi, torna ${backOn(nextDue(s.due, { ...r, day: s.p && s.due === s.wasDue ? wantedDay(s.due, r.day) : dayOf(s.due) }, TODAY))}.`;
   $('#sheetSave').disabled = !$('#fTitle').value.trim();
 }
 function save() {
@@ -644,11 +649,11 @@ function save() {
   const base = { title, cat: s.cat, important: s.important }, snap = snapshot(), t = s.tid && task(s.tid);
   closeAll();
   if (s.part) { Object.assign(t, base, { important: t.important }); return renderAll(); }
-  const rep = s.periodic ? { ...s.repeat, day: s.due === s.wasDue && s.p ? s.repeat.day : dayOf(s.due) } : null;
+  const rep = s.periodic ? { ...s.repeat, day: s.p && s.due === s.wasDue ? wantedDay(s.due, s.repeat.day) : dayOf(s.due) } : null;
   const p = s.p && task(s.p), o = p && openTurn(p.id);
   if (p && s.periodic) {
-    const wasDue = p.due <= TODAY, dateChanged = s.due !== s.wasDue, repChanged = JSON.stringify(rep) !== JSON.stringify(p.repeat);
-    Object.assign(p, base, { repeat: rep }); if (dateChanged || repChanged) p.due = s.due;
+    const wasDue = p.due <= TODAY, dateChanged = s.due !== s.wasDue, repChanged = ['every', 'unit', 'from'].some(k => rep[k] !== p.repeat[k]);
+    Object.assign(p, base); if (dateChanged || repChanged) Object.assign(p, { repeat: rep, due: s.due });
     if (o) { Object.assign(o, base, { due: p.due }); if (dateChanged && wasDue && p.due > TODAY) { leave(o); snack(`In Più avanti: torna ${backOn(p.due)}`, undoTo(snap)); } }
     place(p);
   } else if (p) { // spenta: resta una task sola
