@@ -255,6 +255,9 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         important: input.important,
         remindedDue: null,
         remindedAt: null,
+        repeat: null,
+        periodicId: null,
+        lastDone: null,
       }
       await db.transaction('rw', db.tasks, db.entries, async () => {
         await db.tasks.add(task)
@@ -290,7 +293,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         const task = tasks.get(e.taskId)
         if (!task) return []
         const category = task.categoryId ? (categories.get(task.categoryId) ?? null) : null
-        return [{ ...e, task, category, carriedForward: carried.has(e.taskId) }]
+        return [{ ...e, task, category, carriedForward: carried.has(e.taskId), periodic: null }]
       })
       const open = views.filter(v => !v.done).sort((a, b) => a.position - b.position)
       const done = views.filter(v => v.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0))

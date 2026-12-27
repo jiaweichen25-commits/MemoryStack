@@ -3,7 +3,8 @@
  * categorie delle task con la stella e le note restano senza titolo, senza categoria e non riservate; dalla 1.0 le task
  * non sono importanti e non hanno avvisi già gestiti; dalla 1.1 prima parte non ci sono PDF. Le categorie dei
  * media, che erano un elenco solo, si dividono tra Leggere, Immagini e Audio. I file importati prima di «Riservata» non sono riservati.
- * Li usano l'aggiornamento del database (db/schema.ts, versioni 2, 3, 5 e 6) e l'import di un backup vecchio (export/backup.ts).
+ * Le task scritte prima delle periodiche non si ripetono.
+ * Li usano l'aggiornamento del database (db/schema.ts, versioni 2, 3, 5, 6 e 7) e l'import di un backup vecchio (export/backup.ts).
  */
 import type { Category, Document, Note, Task } from './model'
 
@@ -17,9 +18,9 @@ export function upgradeNote(n: Record<string, unknown>): Note {
   return { title: '', categoryId: null, reserved: false, ...n } as Note
 }
 
-/** Una task con "importante" e l'avviso gestito: quelli che mancano diventano false, null e null; il resto resta com'è. */
+/** Una task con "importante", l'avviso gestito e i campi delle periodiche: quelli che mancano diventano false e null; il resto resta com'è. */
 export function upgradeTask(t: Record<string, unknown>): Task {
-  return { important: false, remindedDue: null, remindedAt: null, ...t } as Task
+  return { important: false, remindedDue: null, remindedAt: null, repeat: null, periodicId: null, lastDone: null, ...t } as Task
 }
 
 /**
