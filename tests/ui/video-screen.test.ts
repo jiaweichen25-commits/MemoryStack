@@ -69,9 +69,9 @@ test('senza durata la riga non la dice; senza anteprima c\'è l\'icona di Video'
   expect(rows(wrapper)[0].get('.thumb svg.ms').attributes('data-icon')).toBe('video')
 })
 
-test('un video riservato ha lo scudo e chiede impronta o PIN', async () => {
+test('un video riservato ha l\'occhio barrato e chiede impronta o PIN', async () => {
   const { wrapper } = await withVideo({ reserved: true })
-  expect(rows(wrapper)[0].get('.thumb .ms').text()).toBe('shield_lock')
+  expect(rows(wrapper)[0].get('.thumb .ms').text()).toBe('visibility_off')
   expect(videos(wrapper).html()).not.toContain(THUMB)
   lock.unlock.mockResolvedValueOnce(false)
   await rows(wrapper)[0].get('.row-main').trigger('click')

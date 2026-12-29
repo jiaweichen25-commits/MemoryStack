@@ -1,5 +1,5 @@
 /**
- * La schermata Note (spec note-categorie-icone §7.3–§7.5, spec 1.1 §7.2): righe con titolo, senza titolo e riservate (lo scudo e
+ * La schermata Note (spec note-categorie-icone §7.3–§7.5, spec 1.1 §7.2): righe con titolo, senza titolo e riservate (l'occhio barrato e
  * «Riservata» al posto del testo), filtro per categoria con i chip in alto (sempre con «Riservata» dopo «Tutte»), il + che parte dalla categoria del filtro, e l'apertura di una nota
  * riservata con impronta o PIN. Review Focus 3 (doppio tocco) e 5 (riservata senza titolo). Impronta e PIN sono finti.
  */
@@ -28,7 +28,7 @@ afterEach(() => {
 
 // I chip del filtro in alto (il loro testo, senza i nomi dei glifi: la spunta del chip scelto e la forma della categoria).
 const filterChips = (w: VueWrapper) =>
-  notesScreen(w).findAll('.filter .chip').map(c => c.text().replace(/^check/, '').replace(/^(?:star|circle|square|change_history|hexagon|shield_lock)/, ''))
+  notesScreen(w).findAll('.filter .chip').map(c => c.text().replace(/^check/, '').replace(/^(?:star|circle|square|change_history|hexagon|visibility_off)/, ''))
 // Il chip del filtro con quel nome.
 const filterChip = (w: VueWrapper, name: string) => notesScreen(w).findAll('.filter .chip').find(c => c.text().endsWith(name)) as DOMWrapper<HTMLElement>
 // Il testo sotto il titolo di ogni riga, o null se la riga non ce l'ha.
@@ -46,7 +46,7 @@ test('righe con titolo, senza titolo e riservate (Review Focus 5)', async () => 
   expect(rows(wrapper).map(r => r.get('.headline').text())).toEqual(['Idea per la tesina', 'Wi-Fi casa', 'Chiedere a Marco delle slide', 'Nota riservata'])
   // una riservata non mostra nessun testo: «Riservata» sta nella riga delle categorie, qui sotto
   expect(previews(wrapper)).toEqual(['Partire dalle fonti e poi...', null, null, null])
-  expect(rows(wrapper)[1].get('.supporting .reserved .ms').text()).toBe('shield_lock')
+  expect(rows(wrapper)[1].get('.supporting .reserved .ms').text()).toBe('visibility_off')
   expect(notesScreen(wrapper).text()).not.toContain('••••••••')
   expect(notesScreen(wrapper).text()).not.toContain('password123')
   expect(notesScreen(wrapper).text()).not.toContain('pin 4321')
@@ -64,7 +64,7 @@ test('una nota riservata mette «Riservata» nella riga delle categorie, prima d
   const riga = rows(wrapper)[0]
   // niente riga del testo: quello di una riservata non si mostra mai
   expect(riga.find('.preview').exists()).toBe(false)
-  expect(riga.findAll('.supporting .meta').map(m => m.text())).toEqual(['shield_lockRiservata', 'starPensieri', 'mer 9 dic'])
+  expect(riga.findAll('.supporting .meta').map(m => m.text())).toEqual(['visibility_offRiservata', 'starPensieri', 'mer 9 dic'])
   expect(riga.text()).not.toContain('password123')
 })
 
@@ -73,7 +73,7 @@ test('una riservata senza categoria mostra solo «Riservata» e la data', async 
   await repo.addNote({ title: 'Wi-Fi casa', text: 'password123', categoryId: null, reserved: true })
   await openNotes(wrapper)
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(1))
-  expect(rows(wrapper)[0].findAll('.supporting .meta').map(m => m.text())).toEqual(['shield_lockRiservata', 'mer 9 dic'])
+  expect(rows(wrapper)[0].findAll('.supporting .meta').map(m => m.text())).toEqual(['visibility_offRiservata', 'mer 9 dic'])
 })
 
 test('la riga mostra forma e nome della categoria, poi la data', async () => {
@@ -171,7 +171,7 @@ test('filtro Riservata: solo le note riservate, di qualunque categoria', async (
   await repo.addNote({ title: 'Pensiero', text: 'z', categoryId: null, reserved: false })
   await openNotes(wrapper)
   await vi.waitFor(() => expect(rows(wrapper)).toHaveLength(3))
-  expect(filterChip(wrapper, 'Riservata').get('.ms:not(.chk)').text()).toBe('shield_lock')
+  expect(filterChip(wrapper, 'Riservata').get('.ms:not(.chk)').text()).toBe('visibility_off')
   await filterChip(wrapper, 'Riservata').trigger('click')
   // le note hanno la stessa ora di creazione (orologio fermo): l'ordine tra loro non conta
   await vi.waitFor(() => expect(rows(wrapper).map(r => r.get('.headline').text()).sort()).toEqual(['Diario', 'Wi-Fi casa']))

@@ -45,7 +45,7 @@ watch(categories, list => {
 const filterChips = computed(() => categories.value.map(c => ({ id: c.id, name: c.name, shape: c.shape, colorIndex: c.colorIndex, pressed: filter.value === c.id })))
 /**
  * Le righe da disegnare. Con il titolo: il titolo e sotto l'inizio del testo; senza: il testo. Una riservata mostra il titolo
- * (o "Nota riservata") e sotto lo scudo con «Riservata», mai il testo. Poi il segno e il nome della categoria, se c'è, e la data ("mer 9 dic").
+ * (o "Nota riservata") e sotto l'occhio barrato con «Riservata», mai il testo. Poi il segno e il nome della categoria, se c'è, e la data ("mer 9 dic").
  */
 const rows = computed(() => {
   if (!notes.value) return null
@@ -90,7 +90,7 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
       <div class="chips filter" role="group" aria-label="Filtra per categoria">
         <button class="chip" :aria-pressed="filter === null" @click="filter = null"><span class="ms chk" aria-hidden="true">check</span>Tutte</button>
         <button class="chip" :aria-pressed="filter === RESERVED" @click="filter = RESERVED">
-          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">shield_lock</span>Riservata
+          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">visibility_off</span>Riservata
         </button>
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
@@ -105,7 +105,7 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
               <span class="supporting">
                 <!-- «Riservata» è una categoria speciale: sta nella fila delle categorie, prima di quella normale. -->
                 <template v-if="row.reserved">
-                  <span class="meta reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
+                  <span class="meta reserved"><span class="ms" aria-hidden="true">visibility_off</span>Riservata</span>
                   <span aria-hidden="true">·</span>
                 </template>
                 <template v-if="row.category">
@@ -132,6 +132,6 @@ async function openNote(row: { id: string; reserved: boolean; headline: string }
 .filter .chip{flex:none}
 /* L'inizio del testo sotto il titolo, su una riga sola */
 .preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 14px/20px Roboto;color:var(--on-surface-variant)}
-/* Una riservata: lo scudo e «Riservata» tra le categorie, nel colore dei testi secondari (spec 1.1 §7.1) */
+/* Una riservata: l'occhio barrato e «Riservata» tra le categorie, nel colore dei testi secondari (spec 1.1 §7.1) */
 .chip .special{font-size:18px;color:var(--on-surface-variant)}
 </style>

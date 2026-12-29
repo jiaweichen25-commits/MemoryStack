@@ -1,5 +1,5 @@
 /**
- * Importante, la categoria speciale delle task (spec 1.1 §7.3, §7.5): l'interruttore nel pannello, la campanella nella riga
+ * Importante, la categoria speciale delle task (spec 1.1 §7.3, §7.5): l'interruttore nel pannello, la doppia freccia in su nella riga
  * della Giornata e di Più avanti, l'invito ad aggiungere la scadenza, il permesso delle notifiche e il dialog di
  * «Non disturbare», che compare una volta sola. Il modulo degli avvisi è finto.
  */
@@ -58,7 +58,7 @@ async function toggle(w: VueWrapper): Promise<void> {
   await new Promise(resolve => setTimeout(resolve, 20))
 }
 
-test('interruttore Importante: si salva, e la riga mostra campanella e Importante per prima', async () => {
+test('interruttore Importante: si salva, e la riga mostra doppia freccia in su e Importante per prima', async () => {
   const { wrapper, repo } = await mountApp()
   await openTask(wrapper, 'Esercizi di matematica p. 112')
   expect(importantSwitch(wrapper).attributes('aria-checked')).toBe('false')
@@ -69,7 +69,7 @@ test('interruttore Importante: si salva, e la riga mostra campanella e Important
   await vi.waitFor(() => expect(metas(rowOf(wrapper, 'Esercizi di matematica p. 112'))[0]).toMatch(/Importante$/))
   const first = rowOf(wrapper, 'Esercizi di matematica p. 112').get('.meta')
   expect(first.classes()).toContain('important')
-  expect(first.get('.ms').text()).toBe('notification_important')
+  expect(first.get('.ms').text()).toBe('keyboard_double_arrow_up')
   // poi, come prima, la categoria e la scadenza
   expect(metas(rowOf(wrapper, 'Esercizi di matematica p. 112')).slice(1)).toEqual([expect.stringContaining('Studio'), expect.stringContaining('Entro domani')])
   const task = (await repo.dayEntries('2026-12-09')).find(v => v.task.title === 'Esercizi di matematica p. 112')!.task
@@ -153,13 +153,13 @@ test('notifiche negate: l\'interruttore resta acceso e compare Notifiche spente'
   expect(wrapper.find('.dialog').exists()).toBe(false)
 })
 
-test('Più avanti: la campanella nella riga, prima della scadenza', async () => {
+test('Più avanti: la doppia freccia in su nella riga, prima della scadenza', async () => {
   const { wrapper } = await mountApp(async db => {
     await putTask(db, 'Iscrizione esame', { important: true, location: 'later', due: '2026-12-13' })
   })
   await openFromMenu(wrapper, 'Più avanti')
   const row = () => wrapper.get('section[aria-label="Più avanti"] .later-row')
-  await vi.waitFor(() => expect(row().findAll('.meta').map(m => m.text())[0]).toMatch(/^notification_important\s*Importante$/))
+  await vi.waitFor(() => expect(row().findAll('.meta').map(m => m.text())[0]).toMatch(/^keyboard_double_arrow_up\s*Importante$/))
   expect(row().findAll('.meta')).toHaveLength(2)
 })
 

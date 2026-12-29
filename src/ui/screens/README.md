@@ -5,8 +5,8 @@ Le schermate intere dell'app. La Giornata è sempre sotto. Le altre si aprono so
 | Schermata | Cosa mostra | Come ci arrivi |
 |---|---|---|
 | `DayScreen.vue` | La giornata: tre tab (ultimi tre giorni), la lista delle task, il FAB per aggiungerne. Si cambia giorno toccando le tab o scorrendo di lato. | È la schermata principale. |
-| `LaterScreen.vue` | Più avanti: task a lungo termine divise per categoria, ognuna con il pulsante "In oggi"; le importanti hanno la campanella, le periodiche dicono ogni quanto si ripetono e restano qui anche quando sono in Giornata. | Menù → Più avanti. |
-| `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data: titolo, categoria, filtro in alto («Tutte», «Riservata» e le categorie); le riservate mostrano lo scudo e «Riservata» al posto del testo e si aprono con impronta o PIN. | Menù → Note. |
+| `LaterScreen.vue` | Più avanti: task a lungo termine divise per categoria, ognuna con il pulsante "In oggi"; le importanti hanno la doppia freccia in su, le periodiche dicono ogni quanto si ripetono e restano qui anche quando sono in Giornata. | Menù → Più avanti. |
+| `NotesScreen.vue` | Le note, dalla più recente, ognuna con la sua data: titolo, categoria, filtro in alto («Tutte», «Riservata» e le categorie); le riservate mostrano l'occhio barrato e «Riservata» al posto del testo e si aprono con impronta o PIN. | Menù → Note. |
 | `ArchiveScreen.vue` | Le giornate più vecchie delle tab, con quante task erano fatte; toccandone una si apre in sola lettura. | Menù → Archivio. |
 | `ReadScreen.vue` | «Leggere»: i PDF importati, nell'elenco comune `MediaList.vue`; il «+» importa un PDF dal telefono, un tocco apre il lettore, dopo impronta o PIN se è riservato (vale per tutti gli elenchi dei media). | Menù → Leggere. |
 | `PdfReaderScreen.vue` | Il lettore di un PDF: le pagine una sotto l'altra, la pagina ricordata, lo zoom con due dita, e lo schermo intero (quello comune, `FullscreenPager.vue`) con una pagina alla volta. Un PDF riservato protegge lo schermo e si richiude dopo un minuto fuori dall'app. | Leggere → un tocco su un PDF. |
