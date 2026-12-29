@@ -14,7 +14,7 @@ import { docRow, imageRow } from '../db/helpers'
 const stamp = { createdAt: 0, updatedAt: 0, deletedAt: null }
 const studio: Category = { id: 'c1', kind: 'task', name: 'Studio', colorIndex: 1, shape: 'star', order: 0, ...stamp }
 // una task della giornata, senza categoria né scadenza; `over` cambia i campi che servono
-const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', important: false, remindedDue: null, remindedAt: null, ...stamp, ...over })
+const task = (id: string, title: string, over: Partial<Task> = {}): Task => ({ id, title, categoryId: null, due: null, location: 'day', important: false, remindedDue: null, remindedAt: null, repeat: null, periodicId: null, lastDone: null, ...stamp, ...over })
 // una voce del giorno da fare, comparsa quel giorno stesso (since = date)
 const entry = (id: string, taskId: string, date: string, over: Partial<Entry> = {}): Entry =>
   ({ id, taskId, date, position: 0, done: false, doneAt: null, since: date, ...stamp, ...over })
@@ -103,4 +103,19 @@ test('contenuti riservati nel backup: anche un file solo, anche nel Cestino', ()
   expect(hasReserved(backupWith({ documents: [docRow(), imageRow()] }))).toBe(false)
   expect(hasReserved(backupWith({ documents: [docRow(), imageRow({ reserved: true })] }))).toBe(true)
   expect(hasReserved(backupWith({ documents: [docRow({ reserved: true, deletedAt: 3 })] }))).toBe(true)
+})
+
+test('CSV: la periodica e la volta in corso hanno la scadenza che si legge nell\'app, una volta fatta la sua', () => {
+  const periodic = task('p', 'Palestra', { location: 'later', due: '2027-01-05', repeat: { every: 1, unit: 'week', from: 'due', day: 5 } })
+  const data = {
+    ...withTitle('x'),
+    tasks: [periodic, task('v', 'Palestra', { due: '2027-01-05', periodicId: 'p' }), task('w', 'Palestra', { due: '2026-12-29', periodicId: 'p' })],
+    entries: [entry('a', 'v', '2027-01-14'), entry('b', 'v', '2027-01-13'), entry('c', 'w', '2026-12-29', { done: true })],
+  }
+  expect(toCsv(data, '2027-01-14').split('\r\n').slice(1, -1)).toEqual([
+    '14/01/2027;Palestra;;12/01/2027;da fare',
+    '13/01/2027;Palestra;;12/01/2027;da fare',
+    '29/12/2026;Palestra;;29/12/2026;fatta',
+    'Più avanti;Palestra;;12/01/2027;da fare',
+  ])
 })

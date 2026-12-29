@@ -37,18 +37,39 @@ export interface Category extends Stamped {
   order: number
 }
 
-/** Una task. `due` è la scadenza; `location` dice se sta nelle liste dei giorni ('day') o in "Più avanti" ('later'). */
+/** Come si ripete una task periodica (core/repeat.ts). */
+export interface Repeat {
+  /** Ogni quanti: da 1 a 99. */
+  every: number
+  unit: 'day' | 'week' | 'month' | 'year'
+  /** Da dove si conta la volta dopo: dalla scadenza, o dal giorno in cui è fatta. */
+  from: 'due' | 'done'
+  /** Il giorno del mese voluto, da 1 a 31: la mensile del 31 torna al 31 dopo febbraio. */
+  day: number
+}
+
+/**
+ * Una task. `due` è la scadenza; `location` dice se sta nelle liste dei giorni ('day') o in "Più avanti" ('later').
+ * Una task periodica è una riga di "Più avanti" con `repeat`; ogni sua comparsa in Giornata (una «volta») è un'altra task, legata da
+ * `periodicId`. Una volta che non è più da fare (fatta, saltata, rimandata, sostituita) ha `location` 'past': restano solo i suoi giorni.
+ */
 export interface Task extends Stamped {
   title: string
   categoryId: string | null
   due: DateKey | null
-  location: 'day' | 'later'
+  location: 'day' | 'later' | 'past'
   /** Importante: la categoria speciale delle task; la task ha un avviso il giorno prima della scadenza. */
   important: boolean
   /** La scadenza per cui l'avviso è già stato programmato o mandato, così non si ripete (spec 1.1 §7.4); null se nessuna. */
   remindedDue: DateKey | null
   /** Il momento (ms) in cui parte l'avviso di `remindedDue`: se è passato, l'avviso è partito e non si ripete; null se nessuno. */
   remindedAt: number | null
+  /** Non null: è una periodica. `due` è allora la scadenza della volta da fare; quella da mostrare la dà currentDue (core/repeat.ts). */
+  repeat: Repeat | null
+  /** L'id della periodica di cui questa task è una volta. */
+  periodicId: string | null
+  /** Di una periodica: l'ultimo giorno in cui è stata fatta. Di una volta: quello prima di lei, per poter tornare indietro. */
+  lastDone: DateKey | null
 }
 
 /** La presenza di una task in un giorno ("voce del giorno"): posto nella lista, fatta o da fare. */
@@ -158,8 +179,11 @@ export interface Setting {
   value: unknown
 }
 
-/** Una voce del giorno pronta da mostrare, con la sua task e la categoria. `carriedForward`: la task ha una voce anche in un giorno successivo. */
-export type EntryView = Entry & { task: Task; category: Category | null; carriedForward: boolean }
+/**
+ * Una voce del giorno pronta da mostrare, con la sua task e la categoria. `carriedForward`: la task ha una voce anche in un giorno successivo.
+ * `periodic`: la periodica di cui la task è la volta in corso; null per ogni altra task, per una volta già fatta o tolta, e per una riga fatta.
+ */
+export type EntryView = Entry & { task: Task; category: Category | null; carriedForward: boolean; periodic: Task | null }
 
 /** Annulla l'azione appena fatta; la chiama il pulsante "Annulla" della snackbar. */
 export type Undo = () => Promise<void>

@@ -28,7 +28,6 @@ const reminders = vi.hoisted(() => ({
   openNotificationSettings: vi.fn(async () => {}),
 }))
 vi.mock('../../src/platform/reminders', () => ({
-  IMPORTANT_CHANNEL: 'important',
   scheduleReminders: vi.fn(async () => {}),
   onReminderTapped: () => () => {},
   ensureChannel: vi.fn(async () => {}),

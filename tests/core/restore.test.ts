@@ -8,7 +8,7 @@ import { audioRow, docRow } from '../db/helpers'
 const NOW = 1000
 const base = { createdAt: 1, updatedAt: 1, deletedAt: null }
 const cat = (over: Partial<Category> = {}): Category => ({ ...base, id: 'c1', kind: 'task', name: 'Studio', colorIndex: 1, shape: 'star', order: 0, ...over })
-const task = (over: Partial<Task> = {}): Task => ({ ...base, id: 't1', title: 'Tesina', categoryId: null, due: null, location: 'day', important: false, remindedDue: null, remindedAt: null, ...over })
+const task = (over: Partial<Task> = {}): Task => ({ ...base, id: 't1', title: 'Tesina', categoryId: null, due: null, location: 'day', important: false, remindedDue: null, remindedAt: null, repeat: null, periodicId: null, lastDone: null, ...over })
 const entry = (over: Partial<Entry> = {}): Entry => ({ ...base, id: 'e1', taskId: 't1', date: '2026-12-01', position: 0, done: false, doneAt: null, since: '2026-12-01', ...over })
 const note = (over: Partial<Note> = {}): Note => ({ ...base, id: 'n1', title: 'Spesa', text: 'latte', categoryId: null, reserved: false, ...over })
 const tables = (over: Partial<Tables> = {}): Tables => ({ categories: [], tasks: [], entries: [], notes: [], documents: [], ...over })

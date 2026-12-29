@@ -4,6 +4,7 @@
  * una modifica dell'utente.
  */
 import { freshRepo, putEntry, putTask } from './helpers'
+import { DAILY, entryOf, world } from './periodicHelpers'
 
 test('Review Focus 4: una task riportata su tre giorni dà una sola ReminderTask, da fare', async () => {
   const { db, repo } = await freshRepo()
@@ -11,7 +12,7 @@ test('Review Focus 4: una task riportata su tre giorni dà una sola ReminderTask
   await putEntry(db, t, '2026-12-07')
   await putEntry(db, t, '2026-12-08', { since: '2026-12-07' })
   await putEntry(db, t, '2026-12-09', { since: '2026-12-07' })
-  expect(await repo.reminderTasks()).toEqual([{ id: t.id, title: 'Tesina', due: '2026-12-11', important: true, done: false, remindedDue: null, remindedAt: null }])
+  expect(await repo.reminderTasks()).toEqual([{ id: t.id, title: 'Tesina', due: '2026-12-11', important: true, done: false, remindedDue: null, remindedAt: null, repeat: null }])
 })
 
 test('fatta nel giorno più recente → done: true; in Più avanti → done: false', async () => {
@@ -41,4 +42,25 @@ test('markReminded scrive remindedDue e remindedAt e non cambia updatedAt', asyn
   await repo.markReminded([{ taskId: t.id, due: '2026-12-11', at: 1234 }])
   expect(await db.tasks.get(t.id)).toMatchObject({ remindedDue: '2026-12-11', remindedAt: 1234, updatedAt: 5 })
   expect((await repo.reminderTasks())[0]).toMatchObject({ remindedDue: '2026-12-11', remindedAt: 1234 })
+})
+
+test('per una periodica parla la periodica, non la sua volta; nel Cestino, la volta rimasta torna una task normale', async () => {
+  const w = await world()
+  const task = await w.make({ repeat: DAILY, important: true })
+  const only = await w.repo.reminderTasks()
+  expect(only).toMatchObject([{ id: task.id, due: '2027-01-05', done: false, repeat: { every: 1, unit: 'day' } }])
+  await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+  expect(await w.repo.reminderTasks()).toMatchObject([{ id: task.id, due: '2027-01-06' }])
+  // eliminata la periodica resta la volta fatta, e senza spunta è una task importante come le altre
+  await w.repo.deleteTask(task.id, null)
+  await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, false)
+  expect(await w.repo.reminderTasks()).toMatchObject([{ due: '2027-01-05', important: true, done: false, repeat: null }])
+})
+
+test('una volta tolta dalla Giornata non ha avvisi, anche se la periodica è eliminata', async () => {
+  const w = await world()
+  const task = await w.make({ important: true, repeat: DAILY })
+  await w.go('2027-01-06')
+  await w.repo.deleteTask(task.id, null)
+  expect((await w.repo.reminderTasks()).filter(r => !r.done)).toEqual([])
 })

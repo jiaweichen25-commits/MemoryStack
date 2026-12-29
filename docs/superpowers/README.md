@@ -4,8 +4,8 @@ I documenti scritti con il metodo "superpowers": prima la spec, poi il piano, po
 
 | File o cartella | Cosa contiene |
 |---|---|
-| `specs/` | Le spec: la v1, la sua estensione (note, categorie, icone), la 1.1 prima parte (categorie speciali e avvisi), la 1.1 seconda parte (Leggere, i PDF), la terza (Immagini), la quarta (Audio), «Riservata» nei file e la quinta (Video). |
-| `plans/` | I piani: la v1 in 15 task, l'estensione in 13, la 1.1 prima parte in 9, la 1.1 seconda parte («Leggere») in 14, la terza («Immagini») in 13 la quarta («Audio») in 11 «Riservata» nei file in 8 e la quinta parte («Video») in 9, ognuno con i suoi test. |
+| `specs/` | Le spec: la v1, la sua estensione (note, categorie, icone), la 1.1 prima parte (categorie speciali e avvisi), la 1.1 seconda parte (Leggere, i PDF), la terza (Immagini), la quarta (Audio), «Riservata» nei file e la quinta (Video), il backup dei file e i task periodici. |
+| `plans/` | I piani: la v1 in 15 task, l'estensione in 13, la 1.1 prima parte in 9, la 1.1 seconda parte («Leggere») in 14, la terza («Immagini») in 13 la quarta («Audio») in 11 «Riservata» nei file in 8 e la quinta parte («Video») in 9, il backup dei file, i task periodici in 8, ognuno con i suoi test. |
 | `handoff-2026-12-11.md` | Il passaggio di consegne dopo il Task 14: stato, decisioni, ambiente Android e cose aperte. |
 | `handoff-2026-12-11-fine-v1.md` | La v1 completata: prove sul telefono, colore dinamico, revisione finale, decisioni e problemi minori rimandati. |
 | `handoff-2026-12-11-note.md` | Note con titolo e riservate, categorie con forma e colore gestite dai chip, icone e icona dell'app: stato, prove sul telefono da fare, decisioni. |
@@ -17,3 +17,4 @@ I documenti scritti con il metodo "superpowers": prima la spec, poi il piano, po
 | `handoff-2026-12-25-riservata.md` | «Riservata» in Leggere, Immagini e Audio; stato, come è fatta, cosa eredita Video, decisioni e revisione finale. Le prove sul telefono sono in `TODO-v1.1.md`. |
 | `handoff-2026-12-25-video.md` | La 1.1, quinta parte: «Video»; stato, come è fatta, cosa è stato misurato sull'emulatore, decisioni e revisione finale. Le prove sul Pixel sono in `TODO-v1.1.md`. |
 | `handoff-2026-12-26-backup-file.md` | La 1.1, ultima parte: «Backup»; stato, come è fatto, cosa è stato provato sull'emulatore, decisioni, revisione finale e difetti rimandati. Le prove sul Pixel sono in `TODO-v1.1.md`. |
+| `handoff-2026-12-27-task-periodici.md` | I task periodici: stato, come sono fatti, decisioni, revisione finale e difetti rimandati. Le prove sul Pixel sono in `TODO-v1.1.md`. |

@@ -11,8 +11,9 @@ Vue 3 · TypeScript · Dexie (IndexedDB) · Capacitor 9 · Material 3
 - **Giornata a tre tab:** gli ultimi tre giorni, oggi compreso. Si cambia giorno toccando la tab o scorrendo di lato.
 - **Riporto automatico:** le task non fatte compaiono il giorno dopo, con "Da ieri" o "Da N giorni". Nessun processo in background: il riporto avviene quando l'app si apre o torna in primo piano.
 - **Priorità come ordine:** si riordina tenendo premuto e trascinando.
-- **Scadenze:** colorate se scadono entro 2 giorni o sono passate; pallino sul menù se una task di Più avanti scade entro 7 giorni.
+- **Scadenze:** colorate se scadono entro 2 giorni o sono passate; pallino sul menù se una task di Più avanti, non periodica, scade entro 7 giorni.
 - **Più avanti:** le cose a lungo termine, divise per categoria; "In oggi" le porta nella giornata.
+- **Task periodiche:** «Pagare la palestra» ogni mese, «Ripasso» ogni settimana: ogni giorno, settimana, mese o anno, oppure ogni 2-99. Stanno sempre in Più avanti con la prossima scadenza, e quel giorno compaiono da sole nella Giornata, con un avviso. Completata una volta, l'app dice quando torna; una volta si può anche saltare. La data dopo si conta dalla scadenza o da quando la completi.
 - **Categorie:** due elenchi separati, per le task e per le note. Ognuna ha un colore e una forma (stella, esagono, rombo, cuore, mezzaluna, semicerchio, fulmine) scelti da te. Si creano con "Nuova" e si modificano o eliminano tenendo premuto il loro chip.
 - **Note:** titolo facoltativo, categoria e filtro per categoria.
 - **Riservata:** una categoria speciale di note, PDF, immagini, audio e video, con lo scudo e un suo chip di filtro, accanto alla categoria normale. Il testo di una nota e l'anteprima di un'immagine o di un video non compaiono nell'elenco, e per aprirli serve l'impronta o il PIN del telefono. Mentre sono aperti non si possono fare screenshot, e si richiudono dopo un minuto fuori dall'app. Un audio riservato che suona continua, ma nella notifica e nella schermata di blocco si legge solo «Audio riservato». Le note riservate non finiscono nel PDF.
@@ -78,7 +79,7 @@ L'app è divisa in quattro livelli. Ognuno usa solo quelli sotto di sé.
 
 All'avvio `src/main.ts` crea il repository e lo prepara (categorie predefinite, pulizia del Cestino, riporto). Poi monta `src/App.vue`, che mostra la giornata e apre sopra di essa le altre schermate, il menù e i pannelli.
 
-Sei plugin Android sono scritti a mano, in `android/app/src/main/java/com/memorystack/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (il canale degli avvisi importanti, anche con «Non disturbare»), `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`), `VideoPlugin` (sceglie e copia i video, gira lo schermo, sente le cuffie; i file li serve alla pagina `VideoFiles`, anche oltre 2 GB) e `AppIconPlugin` (il colore dello sfondo dell'icona dell'app).
+Sei plugin Android sono scritti a mano, in `android/app/src/main/java/com/memorystack/app/`: `DynamicColorPlugin` (il colore dello sfondo del telefono), `DeviceLockPlugin` (impronta o PIN, schermo protetto), `ImportantChannelPlugin` (i canali degli avvisi: quello delle task importanti, anche con «Non disturbare», e quello delle periodiche), `AudioPlayerPlugin` (l'ascolto, che continua a schermo spento grazie al servizio `AudioService`), `VideoPlugin` (sceglie e copia i video, gira lo schermo, sente le cuffie; i file li serve alla pagina `VideoFiles`, anche oltre 2 GB) e `AppIconPlugin` (il colore dello sfondo dell'icona dell'app).
 
 ## Cartelle
 

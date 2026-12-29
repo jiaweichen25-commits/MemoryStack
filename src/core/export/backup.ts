@@ -14,9 +14,10 @@ import { splitMediaCategories, upgradeCategory, upgradeDocument, upgradeNote, up
  * 6: le schede degli audio, con il punto raggiunto e la velocità.
  * 7: Leggere, Immagini e Audio hanno ognuna le sue categorie.
  * 8: «Riservata» anche per i PDF, le immagini e gli audio.
- * 9: le schede dei video. I backup da 1 a 8 si leggono ancora.
+ * 9: le schede dei video.
+ * 10: le task periodiche. I backup da 1 a 9 si leggono ancora.
  */
-export const SCHEMA_VERSION = 9
+export const SCHEMA_VERSION = 10
 
 /**
  * Le impostazioni che restano sul telefono: non si esportano, un backup non le porta e importarne uno non le tocca. Il permesso di «Non disturbare»
@@ -67,7 +68,7 @@ export function toJson(data: BackupData): string {
 /**
  * Controlla, in ordine: JSON valido, la nostra app, uno schema che questa versione sa leggere, tutte le tabelle presenti.
  * Al primo problema lancia BackupError; i singoli record non vengono controllati.
- * Un backup da 1 a 8 esce aggiornato alla versione 9, con i valori di partenza di core/upgrade.ts e le categorie dei media divise.
+ * Un backup da 1 a 9 esce aggiornato alla versione 10, con i valori di partenza di core/upgrade.ts e le categorie dei media divise.
  * Le impostazioni che restano sul telefono (LOCAL_SETTINGS) si scartano, di qualunque versione sia il backup.
  */
 export function parseBackup(text: string): BackupData {

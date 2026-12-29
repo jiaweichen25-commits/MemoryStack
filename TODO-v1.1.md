@@ -192,6 +192,32 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 - [ ] **B6:** se torna una copia vecchia della cartella e insieme il telefono ha perso la chiave, una vecchia copia in chiaro che solo la parte cifrata conosceva può restare lì.
 - [ ] **B7:** se il primo backup si interrompe prima dell'indice e poi la cartella si sceglie di nuovo da un altro posto, l'app non la riconosce e ricomincia da capo; i file già copiati restano lì come doppioni. Visto sul Pixel: Android riscrive `.nomedia` con il percorso della cartella, quindi l'id che ci mette l'app non dura. Con l'indice già scritto non cambia niente. Correzione: tenere l'id in un altro file. Dove: `take` in `src/ui/folderBackup.ts` e `isMark` in `FolderTree.java`.
 
+### Task periodici
+
+Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Consegne: `docs/superpowers/handoff-2026-12-27-task-periodici.md`. Installata sul Pixel il 2026-12-29, sopra la versione del 26 dicembre. Il database passa dalla versione 6 alla 7: un'app più vecchia non lo legge più.
+
+- [x] **Una periodica che scade oggi** sta in Giornata e in Più avanti; la spunta, «Annulla» e «Salta questa volta» funzionano (2026-12-29, detto dall'utente).
+- [x] **Aggiornamento sopra i dati veri** (2026-12-29): i dati ci sono tutti come prima, detto dall'utente.
+- [x] **Gli avvisi arrivano** (2026-12-29, detto dall'utente).
+- [ ] **Avviso programmato il giorno prima,** per una periodica che scade domani, senza più aprire l'app: uno solo, «Scade oggi».
+- [ ] **Una quotidiana per due giorni senza aprire l'app:** un avviso al giorno. Aprendo l'app, nella tendina resta al massimo quello di oggi, e in Giornata c'è una volta sola, «Scade oggi».
+- [x] **«Non disturbare» acceso:** funziona (2026-12-29, detto dall'utente).
+- [ ] **Riavvio del telefono** prima dell'avviso: arriva lo stesso.
+- [ ] **Fatta in anticipo o saltata:** l'avviso di quel giorno non arriva.
+- [ ] **Il canale «Periodiche»** si vede nelle impostazioni di Android dell'app.
+- [ ] **Il pannello con la tastiera aperta** e con il carattere grande: Annulla e Salva restano in vista e non coprono il campo.
+- [ ] **Backup e «Ripristina» con una periodica** (dopo le prove del backup qui sopra).
+
+**Limite noto:** se il telefono è spento all'orario dell'avviso, quell'avviso si perde. La task è comunque in Giornata.
+
+**Difetti minori dei task periodici** (dalla revisione finale, rimandati):
+
+- [ ] **P1:** una task di oggi resa periodica con una data futura un attimo prima di mezzanotte: con «Annulla» toccato subito dopo mezzanotte resta solo nella tab di ieri. Dove: l'«Annulla» di `tracked` in `src/db/periodics.ts`, che deve riportare in oggi anche le task normali.
+- [ ] **P2:** «Fatta l'ultima volta» può dire un giorno a cui si è tolta la spunta, se si tolgono quella di ieri e poi quella di oggi. Dove: `lastDoneLeft` in `src/db/periodics.ts`.
+- [ ] **P3:** con un doppio tocco su «In oggi» la task ci va, ma «Annulla» non fa più niente. Vale anche per le task normali. Dove: `LaterScreen.vue`, che deve mostrare la snackbar solo se qualcosa si è spostato.
+- [ ] **P4:** accendendo e spegnendo «Periodica» su una task senza scadenza resta scelto «Oggi». Dove: `togglePeriodic` in `TaskSheet.vue`.
+- [ ] **P5:** spuntata oggi per sbaglio e fatta ieri: se si spunta prima ieri e poi si toglie oggi, in oggi resta da fare. Togliendo prima oggi va bene. Dove: `untick` in `src/db/periodics.ts`.
+
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 
 **Test saltuario, c'era già:** `tests/ui/important.test.ts:68` legge il dialog senza aspettarlo, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
@@ -227,10 +253,11 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 
 ## Migliorie consigliate
 
-- [ ] **Chip «Oggi» tra le scadenze** del pannello della task: oggi per una scadenza oggi serve «Scegli data».
+- [x] **Chip «Oggi» tra le scadenze** del pannello della task (fatto il 2026-12-27 con i task periodici).
 - [ ] **Testo più chiaro per «Orario degli avvisi»**, che si confonde con l'ora della scadenza.
   - Per esempio: «Avviso il giorno prima, alle 09:00».
   - In alternativa, sotto la riga: «Il giorno prima della scadenza».
+  - Dal 2026-12-27 sotto la riga c'è «Il giorno prima per le importanti, il giorno stesso per le periodiche»: resta da vedere se basta.
 - [ ] **Avviso nel pannello per una task importante senza scadenza:** oggi c'è il suggerimento «Aggiungi una scadenza…», ma è facile non vederlo. Valutare di renderlo più evidente.
 
 ## Le altre parti della 1.1 (ognuna con spec e piano propri)

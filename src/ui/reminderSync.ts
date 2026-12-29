@@ -1,19 +1,16 @@
 /**
- * Il ricalcolo automatico degli avvisi delle task importanti (spec 1.1 §7.4). Una query live guarda le task e l'orario
+ * Il ricalcolo automatico degli avvisi delle task importanti e periodiche (spec 1.1 §7.4; spec task periodici §7.10). Una query live guarda le task e l'orario
  * degli avvisi: a ogni cambio (spunta, Annulla, scadenza, «Importante», Cestino, riporto, import di un backup, orario
  * nelle Impostazioni) e a ogni ritorno in primo piano, rifà il calcolo di core/reminders.ts e riprogramma tutto con
  * platform/reminders.ts. Toccare un avviso riporta alla Giornata. La chiama App.vue, una volta.
  */
 import { liveQuery } from 'dexie'
 import { onScopeDispose } from 'vue'
-import { planReminders } from '../core/reminders'
+import { DEFAULT_REMINDER_TIME, planReminders } from '../core/reminders'
 import { onAppVisible } from '../platform/appLifecycle'
 import { onReminderTapped, scheduleReminders } from '../platform/reminders'
 import { useLayers } from './layers'
 import { useRepo } from './repo'
-
-/** L'orario degli avvisi se l'utente non l'ha mai cambiato. */
-export const DEFAULT_REMINDER_TIME = '09:00'
 
 /** Collega il ricalcolo degli avvisi ai dati e al ciclo di vita dell'app; si ferma con il componente che la chiama. */
 export function useReminderSync(): void {

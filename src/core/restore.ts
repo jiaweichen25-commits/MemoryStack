@@ -1,10 +1,11 @@
 /**
  * Unire un backup ai dati che ci sono (spec Backup §7.8): entra ciò che manca, ciò che è diverso si nomina e si sceglie una volta per tutti,
- * e niente di ciò che c'è nell'app sparisce. Funzioni pure: le scrive db/repo.ts (mergeBackup), le spiega il pannello del ripristino.
+ * e niente di ciò che c'è nell'app sparisce. Le task periodiche hanno in più le regole di restorePeriodics.ts. Funzioni pure: le scrive db/repo.ts (mergeBackup), le spiega il pannello del ripristino.
  */
 import type { BackupData } from './export/backup'
 import type { Category, CategoryKind, Document, Entry, Note, Task } from './model'
 import { noteLabel } from './noteLabel'
+import { mergePeriodics, sameContent } from './restorePeriodics'
 
 export type Tables = Pick<BackupData, 'categories' | 'tasks' | 'entries' | 'notes' | 'documents'>
 /** Di chi è la versione che vale, dove sono diverse. */
@@ -124,36 +125,51 @@ export function merge(app: Tables, backup: Tables, take: Take, now: number): Tab
   const mine = new Set(app.categories)
   const tasks = mergeRows(app.tasks, backup.tasks, VISIBLE.task, map, take, now)
   const liveTasks = new Set(tasks.filter(alive).map(t => t.id))
+  const entries = [
+    ...app.entries.map(e => (take === 'backup' && liveTasks.has(e.taskId) ? taken(e, theirEntries.get(e.id), VISIBLE.entry, map, now) : e)),
+    ...missingEntries(app, backup, now),
+  ]
   return {
+    ...mergePeriodics(app, backup, { tasks, entries }, take, now),
     categories: take === 'backup' ? rows.map(c => (mine.has(c) ? taken(c, theirCategories.get(c.id), VISIBLE.category, map, now) : c)) : rows,
-    tasks,
-    entries: [
-      ...app.entries.map(e => (take === 'backup' && liveTasks.has(e.taskId) ? taken(e, theirEntries.get(e.id), VISIBLE.entry, map, now) : e)),
-      ...missingEntries(app, backup, now),
-    ],
     notes: mergeRows(app.notes, backup.notes, VISIBLE.note, map, take, now),
     documents: mergeRows<Document>(app.documents, backup.documents, VISIBLE.document as (b: Document, mine: Document, categoryId: string | null) => Partial<Document>, map, take, now),
   }
 }
 
-/** Cosa succederebbe: quante cose mancano all'app, e i nomi (quelli dell'app) di quelle che nel backup sono diverse. */
-export function compare(app: Tables, backup: Tables): { missing: { notes: number; tasks: number; documents: number }; differ: string[] } {
-  const after = merge(app, backup, 'backup', 0)
-  /** Le righe dell'app che cambierebbero: in `after` sono allo stesso posto, ma non sono più le stesse. */
-  const changed = <T extends Row>(before: T[], now: T[]): T[] => {
-    const rows = byId(now)
-    return before.filter(r => rows.has(r.id) && rows.get(r.id) !== r)
+/**
+ * Cosa succederebbe: quante cose mancano all'app, e i nomi (quelli dell'app) di quelle che cambiano secondo la versione che si sceglie.
+ * Una periodica e le sue volte sono una cosa sola. `now` è il momento dell'unione.
+ */
+export function compare(app: Tables, backup: Tables, now = Date.now()): { missing: { notes: number; tasks: number; documents: number }; differ: string[] } {
+  const after = merge(app, backup, 'backup', now)
+  const keeping = merge(app, backup, 'app', now)
+  /** Le righe dell'app che con una scelta sono diverse dall'altra, o che con una sola delle due restano. */
+  const changed = <T extends Row>(before: T[], a: T[], b: T[]): T[] => {
+    const [mine, theirs] = [byId(a), byId(b)]
+    return before.filter(r => {
+      const [x, y] = [mine.get(r.id), theirs.get(r.id)]
+      return x && y ? !sameContent(x, y) : x !== y
+    })
   }
-  const tasks = new Set([...changed(app.tasks, after.tasks).map(t => t.id), ...changed(app.entries, after.entries).map(e => e.taskId)])
+  /** La periodica di una volta, se c'è; altrimenti la task stessa. */
+  const owners = new Map([...app.tasks, ...after.tasks].map(t => [t.id, t.periodicId]))
+  const rows = new Set([...app.tasks, ...after.tasks].map(t => t.id))
+  const owner = (id: string): string => {
+    const periodicId = owners.get(id)
+    return periodicId && rows.has(periodicId) ? periodicId : id
+  }
+  const tasks = new Set([...changed(app.tasks, keeping.tasks, after.tasks).map(t => owner(t.id)), ...changed(app.entries, keeping.entries, after.entries).map(e => owner(e.taskId))])
+  const known = byId(app.tasks)
   // Ad app vuota le categorie si rimettono come nel backup: non c'è niente da scegliere.
-  const categories = isEmpty(app) ? [] : changed(app.categories, after.categories)
+  const categories = isEmpty(app) ? [] : changed(app.categories, keeping.categories, after.categories)
   return {
-    missing: { notes: after.notes.length - app.notes.length, tasks: after.tasks.length - app.tasks.length, documents: after.documents.length - app.documents.length },
+    missing: { notes: after.notes.length - app.notes.length, tasks: after.tasks.filter(t => !known.has(t.id) && owner(t.id) === t.id).length, documents: after.documents.length - app.documents.length },
     differ: [
       ...categories.map(c => c.name),
       ...app.tasks.filter(t => tasks.has(t.id)).map(t => t.title),
-      ...changed(app.notes, after.notes).map(noteLabel),
-      ...changed(app.documents, after.documents).map(d => d.name),
+      ...changed(app.notes, keeping.notes, after.notes).map(noteLabel),
+      ...changed(app.documents, keeping.documents, after.documents).map(d => d.name),
     ],
   }
 }

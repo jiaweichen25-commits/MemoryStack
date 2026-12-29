@@ -1,7 +1,7 @@
 /**
- * Gli avvisi delle task importanti sul telefono (spec 1.1 §7.4–7.5). Il plugin ufficiale @capacitor/local-notifications
+ * Gli avvisi delle task importanti e periodiche sul telefono (spec 1.1 §7.4–7.5; spec task periodici §7.10). Il plugin ufficiale @capacitor/local-notifications
  * li programma (e li rimette dopo un riavvio); il plugin Java ImportantChannel (android/.../ImportantChannelPlugin.java)
- * crea il canale «Importante», che può suonare anche con «Non disturbare», e apre le impostazioni di Android.
+ * crea il canale «Importante», che può suonare anche con «Non disturbare», e «Periodiche», che lo rispetta; e apre le impostazioni di Android.
  * Nel browser non c'è niente da programmare: le funzioni non fanno niente. Gli errori dei plugin finiscono nella console.
  * Lo usano ui/reminderSync.ts (ricalcolo), il pannello della task (permessi e dialog) e le Impostazioni (sezione Avvisi).
  */
@@ -9,12 +9,9 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { type PlannedReminder, REMINDER_SOON_MS } from '../core/reminders'
 
-/** L'id del canale di notifica degli avvisi: lo stesso nel plugin Java. */
-export const IMPORTANT_CHANNEL = 'important'
-
 /** Il plugin Java. */
 interface ImportantChannelPlugin {
-  /** Crea (o aggiorna) il canale «Importante», ad alta priorità e con il permesso di scavalcare «Non disturbare». */
+  /** Crea (o aggiorna) i canali 'important', con il permesso di scavalcare «Non disturbare», e 'periodic', senza: gli id di PlannedReminder.channel. */
   createChannel(): Promise<void>
   /** allowed: gli avvisi possono suonare con «Non disturbare» attivo. */
   isDndAllowed(): Promise<{ allowed: boolean }>
@@ -28,10 +25,10 @@ interface ImportantChannelPlugin {
 let plugin: ImportantChannelPlugin | undefined
 const channel = (): ImportantChannelPlugin => (plugin ??= registerPlugin<ImportantChannelPlugin>('ImportantChannel'))
 
-/** La creazione del canale in corso o finita: si fa una volta per avvio, e si riprova se è fallita. */
+/** La creazione dei canali in corso o finita: si fa una volta per avvio, e si riprova se è fallita. */
 let channelReady: Promise<void> | undefined
 
-/** Crea il canale «Importante» una volta per avvio; nel browser non fa niente. */
+/** Crea i canali una volta per avvio; nel browser non fa niente. */
 export async function ensureChannel(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
   channelReady ??= channel()
@@ -76,9 +73,23 @@ async function exactAllowed(): Promise<boolean> {
 }
 
 /**
- * Sostituisce gli avvisi programmati con `list`: cancella quelli in attesa dell'app, tranne gli id in `keep`
- * (avvisi già gestiti che possono essere ancora in attesa, vedi core/reminders.ts), e programma i nuovi sul canale
- * «Importante». Senza il permesso delle notifiche non programma niente (e non lo chiede: il plugin lo farebbe da solo);
+ * Toglie dalla tendina gli avvisi già comparsi delle periodiche, tranne gli id in `keep`: quelli di giorni passati, o di una volta non più
+ * da fare. Quelli delle altre task restano finché li toglie l'utente. Un errore qui non conta: gli avvisi programmati restano.
+ */
+async function clearDelivered(keep: number[]): Promise<void> {
+  try {
+    const { notifications } = await LocalNotifications.getAll({ state: 'TRIGGERED' })
+    const ids = notifications.filter(n => n.extra?.periodic === true && !keep.includes(n.id)).map(n => n.id)
+    if (ids.length > 0) await LocalNotifications.removeDeliveredNotificationsById({ ids })
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+/**
+ * Sostituisce gli avvisi programmati con `list`: programma i nuovi, ognuno sul suo canale, e poi cancella quelli in attesa che non sono più
+ * in elenco, tranne gli id in `keep` (avvisi già gestiti che possono essere ancora in attesa, vedi core/reminders.ts). In quest'ordine, se
+ * il ricalcolo si interrompe non si resta mai senza avvisi: un id già programmato si sostituisce da sé. Senza il permesso delle notifiche non programma niente (e non lo chiede: il plugin lo farebbe da solo);
  * il prossimo ricalcolo, al ritorno in primo piano, li programma se l'utente lo ha concesso.
  * Restituisce vero solo se la lista è davvero programmata (o è vuota): chi chiama segna le scadenze avvisate solo allora.
  * Nel browser non c'è niente da programmare: vero.
@@ -89,28 +100,35 @@ async function exactAllowed(): Promise<boolean> {
 export async function scheduleReminders(list: PlannedReminder[], keep: number[] = []): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return true
   try {
-    const pending = (await LocalNotifications.getPending()).notifications.filter(n => !keep.includes(n.id))
-    if (pending.length > 0) await LocalNotifications.cancel({ notifications: pending.map(n => ({ id: n.id })) })
-    if (list.length === 0) return true
-    if (!(await notificationsAllowed())) return false
-    await ensureChannel()
-    const exact = await exactAllowed()
-    const soon = new Date(Date.now() + REMINDER_SOON_MS)
-    await LocalNotifications.schedule({
-      notifications: list.map(r => ({
-        id: r.id,
-        title: r.title,
-        body: r.body,
-        channelId: IMPORTANT_CHANNEL,
-        schedule: { at: r.at ?? soon, allowWhileIdle: true },
-        isExactNotification: exact,
-      })),
-    })
-    return true
+    const allowed = list.length === 0 || (await notificationsAllowed())
+    const wanted = new Set([...keep, ...(allowed ? list.map(r => r.id) : [])])
+    const old = (await LocalNotifications.getPending()).notifications.filter(n => !wanted.has(n.id)).map(n => ({ id: n.id }))
+    if (allowed && list.length > 0) await schedule(list)
+    if (old.length > 0) await LocalNotifications.cancel({ notifications: old })
+    await clearDelivered(keep)
+    return allowed
   } catch (err) {
     console.error(err)
     return false
   }
+}
+
+/** Programma gli avvisi, creando prima i canali se mancano. */
+async function schedule(list: PlannedReminder[]): Promise<void> {
+  await ensureChannel()
+  const exact = await exactAllowed()
+  const soon = new Date(Date.now() + REMINDER_SOON_MS)
+  await LocalNotifications.schedule({
+    notifications: list.map(r => ({
+      id: r.id,
+      title: r.title,
+      body: r.body,
+      channelId: r.channel,
+      schedule: { at: r.at ?? soon, allowWhileIdle: true },
+      isExactNotification: exact,
+      ...(r.periodic && { extra: { periodic: true } }),
+    })),
+  })
 }
 
 /** Vero se gli avvisi possono suonare con «Non disturbare»; nel browser falso (non esistono). */

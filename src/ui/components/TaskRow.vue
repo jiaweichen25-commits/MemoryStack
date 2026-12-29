@@ -1,11 +1,12 @@
 <!--
-  Una riga della lista di una giornata: la casella per spuntare, il titolo e la riga di supporto (Importante, categoria, scadenza, riporto).
+  Una riga della lista di una giornata: la casella per spuntare, il titolo e la riga di supporto (Importante, ripetizione, categoria, scadenza, riporto).
   La usa TaskList. Un tocco sulla casella spunta la task, un tocco sul resto della riga la apre.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { carriedLabel, type DateKey, dueInfo } from '../../core/dates'
 import type { Category, EntryView } from '../../core/model'
+import { currentDue, repeatLabel } from '../../core/repeat'
 import CategoryMark from './CategoryMark.vue'
 
 /**
@@ -28,15 +29,17 @@ const checkLabel = computed(() => `${checked.value ? 'Segna da fare' : 'Segna co
 const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
 /**
- * La riga di supporto: Importante (con la campanella), categoria, scadenza e riporto; una task fatta tiene solo la categoria.
+ * La riga di supporto: Importante (con la campanella), ogni quanto si ripete, categoria, scadenza e riporto; una task fatta tiene solo la categoria.
  * «Importante» resta salvato anche sulla task fatta: togliendo la spunta ricompare (spec 1.1 §7.3).
  */
 const bits = computed(() => {
   const out: Array<{ key: string; text: string; category?: Category; icon?: string; tone?: string }> = []
   if (entry.task.important && !entry.done) out.push({ key: 'important', text: 'Importante', icon: 'notification_important', tone: 'important' })
+  const { periodic } = entry
+  if (periodic?.repeat && !entry.done) out.push({ key: 'repeat', text: repeatLabel(periodic.repeat), icon: 'repeat' })
   if (entry.category) out.push({ key: 'cat', text: entry.category.name, category: entry.category })
   if (entry.done) return out
-  const due = dueInfo(entry.task.due, today)
+  const due = dueInfo(periodic ? currentDue(periodic, today) : entry.task.due, today)
   if (due) out.push({ key: 'due', text: due.text, icon: due.icon, tone: due.tone === 'normal' ? undefined : due.tone })
   // Nei giorni passati, una task già portata avanti dice "Riportata"; altrimenti, se viene da giorni prima, "Da ieri" o "Da N giorni".
   const carried = entry.date < today && entry.carriedForward ? 'Riportata' : carriedLabel(entry.since, entry.date)

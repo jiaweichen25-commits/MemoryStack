@@ -71,7 +71,7 @@ test('salvare con Progetti e Domani crea la task con quella categoria e scadenza
   // Il testo delle chip, senza i nomi delle icone davanti (la spunta, la forma della categoria, add, calendar_month).
   await vi.waitFor(() =>
     expect(sheet(wrapper).findAll('.chip').map(c => c.text().replace(/^check(?:star|circle|square|change_history|hexagon)?|^add|^calendar_month/, ''))).toEqual([
-      'Studio', 'Progetti', 'Distrazioni', 'Nuova', 'Domani', 'Lun 14', 'Scegli data',
+      'Studio', 'Progetti', 'Distrazioni', 'Nuova', 'Oggi', 'Domani', 'Lun 14', 'Scegli data',
     ]),
   )
   await sheet(wrapper).get('.field input').setValue('Commit del sito')

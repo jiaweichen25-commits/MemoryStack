@@ -23,6 +23,8 @@ const DAY_MS = 86_400_000
 const WARN_DAYS = 2
 const SOON_DAYS = 7
 const STALE_BACKUP_DAYS = 14
+/** Oltre sei mesi, prima o dopo, una data porta l'anno. */
+const YEAR_DAYS = 183
 
 const pad = (n: number) => String(n).padStart(2, '0')
 /** 'YYYY-MM-DD' → [anno, mese, giorno], con il mese da 1 a 12. */
@@ -75,12 +77,28 @@ export function dayTitle(k: DateKey): string {
   return `${WEEKDAY_LONG[d.getDay()]} ${d.getDate()}`
 }
 
-/** 'lun 14' entro sei giorni da oggi, prima o dopo; altrimenti '3 mar'. */
+/** 'lun 14' entro sei giorni da oggi, prima o dopo; poi '3 mar'; oltre sei mesi '3 mar 2028'. */
 export function shortDate(k: DateKey, today: DateKey): string {
   const d = fromKey(k)
-  return Math.abs(daysBetween(today, k)) <= 6
-    ? `${WEEKDAY_SHORT[d.getDay()]} ${d.getDate()}`
-    : `${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`
+  const far = Math.abs(daysBetween(today, k))
+  if (far <= 6) return `${WEEKDAY_SHORT[d.getDay()]} ${d.getDate()}`
+  return `${d.getDate()} ${MONTH_SHORT[d.getMonth()]}${far > YEAR_DAYS ? ` ${d.getFullYear()}` : ''}`
+}
+
+/** Quando torna una periodica, dopo «Torna»: 'oggi', 'domani', 'ven 8', 'il 5 feb', "l'8 feb". */
+export function returnLabel(k: DateKey, today: DateKey): string {
+  const n = daysBetween(today, k)
+  if (n === 0) return 'oggi'
+  if (n === 1) return 'domani'
+  const text = shortDate(k, today)
+  if (Math.abs(n) <= 6) return text
+  return [1, 8, 11].includes(fromKey(k).getDate()) ? `l'${text}` : `il ${text}`
+}
+
+/** Quando è stata fatta una periodica, dopo «Fatta l'ultima volta:»: 'oggi', 'ieri', 'lun 7', '5 gen'. */
+export function lastDoneLabel(k: DateKey, today: DateKey): string {
+  const n = daysBetween(k, today)
+  return n === 0 ? 'oggi' : n === 1 ? 'ieri' : shortDate(k, today)
 }
 
 /** Testo, tono e icona della scadenza di una task ('Scade oggi', 'Entro lun 14'…); null se non ha scadenza. */

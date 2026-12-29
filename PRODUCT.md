@@ -18,7 +18,7 @@ Un solo utente: il proprietario, uno studente. Usa l'app sul suo telefono Androi
 
 ## Product Purpose
 
-Segnare le task della giornata, portarle avanti insieme e barrarle quando sono fatte. Quelle non fatte passano da sole al giorno dopo; quelle a lungo termine stanno in «Più avanti». Accanto alle task, le note e i file che servono: PDF, immagini, audio e video.
+Segnare le task della giornata, portarle avanti insieme e barrarle quando sono fatte. Quelle non fatte passano da sole al giorno dopo; quelle a lungo termine stanno in «Più avanti»; quelle che si ripetono tornano da sole il giorno della scadenza. Accanto alle task, le note e i file che servono: PDF, immagini, audio e video.
 
 Successo: l'utente la usa ogni giorno senza fatica, senza manutenzione a mano e senza che i suoi dati escano dal telefono.
 
@@ -31,6 +31,7 @@ Non è una lista di cose da fare generica: l'unità è la giornata. È uno strum
 - Tutto offline: nessun server, account o chiamata di rete.
 - I dati escono solo con un export o un backup voluto; nella cartella di backup i contenuti riservati sono cifrati; il backup automatico di Android su Google Drive è spento.
 - Una task è da fare o fatta: nessuno stato «in corso».
+- Di una task periodica c'è una sola volta da fare: quelle perse non si accumulano, e le volte future non si vedono in anticipo.
 - Lo stesso codice Vue deve poter servire per una futura versione PC, con i dati pronti per una sincronizzazione.
 - Fuori per ora: versione PC e sincronizzazione (v2), cronometro, widget, statistiche, iPhone, Play Store, task in giorni futuri.
 

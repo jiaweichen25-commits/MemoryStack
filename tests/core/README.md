@@ -5,6 +5,7 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | File | Cosa controlla |
 |---|---|
 | `dates.test.ts` | Etichette in italiano, scadenze e i loro toni, riporto, backup, date di note e archivio, e i conti dei giorni con l'ora legale. |
+| `repeat.test.ts` | Le date delle task periodiche: la tabella della spec, fine mese e 29 febbraio, ogni N, ora legale, le prossime scadenze. |
 | `reminders.test.ts` | Gli avvisi delle task importanti: il giorno prima all'orario, «subito» una volta sola, niente per le task fatte o scadute, avvisi passati da non cancellare, id stabili. |
 | `rollover.test.ts` | Quali task passano a oggi: solo le non fatte, nell'ordine, senza doppioni, senza quelle spostate o eliminate. |
 | `later.test.ts` | I gruppi di Più avanti e l'ordine dentro ogni gruppo. |
@@ -15,6 +16,7 @@ Provano le funzioni di `src/core/` con dati scritti a mano, senza database né i
 | `folderIndex.test.ts` | Niente di riservato nell'indice leggibile, dividere e riunire, indici rovinati, a metà o più nuovi. |
 | `folderPlan.test.ts` | I nomi nella cartella di backup, le copie rimaste a metà, il piano (nuovi, rinominati, riservati, eliminati), i conti e le scritte. |
 | `restore.test.ts` | Il ripristino: app vuota e app con dati, ciò che è diverso, Cestino, riservati, categorie omonime, voci dei giorni. |
+| `restorePeriodics.test.ts` | Le periodiche quando si unisce un backup: più avanti o più indietro, ripetizione diversa, accesa o spenta da una parte sola, volte che mancano. |
 | `restoreText.test.ts` | Le frasi del ripristino: singolari, plurali, elenchi di nomi, file che non tornano. |
 | `video.test.ts` | Se un video è largo, il fotogramma dell'anteprima, il punto da cui si riparte, le dimensioni scritte e lo spazio che manca, nomi ed estensioni. |
 | `imageFile.test.ts` | Il formato riconosciuto dai primi byte (HEIC, WAV e file vuoti rifiutati), il ritaglio, il tetto dei megapixel, i nomi strani e la frase finale dell'import. |

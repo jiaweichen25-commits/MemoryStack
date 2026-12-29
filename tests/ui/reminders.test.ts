@@ -19,7 +19,6 @@ const env = vi.hoisted(() => ({
   tapped: [] as Array<() => void>,
 }))
 vi.mock('../../src/platform/reminders', () => ({
-  IMPORTANT_CHANNEL: 'important',
   scheduleReminders: vi.fn(async (list: PlannedReminder[], keep: number[] = []) => {
     env.last = list
     env.keep = keep
@@ -69,7 +68,7 @@ test('una task importante con scadenza venerdì: un avviso giovedì alle 9:00', 
   await vi.waitFor(() => expect(env.last).toEqual([]))
   const [task] = await repo.laterTasks()
   await repo.updateTask(task.id, { important: true })
-  await lastList(list => expect(list).toEqual([{ id: reminderId(task.id), taskId: task.id, at: thursdayAt(9), title: 'Scade domani', body: 'Tesina' }]))
+  await lastList(list => expect(list).toEqual([{ id: reminderId(task.id), taskId: task.id, at: thursdayAt(9), title: 'Scade domani', body: 'Tesina', channel: 'important', periodic: false }]))
   // la scadenza è segnata come avvisata, e il ciclo si ferma: al giro dopo non c'è niente da segnare
   await vi.waitFor(async () => expect((await repo.getTask(task.id))?.remindedDue).toBe('2026-12-11'))
 })
@@ -125,7 +124,7 @@ test('Revisione I2: spunta e Annulla prima che l\'avviso «subito» parta: torna
   const undo = await repo.setDone(entryId, true)
   await lastList(list => expect(list).toEqual([]))
   await undo()
-  await lastList(list => expect(list).toEqual([{ id: reminderId(taskId), taskId, at: new Date(at), title: 'Scade domani', body: 'Tesina' }]))
+  await lastList(list => expect(list).toEqual([{ id: reminderId(taskId), taskId, at: new Date(at), title: 'Scade domani', body: 'Tesina', channel: 'important', periodic: false }]))
 })
 
 test('cambio dell\'orario: l\'avviso si sposta', async () => {
@@ -172,4 +171,14 @@ test('Revisione I1: con le notifiche negate la scadenza non si segna, e l\'avvis
   env.visible.forEach(cb => cb())
   await lastList(list => expect(list).toMatchObject([{ taskId, at: null, title: 'Scade domani' }]))
   await vi.waitFor(async () => expect((await repo.getTask(taskId))?.remindedDue).toBe('2026-12-10'))
+})
+
+test('una periodica senza «Importante» ha i suoi avvisi, che spariscono quando si elimina', async () => {
+  const { repo } = await mountApp()
+  const { task } = await repo.addPeriodic({ title: 'Palestra', categoryId: null, due: '2026-12-11', important: false, repeat: { every: 1, unit: 'week', from: 'due' } })
+  await lastList(list => expect(list).toHaveLength(14))
+  expect(env.last?.[0]).toMatchObject({ at: new Date(2026, 11, 11, 9), title: 'Scade oggi', channel: 'periodic' })
+  expect((await repo.getTask(task.id))?.remindedDue).toBeNull()
+  await repo.deleteTask(task.id, null)
+  await lastList(list => expect(list).toEqual([]))
 })

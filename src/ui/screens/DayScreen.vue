@@ -5,7 +5,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useId, useTemplateRef } from 'vue'
-import { type DateKey, dayTitle, lastThreeDays, longDate, tabLabel } from '../../core/dates'
+import { type DateKey, dayTitle, lastThreeDays, longDate, returnLabel, tabLabel } from '../../core/dates'
 import type { EntryView } from '../../core/model'
 import DayTabs from '../components/DayTabs.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -81,7 +81,10 @@ const paneStyle = computed(() => {
   return { transform: `translateX(${offset.value * (edge ? 0.12 : 0.35)}px)`, transition: 'none' }
 })
 
-/** Spuntare una task in un giorno passato la toglie anche dai giorni dopo in cui era stata riportata: lo dice la snackbar, con Annulla. */
+/**
+ * Completare una periodica dice quando torna. Spuntare un'altra task in un giorno passato la toglie anche dai giorni dopo in cui era stata
+ * riportata: lo dice la snackbar. Tutte e due con Annulla.
+ */
 async function toggle(entry: EntryView): Promise<void> {
   const done = !entry.done
   // Le liste dei giorni che vengono dopo quello della voce, tra le tre tab.
@@ -90,7 +93,9 @@ async function toggle(entry: EntryView): Promise<void> {
   const touchesLaterDays = done && later.some(list => list.some(e => e.taskId === entry.taskId && !e.done))
   const undo = await repo.setDone(entry.id, done)
   // longDate dà "martedì 8 dicembre": nel messaggio va solo il nome del giorno.
-  if (touchesLaterDays) snackbar.show(`Fatta ${longDate(entry.date).split(' ')[0]}: tolta dai giorni dopo`, undo)
+  const weekday = longDate(entry.date).split(' ')[0]
+  if (undo.next) snackbar.show(`${entry.date === today ? 'Fatta' : `Fatta ${weekday}`}. Torna ${returnLabel(undo.next, today)}`, undo)
+  else if (touchesLaterDays) snackbar.show(`Fatta ${weekday}: tolta dai giorni dopo`, undo)
 }
 
 // Il FAB: nuova task nel giorno della tab scelta.

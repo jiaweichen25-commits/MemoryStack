@@ -67,5 +67,13 @@ export class SessionDb extends Dexie {
           Object.assign(d, upgradeDocument(d))
         })
       })
+    // Versione 7 (task periodici): le task già salvate non si ripetono; l'indice serve a trovare le volte di una periodica.
+    this.version(7)
+      .stores({ tasks: 'id, location, categoryId, periodicId' })
+      .upgrade(async tx => {
+        await tx.table('tasks').toCollection().modify((t: Record<string, unknown>) => {
+          Object.assign(t, upgradeTask(t))
+        })
+      })
   }
 }

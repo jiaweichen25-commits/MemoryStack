@@ -45,7 +45,7 @@ test('aggiornare dalla 2 alla 3: le task prendono important false e remindedDue 
   old.close()
 
   const db = new SessionDb(name)
-  expect(await db.tasks.get('t1')).toEqual({ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', important: false, remindedDue: null, remindedAt: null, ...stamp })
+  expect(await db.tasks.get('t1')).toEqual({ id: 't1', title: 'Slide', categoryId: null, due: '2026-12-11', location: 'day', important: false, remindedDue: null, remindedAt: null, repeat: null, periodicId: null, lastDone: null, ...stamp })
   expect(await db.tasks.get('t2')).toMatchObject({ important: false, remindedDue: null, remindedAt: null, deletedAt: 2 })
 })
 
@@ -68,7 +68,7 @@ test('aggiornare dalla 3: nasce la tabella documents, vuota, e le categorie non 
   old.close()
 
   const db = new SessionDb(name)
-  expect(db.verno).toBe(6)
+  expect(db.verno).toBe(7)
   expect(await db.documents.count()).toBe(0)
   // le categorie hanno già il loro kind: l'aggiornamento non le tocca
   expect(await db.categories.get('c1')).toEqual({ id: 'c1', name: 'Appunti', colorIndex: 4, order: 0, kind: 'note', shape: 'circle', ...stamp })
@@ -76,7 +76,7 @@ test('aggiornare dalla 3: nasce la tabella documents, vuota, e le categorie non 
 
 test('un database nuovo ha la tabella documents, vuota', async () => {
   const { db } = await freshRepo()
-  expect(db.verno).toBe(6)
+  expect(db.verno).toBe(7)
   expect(await db.documents.count()).toBe(0)
 })
 
@@ -132,6 +132,25 @@ test('un database 6 con dati, com\'è sul telefono prima di «Video», resta ide
 
   const db = new SessionDb(name)
   expect(await db.categories.toArray()).toEqual(categories)
-  expect(db.verno).toBe(6)
+  expect(db.verno).toBe(7)
   for (const doc of documents) expect(await db.documents.get(doc.id)).toEqual(doc)
+})
+
+test('aggiornare dalla 6 alla 7: le task non sono periodiche, il resto non cambia', async () => {
+  const name = 't-' + crypto.randomUUID()
+  const old = new Dexie(name)
+  old.version(6).stores({ categories: 'id, order, kind', tasks: 'id, location, categoryId', entries: 'id, date, taskId', notes: 'id, createdAt, categoryId', documents: 'id, createdAt, categoryId, kind', settings: 'key' })
+  const stamp = { createdAt: 1, updatedAt: 1, deletedAt: null }
+  const before = [
+    { id: 't1', title: 'Slide', categoryId: 'c', due: '2026-12-11', location: 'day', important: true, remindedDue: '2026-12-11', remindedAt: 5, ...stamp },
+    { id: 't2', title: 'Nel Cestino', categoryId: null, due: null, location: 'later', important: false, remindedDue: null, remindedAt: null, repeat: null, periodicId: null, lastDone: null, ...stamp, deletedAt: 9 },
+  ]
+  await old.table('tasks').bulkAdd(before)
+  old.close()
+
+  const db = new SessionDb(name)
+  expect(db.verno).toBe(7)
+  for (const t of before) expect(await db.tasks.get(t.id)).toEqual({ ...t, repeat: null, periodicId: null, lastDone: null })
+  await db.tasks.update('t1', { periodicId: 'p' })
+  expect((await db.tasks.where('periodicId').equals('p').toArray()).map(t => t.id)).toEqual(['t1'])
 })

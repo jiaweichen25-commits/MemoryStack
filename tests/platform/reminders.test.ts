@@ -1,7 +1,7 @@
 /**
  * Gli avvisi sul telefono (src/platform/reminders.ts; spec 1.1 §7.4–7.5): il plugin ufficiale
  * @capacitor/local-notifications li programma sul canale «Importante», che crea il plugin Java ImportantChannel.
- * Nel browser non succede niente. Gli errori dei plugin si scrivono nella console e non fermano l'app.
+ * Le periodiche usano il canale «Periodiche», e i loro avvisi superati spariscono dalla tendina. Nel browser non succede niente. Gli errori dei plugin si scrivono nella console e non fermano l'app.
  * Capacitor e i due plugin sono finti.
  */
 import type { PlannedReminder } from '../../src/core/reminders'
@@ -10,7 +10,7 @@ import type { PlannedReminder } from '../../src/core/reminders'
 type Module = typeof import('../../src/platform/reminders')
 let dndAllowed: Module['dndAllowed'], ensureChannel: Module['ensureChannel'], notificationsAllowed: Module['notificationsAllowed']
 let openDndSettings: Module['openDndSettings'], openNotificationSettings: Module['openNotificationSettings']
-let requestNotifications: Module['requestNotifications'], scheduleReminders: Module['scheduleReminders'], IMPORTANT_CHANNEL: string
+let requestNotifications: Module['requestNotifications'], scheduleReminders: Module['scheduleReminders']
 let onReminderTapped: Module['onReminderTapped']
 
 // Se fingere di essere su Android, l'ordine delle chiamate e i due plugin finti; vi.hoisted perché i vi.mock salgono in cima al file.
@@ -23,7 +23,7 @@ const env = vi.hoisted(() => {
     track,
     notifications: {
       checkPermissions: vi.fn(), requestPermissions: vi.fn(), getPending: vi.fn(), cancel: vi.fn(), schedule: vi.fn(),
-      addListener: vi.fn(), checkExactNotificationSetting: vi.fn(),
+      addListener: vi.fn(), checkExactNotificationSetting: vi.fn(), getAll: vi.fn(), removeDeliveredNotificationsById: vi.fn(),
     },
     channel: { createChannel: vi.fn(), isDndAllowed: vi.fn(), openDndSettings: vi.fn(), openNotificationSettings: vi.fn() },
   }
@@ -35,11 +35,11 @@ vi.mock('@capacitor/core', () => ({
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: env.notifications }))
 
 const NOW = new Date(2026, 11, 9, 22).getTime()
-const reminder = (over: Partial<PlannedReminder> = {}): PlannedReminder => ({ id: 7, taskId: 't', at: null, title: 'Scade domani', body: 'Tesina', ...over })
+const reminder = (over: Partial<PlannedReminder> = {}): PlannedReminder => ({ id: 7, taskId: 't', at: null, title: 'Scade domani', body: 'Tesina', channel: 'important', periodic: false, ...over })
 
 beforeEach(async () => {
   vi.resetModules()
-  ;({ dndAllowed, ensureChannel, notificationsAllowed, openDndSettings, openNotificationSettings, requestNotifications, scheduleReminders, IMPORTANT_CHANNEL, onReminderTapped } =
+  ;({ dndAllowed, ensureChannel, notificationsAllowed, openDndSettings, openNotificationSettings, requestNotifications, scheduleReminders, onReminderTapped } =
     await import('../../src/platform/reminders'))
   env.calls.length = 0
   env.notifications.checkPermissions.mockResolvedValue({ display: 'granted' })
@@ -48,6 +48,8 @@ beforeEach(async () => {
   env.notifications.getPending.mockImplementation(env.track('getPending', { notifications: [{ id: 3 }, { id: 4 }] }))
   env.notifications.cancel.mockImplementation(env.track('cancel'))
   env.notifications.schedule.mockImplementation(env.track('schedule'))
+  env.notifications.getAll.mockResolvedValue({ notifications: [] })
+  env.notifications.removeDeliveredNotificationsById.mockResolvedValue(undefined)
   env.channel.createChannel.mockImplementation(env.track('createChannel'))
   env.channel.isDndAllowed.mockResolvedValue({ allowed: true })
   env.channel.openDndSettings.mockResolvedValue(undefined)
@@ -78,7 +80,7 @@ test('su Android: cancella i pendenti e programma sul canale important, con at n
   expect(env.notifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 3 }, { id: 4 }] })
   expect(env.notifications.schedule).toHaveBeenCalledWith({
     notifications: [
-      { id: 7, title: 'Scade domani', body: 'Tesina', channelId: IMPORTANT_CHANNEL, schedule: { at: new Date(NOW + 1000), allowWhileIdle: true }, isExactNotification: true },
+      { id: 7, title: 'Scade domani', body: 'Tesina', channelId: 'important', schedule: { at: new Date(NOW + 1000), allowWhileIdle: true }, isExactNotification: true },
       { id: 8, title: 'Scade domani', body: 'Slide', channelId: 'important', schedule: { at, allowWhileIdle: true }, isExactNotification: true },
     ],
   })
@@ -204,4 +206,41 @@ test('Revisione I3: avvisi esatti solo se Android li concede, così il plugin no
   await expect(scheduleReminders([reminder()])).resolves.toBe(true)
   expect(exact()).toBe(false)
   error.mockRestore()
+})
+
+test('prima programma e poi cancella, senza toccare gli id riprogrammati', async () => {
+  env.native = true
+  await scheduleReminders([reminder({ id: 3 })])
+  expect(env.calls.indexOf('schedule')).toBeLessThan(env.calls.indexOf('cancel'))
+  expect(env.notifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 4 }] })
+})
+
+test('una periodica va sul canale «Periodiche», riconoscibile; se è importante su «Importante»', async () => {
+  env.native = true
+  await scheduleReminders([reminder({ channel: 'periodic', periodic: true }), reminder({ id: 8, periodic: true })])
+  const { notifications } = env.notifications.schedule.mock.calls[0][0]
+  expect(notifications).toMatchObject([
+    { channelId: 'periodic', extra: { periodic: true } },
+    { channelId: 'important', extra: { periodic: true } },
+  ])
+})
+
+test('dalla tendina spariscono gli avvisi superati delle periodiche, non quello da tenere né quelli delle altre task', async () => {
+  env.native = true
+  env.notifications.getAll.mockResolvedValue({ notifications: [{ id: 20, extra: { periodic: true } }, { id: 21, extra: { periodic: true } }, { id: 22 }, { id: 23, extra: null }] })
+  await scheduleReminders([reminder()], [21])
+  expect(env.notifications.getAll).toHaveBeenCalledWith({ state: 'TRIGGERED' })
+  expect(env.notifications.removeDeliveredNotificationsById).toHaveBeenCalledWith({ ids: [20] })
+  // anche quando non c'è più niente da programmare
+  env.notifications.removeDeliveredNotificationsById.mockClear()
+  await scheduleReminders([])
+  expect(env.notifications.removeDeliveredNotificationsById).toHaveBeenCalledWith({ ids: [20, 21] })
+})
+
+test('se la tendina non si può leggere, gli avvisi risultano programmati lo stesso', async () => {
+  env.native = true
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  env.notifications.getAll.mockRejectedValue(new Error('rotto'))
+  await expect(scheduleReminders([reminder()])).resolves.toBe(true)
+  expect(error).toHaveBeenCalled()
 })
