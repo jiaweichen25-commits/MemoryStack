@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!--
+  La pagina che presenta MemoryStack: testi e struttura. L'aspetto è in stile.css, il movimento in scena.js (seconda sezione) e scorri.js (le altre).
+  Le righe dei tre giorni sono scritte qui come si vedono mercoledì 14, così la pagina si legge anche senza JavaScript.
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemoryStack</title>
+  <meta name="description" content="App per Android che tiene insieme le task della giornata, le note e i file. Quello che non finisci oggi lo ritrovi domani.">
+  <meta name="theme-color" content="#A9E5C8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='21 21 66 66'%3E%3Crect x='21' y='21' width='66' height='66' rx='16' fill='%23A9E5C8'/%3E%3Cg stroke-linejoin='round' stroke-width='1.6'%3E%3Cpath transform='translate(31.25 31.75) scale(.604)' fill='%23F2B705' stroke='%23F2B705' d='M12 2.8 14.76 9l6.75.71-5.04 4.54 1.41 6.64L12 17.5l-5.88 3.39 1.41-6.64L2.49 9.71 9.24 9z'/%3E%3Cpath transform='translate(31.5 47) scale(.583)' fill='%23E5484D' stroke='%23E5484D' d='M12 2.6 19.6 12 12 21.4 4.4 12z'/%3E%3Cpath transform='translate(31.75 62.25) scale(.5625)' fill='%231971E0' stroke='%231971E0' d='M20.4 14.6A9 9 0 1 1 9.4 3.6a7.4 7.4 0 0 0 11 11z'/%3E%3C/g%3E%3Cpath d='M52 39h20M52 54h20M52 69h13' stroke='%23fff' stroke-width='5.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="stile.css">
+  <script src="scena.js" defer></script>
+  <script src="scorri.js" defer></script>
+</head>
+<body>
+
+<!-- Le forme delle categorie (gli stessi tracciati dell'icona e di src/ui/shapes.ts) e i segni delle righe, disegnati una volta sola. -->
+<svg class="disegni" aria-hidden="true">
+  <symbol id="stella" viewBox="0 0 24 24"><path d="M12 2.8 14.76 9l6.75.71-5.04 4.54 1.41 6.64L12 17.5l-5.88 3.39 1.41-6.64L2.49 9.71 9.24 9z"/></symbol>
+  <symbol id="rombo" viewBox="0 0 24 24"><path d="M12 2.6 19.6 12 12 21.4 4.4 12z"/></symbol>
+  <symbol id="mezzaluna" viewBox="0 0 24 24"><path d="M20.4 14.6A9 9 0 1 1 9.4 3.6a7.4 7.4 0 0 0 11 11z"/></symbol>
+  <symbol id="esagono" viewBox="0 0 24 24"><path d="M7.2 3.8h9.6L21.5 12l-4.7 8.2H7.2L2.5 12z"/></symbol>
+  <symbol id="cuore" viewBox="0 0 24 24"><path d="M12 20.4C5.6 15.4 3 12.3 3 8.7A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 9 2.1c0 3.6-2.6 6.7-9 11.7z"/></symbol>
+  <symbol id="occhio" viewBox="0 0 24 24"><path d="M4 4l16 16M9.5 5.7A9.8 9.8 0 0 1 12 5.4c4.3 0 7.8 2.5 9.4 6.3a10.6 10.6 0 0 1-2.5 3.6M6.2 7.4a10.7 10.7 0 0 0-3.6 4.3c1.6 3.8 5.1 6.3 9.4 6.3 1.4 0 2.7-.3 3.9-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="spunta" viewBox="0 0 18 18"><path d="m4.2 9.4 3.2 3.2 6.6-6.8"/></symbol>
+  <symbol id="orologio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 3.3"/></symbol>
+  <symbol id="data" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9.5h16M8 2.8V5m8-2.2V5m-1 11h.01"/></symbol>
+  <symbol id="passata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.2v5.6m0 3.5v.01"/></symbol>
+  <symbol id="ripete" viewBox="0 0 24 24"><path d="M9 19.5A8 8 0 0 1 6.3 6.4M4 5.6h3.5v3.6M15 4.5a8 8 0 0 1 2.7 13.1m2.3.8h-3.5v-3.6"/></symbol>
+  <symbol id="importante" viewBox="0 0 24 24"><path d="m6.5 12 5.5-5.5 5.5 5.5m-11 7 5.5-5.5 5.5 5.5"/></symbol>
+</svg>
+
+<main>
+
+  <!-- 1. Il nome, una frase, il telefono: le tre righe dell'icona, grandi quanto la pagina -->
+  <section class="apertura" aria-label="MemoryStack">
+    <div class="righe">
+      <svg class="forma stella" aria-hidden="true"><use href="#stella"/></svg>
+      <h1 class="barra"><span>MemoryStack</span></h1>
+      <svg class="forma rombo" aria-hidden="true"><use href="#rombo"/></svg>
+      <svg class="forma mezzaluna" aria-hidden="true"><use href="#mezzaluna"/></svg>
+      <p>
+        <span class="barra"><span>Quello che non finisci oggi</span></span>
+        <span class="barra corta"><span>lo ritrovi domani.</span></span>
+      </p>
+    </div>
+    <div class="telefono">
+      <img src="immagini/giornata.webp" width="1080" height="2399" decoding="sync" alt="La schermata Giornata di mercoledì 14: sei task da fare, tre delle quali arrivano dai giorni prima, e due completate.">
+    </div>
+  </section>
+
+  <!-- 2. La giornata che va avanti da sola: le tre tab dell'app, aperte una accanto all'altra -->
+  <section class="giornate" aria-labelledby="titolo-giornate">
+    <div class="scena">
+      <header>
+        <h2 id="titolo-giornate">La giornata va avanti da sola</h2>
+        <p>Le task non finite passano in cima al giorno dopo, e accanto leggi da quanto ti seguono.</p>
+      </header>
+
+      <div class="cielo" aria-hidden="true">
+        <svg class="sole" viewBox="0 0 24 12"><path d="M0 12a12 12 0 0 1 24 0z"/></svg>
+        <svg class="luna"><use href="#mezzaluna"/></svg>
+        <svg class="astro"><use href="#stella"/></svg>
+        <svg class="astro"><use href="#stella"/></svg>
+        <svg class="astro"><use href="#stella"/></svg>
+        <svg class="astro"><use href="#stella"/></svg>
+        <svg class="astro"><use href="#stella"/></svg>
+      </div>
+
+      <div class="foglio">
+        <div class="tab" aria-hidden="true"><span>Lun 12</span><span>Mar 13</span><span>Mer 14</span><i></i></div>
+        <div class="giorni">
+
+          <article>
+            <h3>Lunedì 12</h3>
+            <ul>
+              <li data-task="relazione"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Relazione di fisica sul pendolo</span></b><small><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span><span class="vicina"><svg aria-hidden="true"><use href="#orologio"/></svg>Entro ven 16</span><span class="riporto">Riportata</span></small></li>
+              <li data-task="libro"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Restituire il libro in biblioteca</span></b><small><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="scaduta"><svg aria-hidden="true"><use href="#passata"/></svg>Scaduta ieri</span><span class="riporto">Riportata</span></small></li>
+              <li data-task="storia" class="fatta"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Schema di storia: il Congresso di Vienna</span><i class="solo-voce"> (fatta)</i></b><small><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span></small></li>
+              <li data-task="mensola" class="fatta"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Dipingere la mensola</span><i class="solo-voce"> (fatta)</i></b><small><span><svg class="segno progetti" aria-hidden="true"><use href="#esagono"/></svg>Progetti</span></small></li>
+            </ul>
+          </article>
+
+          <article>
+            <h3>Martedì 13</h3>
+            <ul>
+              <li data-task="relazione"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Relazione di fisica sul pendolo</span></b><small><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span><span class="vicina"><svg aria-hidden="true"><use href="#orologio"/></svg>Entro ven 16</span><span class="riporto">Riportata</span></small></li>
+              <li data-task="libro"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Restituire il libro in biblioteca</span></b><small><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="scaduta"><svg aria-hidden="true"><use href="#passata"/></svg>Scaduta ieri</span><span class="riporto">Riportata</span></small></li>
+              <li data-task="pile"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Comprare le pile per la bilancia</span></b><small><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="riporto">Riportata</span></small></li>
+              <li data-task="tema" class="fatta"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Tema di italiano</span><i class="solo-voce"> (fatta)</i></b><small><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span></small></li>
+              <li data-task="biscotti" class="fatta"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Provare la ricetta dei biscotti</span><i class="solo-voce"> (fatta)</i></b><small><span><svg class="segno distrazioni" aria-hidden="true"><use href="#mezzaluna"/></svg>Distrazioni</span></small></li>
+            </ul>
+          </article>
+
+          <article>
+            <h3>Mercoledì 14</h3>
+            <ul>
+              <li data-task="relazione"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Relazione di fisica sul pendolo</span></b><small><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span><span class="vicina"><svg aria-hidden="true"><use href="#orologio"/></svg>Entro ven 16</span><span class="riporto">Da 2 giorni</span></small></li>
+              <li data-task="libro"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Restituire il libro in biblioteca</span></b><small><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="scaduta"><svg aria-hidden="true"><use href="#passata"/></svg>Scaduta ieri</span><span class="riporto">Da 2 giorni</span></small></li>
+              <li data-task="pile"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Comprare le pile per la bilancia</span></b><small><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="riporto">Da ieri</span></small></li>
+              <li data-task="piante"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Innaffiare le piante</span></b><small><span><svg aria-hidden="true"><use href="#ripete"/></svg>Ogni 3 giorni</span><span><svg class="segno casa" aria-hidden="true"><use href="#rombo"/></svg>Casa</span><span class="vicina"><svg aria-hidden="true"><use href="#orologio"/></svg>Scade oggi</span></small></li>
+              <li data-task="matematica"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Studiare per la verifica di matematica</span></b><small><span><svg aria-hidden="true"><use href="#importante"/></svg>Importante</span><span><svg class="segno studio" aria-hidden="true"><use href="#stella"/></svg>Studio</span><span class="vicina"><svg aria-hidden="true"><use href="#orologio"/></svg>Entro domani</span></small></li>
+              <li data-task="circuito"><i class="casella"><svg aria-hidden="true"><use href="#spunta"/></svg></i><b><span>Disegnare il circuito della lampada</span></b><small><span><svg class="segno progetti" aria-hidden="true"><use href="#esagono"/></svg>Progetti</span></small></li>
+            </ul>
+          </article>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Le cose che tornano: tre settimane di calendario, con i segni che saltano da una data all'altra -->
+  <section class="ritorni" aria-labelledby="titolo-ritorni">
+    <div class="quadro">
+      <div class="testo">
+        <h2 id="titolo-ritorni">Quello che si ripete torna da solo</h2>
+        <p>Il giorno della scadenza compare nella Giornata. Le volte perse non si accumulano: ne trovi una sola.</p>
+        <ul class="regole">
+          <li><svg class="casa" aria-hidden="true"><use href="#rombo"/></svg><div><h3>Innaffiare le piante</h3><p>Ogni 3 giorni, contati da quando lo fai.</p></div></li>
+          <li><svg class="sport" aria-hidden="true"><use href="#cuore"/></svg><div><h3>Pagare la palestra</h3><p>Ogni mese, sempre il giorno 1.</p></div></li>
+        </ul>
+      </div>
+      <div class="mese">
+        <div class="settimana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+        <ol class="calendario" aria-label="Dal 12 ottobre al 1 novembre">
+            <li><span>12</span></li>
+            <li><span>13</span></li>
+            <li data-segno data-torna="Fatta. Torna sab 17"><span>14<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>15</span></li>
+            <li><span>16</span></li>
+            <li data-segno data-torna="Fatta. Torna mar 20"><span>17<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>18</span></li>
+            <li><span>19</span></li>
+            <li class="saltata" data-segno><span>20<i class="solo-voce"> ottobre: Innaffiare le piante, passata ad altro giorno</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li data-segno data-torna="Fatta. Torna sab 24"><span>21<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>22</span></li>
+            <li><span>23</span></li>
+            <li data-segno data-torna="Fatta. Torna mar 27"><span>24<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>25</span></li>
+            <li><span>26</span></li>
+            <li data-segno data-torna="Fatta. Torna ven 30"><span>27<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>28</span></li>
+            <li><span>29</span></li>
+            <li data-segno data-torna="Fatta. Torna lun 2"><span>30<i class="solo-voce"> ottobre: Innaffiare le piante, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#rombo"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#rombo"/></svg></li>
+            <li><span>31</span></li>
+            <li class="palestra" data-segno data-torna="Fatta. Torna l'1 dic"><span>1<i class="solo-voce"> novembre: Pagare la palestra, fatta</i></span><svg class="grande" aria-hidden="true"><use href="#cuore"/></svg><svg class="fatto" aria-hidden="true"><use href="#spunta"/></svg><svg class="piccola" aria-hidden="true"><use href="#cuore"/></svg></li>
+        </ol>
+        <p class="avviso" aria-hidden="true"><span>Fatta. Torna l'1 dic</span><b>Annulla</b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. I file: i segni delle categorie si aprono e diventano finestre -->
+  <section class="file" aria-labelledby="titolo-file">
+    <div class="testo">
+      <h2 id="titolo-file">I tuoi file si aprono qui dentro</h2>
+      <p>Quando ne aggiungi uno l'app ne fa una copia sua: se l'originale sparisce, qui resta.</p>
+    </div>
+    <div class="finestre">
+      <figure class="pdf" data-moto>
+        <svg viewBox="1.6 2.9 20.8 18.2" role="img" aria-label="Una pagina di un PDF sul pendolo, con il disegno">
+          <mask id="m-esagono"><use href="#esagono" width="24" height="24"/></mask>
+          <g mask="url(#m-esagono)"><path fill="#fff" d="M0 0h24v24H0z"/><image href="immagini/pdf.webp" x="5.6" y="5.2" width="13.6" height="11.4"/></g>
+          <use class="velo studio" href="#esagono" width="24" height="24"/>
+        </svg>
+        <figcaption><h3>PDF</h3><p>Si riaprono dove eri arrivato.</p></figcaption>
+      </figure>
+      <figure class="immagini" data-moto>
+        <svg viewBox="2 3.1 20 18.3" role="img" aria-label="Colline al tramonto, una delle immagini di esempio">
+          <mask id="m-cuore"><use href="#cuore" width="24" height="24"/></mask>
+          <g mask="url(#m-cuore)"><image href="immagini/colline.webp" x="-.5" y="3" width="25" height="18.7" preserveAspectRatio="xMidYMid slice"/></g>
+          <use class="velo sport" href="#cuore" width="24" height="24"/>
+        </svg>
+        <figcaption><h3>Immagini</h3><p>Due dita le ingrandiscono, un dito di lato passa alla prossima.</p></figcaption>
+      </figure>
+      <figure class="audio" data-moto>
+        <svg viewBox="0 0 24 12" role="img" aria-label="Le onde di un suono, con il tasto per ascoltarlo">
+          <path class="lezioni" d="M0 12a12 12 0 0 1 24 0z"/>
+          <g class="onde"><path d="M1.8 12a10.2 10.2 0 0 1 20.4 0"/><path d="M4 12a8 8 0 0 1 16 0"/><path d="M6.2 12a5.8 5.8 0 0 1 11.6 0"/></g>
+          <path fill="#fff" d="M8.4 12a3.6 3.6 0 0 1 7.2 0z"/><path class="lezioni" d="m11.2 9.7 2.2 1.2-2.2 1.2z"/>
+        </svg>
+        <figcaption><h3>Audio</h3><p>Continuano a schermo spento. Se ti sfugge una parola, un tasto la fa risentire piano.</p></figcaption>
+      </figure>
+      <figure class="video" data-moto>
+        <svg viewBox="3.3 1.6 17.4 20.8" role="img" aria-label="Il video di un pendolo che oscilla">
+          <mask id="m-rombo"><use href="#rombo" width="24" height="24"/></mask>
+          <g mask="url(#m-rombo)">
+            <path fill="#dfe9f3" d="M0 0h24v24H0z"/><path fill="#b08968" d="M0 17.6h24V24H0zM8 4.2h8v.7H8z"/>
+            <g class="pendolo"><path stroke="#333" stroke-width=".12" d="M12 4.9v9"/><circle cx="12" cy="13.9" r="1.5" fill="#6750a4"/></g>
+          </g>
+          <use class="velo esperimenti" href="#rombo" width="24" height="24"/>
+        </svg>
+        <figcaption><h3>Video</h3><p>Anche più grandi di 2 GB. Tieni premuto e vanno al doppio della velocità.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. Resta tutto sul telefono: una nota diventa riservata, e le barre dell'icona ne coprono il testo -->
+  <section class="privata" aria-labelledby="titolo-privata">
+    <div class="testo">
+      <h2 id="titolo-privata">Resta tutto sul telefono</h2>
+      <dl>
+        <dt>Senza internet</dt><dd>Nessun account e nessun server. I dati escono solo se li esporti o fai un backup.</dd>
+        <dt>Riservata</dt><dd>Note e file che si aprono solo con l'impronta o il PIN. È un lucchetto sull'app: nell'elenco si legge il titolo, il resto no.</dd>
+        <dt>Backup</dt><dd>Una copia nella cartella che scegli tu. Le cose riservate ci vanno cifrate, con una tua password.</dd>
+      </dl>
+    </div>
+    <div class="nota" data-moto>
+      <h3>Diario di ottobre</h3>
+      <p>
+        <span>Oggi ho provato la ricetta</span> <span>dei biscotti: troppo limone,</span> <span>ma sono spariti in dieci</span> <span>minuti. La mensola è dritta,</span> <span>più o meno.</span>
+      </p>
+      <div class="interruttore" aria-hidden="true"><svg><use href="#occhio"/></svg>Riservata<i></i></div>
+    </div>
+  </section>
+
+  <!-- 6. Chi l'ha fatta: la pagina torna a essere l'icona, e lo sfondo si sceglie come nell'app -->
+  <section class="chiusura" aria-labelledby="titolo-chiusura">
+    <svg class="icona" data-moto viewBox="30 31 46.5 46.5" aria-hidden="true">
+      <g transform="translate(31.25 31.75) scale(.604)"><use class="stella" href="#stella" width="24" height="24"/></g>
+      <g transform="translate(31.5 47) scale(.583)"><use class="rombo" href="#rombo" width="24" height="24"/></g>
+      <g transform="translate(31.75 62.25) scale(.5625)"><use class="mezzaluna" href="#mezzaluna" width="24" height="24"/></g>
+      <path d="M52 39h20M52 54h20M52 69h13"/>
+    </svg>
+    <div class="testo">
+      <h2 id="titolo-chiusura">Fatta da una persona sola, per sé.</h2>
+      <a class="pulsante" href="https://github.com/jiaweichen25-commits/MemoryStack">Guarda il codice su GitHub</a>
+      <fieldset>
+        <legend>Nell'app lo sfondo dell'icona lo scegli tu. Prova qui:</legend>
+        <label class="menta"><input type="radio" name="sfondo"><span>Menta</span></label><label class="lilla"><input type="radio" name="sfondo"><span>Lilla</span></label><label class="rosa"><input type="radio" name="sfondo"><span>Rosa</span></label><label class="pesca"><input type="radio" name="sfondo" checked><span>Pesca</span></label><label class="giallo"><input type="radio" name="sfondo"><span>Giallo</span></label><label class="cielo"><input type="radio" name="sfondo"><span>Cielo</span></label>
+      </fieldset>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
