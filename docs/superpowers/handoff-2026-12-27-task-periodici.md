@@ -8,9 +8,9 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Spec:** `docs/superpowers/specs/2026-12-27-task-periodici-design.md`, approvata dall'utente con il mockup `mockup/periodici.html`.
 - **Piano:** `docs/superpowers/plans/2026-12-27-task-periodici.md`, 8 task, fatti tutti.
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, poi la revisione di tutto il branch da un revisore con il contesto pulito.
-- **Branch:** `claude/task-periodici-c9ee69`, partito da `main` a `92fbb89`. Nessun push, non unito in `main`.
+- **Branch:** `claude/task-periodici-c9ee69`, partito da `main` a `92fbb89`, unito in `main` il 2026-12-29 senza conflitti. Nessun push.
 - **Verifiche:** 1293 test verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato.
-- **Sul Pixel** è installata dal 2026-12-29. Provate dall'utente la comparsa in Giornata, la spunta, «Annulla» e «Salta»; gli avvisi ancora no. L'elenco delle prove è in `TODO-v1.1.md`, «Task periodici».
+- **Sul Pixel** è installata dal 2026-12-29. Provate dall'utente la comparsa in Giornata, la spunta, «Annulla», «Salta», gli avvisi e «Non disturbare»; i dati di prima ci sono tutti. L'elenco delle prove che restano è in `TODO-v1.1.md`, «Task periodici».
 
 ## Cosa c'è di nuovo
 
