@@ -197,8 +197,7 @@ Sul branch `claude/backup-file-2f5a99`. Consegne: `docs/superpowers/handoff-2026
 Sul branch `claude/task-periodici-c9ee69`. Consegne: `docs/superpowers/handoff-2026-12-27-task-periodici.md`. Installata sul Pixel il 2026-12-29, sopra la versione del 26 dicembre. Il database passa dalla versione 6 alla 7: un'app più vecchia non lo legge più.
 
 - [x] **Una periodica che scade oggi** sta in Giornata e in Più avanti; la spunta, «Annulla» e «Salta questa volta» funzionano (2026-12-29, detto dall'utente).
-
-- [ ] **Aggiornamento sopra i dati veri:** task, note, file e Archivio ci sono tutti, nessuna task è diventata periodica.
+- [x] **Aggiornamento sopra i dati veri** (2026-12-29): i dati ci sono tutti come prima, detto dall'utente.
 - [ ] **Avviso all'orario con l'app chiusa,** per una periodica che scade domani: uno solo, «Scade oggi».
 - [ ] **Una quotidiana per due giorni senza aprire l'app:** un avviso al giorno. Aprendo l'app, nella tendina resta al massimo quello di oggi, e in Giornata c'è una volta sola, «Scade oggi».
 - [ ] **«Non disturbare» acceso:** la periodica normale non suona, quella anche «Importante» sì.
