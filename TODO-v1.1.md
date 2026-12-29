@@ -263,10 +263,12 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] **M5:** il commento iniziale di `src/platform/appLifecycle.ts` e la sua riga in `src/platform/README.md` non citano `reminderSync.ts` e `SettingsScreen.vue`.
 - [ ] **M6:** se il primo giro del ricalcolo dà errore, un ricalcolo arrivato nel frattempo si perde fino al cambio successivo.
   - Correzione: spostare il `try/catch` dentro il ciclo in `src/ui/reminderSync.ts`.
-- [ ] **M7** (trovato il 2026-12-29 facendo gli screenshot): aprendo una giornata dell'Archivio, le scritte dell'elenco restano sopra quelle della giornata.
-  - Visto in Chrome e in Edge sul computer; sul telefono è da controllare.
+- [x] **M7** (trovato e corretto il 2026-12-29, facendo gli screenshot): aprendo una giornata dell'Archivio, le scritte dell'elenco restavano sopra quelle della giornata.
   - Causa: `.row-main` ha `z-index: 1` in `src/styles/base.css`, e `ArchiveDay` sta dentro `ArchiveScreen` con `z-index: 0`.
-  - Correzione: `isolation: isolate` sul contenuto di `ArchiveScreen`. Poi la foto di una giornata può entrare nella guida.
+  - Correzione: `isolation: isolate` sull'elenco di `ArchiveScreen`. Provata in Chrome sul computer: in cima e con l'elenco scorso, aprendo e chiudendo, tema chiaro e scuro.
+  - [ ] Da provare sul Pixel.
+- [ ] **M8** (visto il 2026-12-29 provando M7, c'era già): aprendo una giornata dell'Archivio con l'elenco scorso in giù, la barra in alto della giornata ha il colore di quando si è scorso, anche se lei è in cima.
+  - Causa: `.screen.scrolled` in `src/styles/base.css` cambia `--bar-bg`, e `ArchiveDay` la eredita perché sta dentro `ArchiveScreen`.
 
 ## Migliorie consigliate
 

@@ -227,6 +227,10 @@ const PHOTOS = {
     await tap('Pausa')
   },
   archivio: () => go('Archivio'),
+  'archivio-giornata': async () => {
+    await go('Archivio')
+    await tap('Venerdì 9', '.archive-row .row-main')
+  },
   cestino: async () => {
     await go('Impostazioni')
     await tap('Apri il Cestino', '.set-row')

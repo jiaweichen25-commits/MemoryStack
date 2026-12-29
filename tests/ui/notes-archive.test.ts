@@ -1,9 +1,10 @@
 /**
  * Schermate Note e Archivio (Task 12 del piano; spec §7.7 e §7.9).
  * Note: una nota nuova compare in alto con la sua data, si modifica, eliminata va nel Cestino e Annulla la riporta; stato vuoto.
- * Archivio: le giornate più vecchie delle tab con i conteggi, l'apertura in sola lettura e lo stato vuoto.
+ * Archivio: le giornate più vecchie delle tab con i conteggi, l'apertura in sola lettura, la regola che tiene l'elenco sotto la giornata e lo stato vuoto.
  */
 
+import { readFileSync } from 'node:fs'
 import { nextTick } from 'vue'
 import { enableAutoUnmount, type VueWrapper } from '@vue/test-utils'
 import type { SessionDb } from '../../src/db/schema'
@@ -144,6 +145,23 @@ describe('Archivio', () => {
     await nextTick()
     expect(stack()).toEqual(['archive'])
     expect(wrapper.find('section[aria-label="Sabato 5 dicembre"]').exists()).toBe(false)
+  })
+
+  /**
+   * M7: le righe hanno z-index 1 e la giornata, che sta dentro la schermata dell'Archivio, ha 0: senza la regola le scritte dell'elenco le passano sopra.
+   * happy-dom non calcola le sovrapposizioni: qui si controlla solo che la regola ci sia, e sull'elenco giusto. Che si veda bene è provato nel browser.
+   */
+  test('l\'elenco ha un livello suo, così le sue righe non passano sopra la giornata aperta', async () => {
+    const { wrapper } = await mountApp(fillArchive)
+    await openFromMenu(wrapper, 'Archivio')
+    await vi.waitFor(() => expect(archiveRows(wrapper)).toHaveLength(2))
+    await archiveRows(wrapper)[0].get('.row-main').trigger('click')
+    // L'elenco è in un .content della schermata, la giornata è accanto e non dentro: isolando il primo si isola solo lui.
+    const list = archiveRows(wrapper)[0].element.closest('.content')
+    expect(list?.parentElement).toBe(screen(wrapper, 'Archivio').element)
+    expect(list?.contains(screen(wrapper, 'Sabato 5 dicembre').element)).toBe(false)
+    const style = /<style scoped>([\s\S]*)<\/style>/.exec(readFileSync('src/ui/screens/ArchiveScreen.vue', 'utf8'))?.[1] ?? ''
+    expect(style).toMatch(/^\.content\{isolation:isolate\}$/m)
   })
 
   test('stato vuoto', async () => {

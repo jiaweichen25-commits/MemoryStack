@@ -211,11 +211,11 @@ Le task importanti possono avvisarti anche con «Non disturbare», se lo permett
 
 ## Archivio e Cestino
 
-| <img src="immagini/archivio.webp" width="250" alt="L'Archivio, con quattro giornate e quante task sono state fatte"> | <img src="immagini/cestino.webp" width="250" alt="Il Cestino con un'immagine, una task e una nota da ripristinare"> |
-|:---:|:---:|
-| L'Archivio | Il Cestino |
+| <img src="immagini/archivio.webp" width="250" alt="L'Archivio, con quattro giornate e quante task sono state fatte"> | <img src="immagini/archivio-giornata.webp" width="250" alt="Venerdì 9 ottobre aperto dall'Archivio, con le task di quel giorno"> | <img src="immagini/cestino.webp" width="250" alt="Il Cestino con un'immagine, una task e una nota da ripristinare"> |
+|:---:|:---:|:---:|
+| L'Archivio | Un tocco apre una giornata | Il Cestino |
 
-**L'Archivio** è nel menù e raccoglie le giornate più vecchie delle tre tab. Un tocco ne apre una, solo da leggere.
+**L'Archivio** è nel menù e raccoglie le giornate più vecchie delle tre tab. Un tocco ne apre una, con le task fatte e quelle no: è solo da leggere, non si cambia niente. **Indietro** torna all'elenco.
 
 **Il Cestino** è in Impostazioni → **Apri il Cestino**. Quello che elimini ci resta 30 giorni, poi sparisce per sempre.
 
