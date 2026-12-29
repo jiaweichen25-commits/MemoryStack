@@ -1,11 +1,12 @@
 /**
  * Controlla le azioni sulle task, ognuna con il suo Annulla: spunta e tolta spunta, riordino,
- * Rimanda a Più avanti, Porta in oggi ed Elimina. Poi le categorie: elenchi separati per task e note, modifica di nome, colore e forma,
+ * Rimanda a Più avanti, Porta in oggi ed Elimina, anche con l'Annulla toccato dopo la mezzanotte. Poi le categorie: elenchi separati per task e note, modifica di nome, colore e forma,
  * ed eliminazione di una categoria in uso, le cui task restano senza categoria (Review Focus 5).
  */
 import { groupLater } from '../../src/core/later'
 import type { Repo } from '../../src/db/repo'
 import { freshRepo, putEntry, putNoteRow, putTask } from './helpers'
+import { day, entryOf, photo, world } from './periodicHelpers'
 
 // l'ora dell'orologio di freshRepo (9 dicembre 2026, 10:00) in millisecondi: le azioni la scrivono in doneAt e deletedAt
 const NOW = new Date(2026, 11, 9, 10).getTime()
@@ -86,7 +87,7 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
   // A è già in oggi; Tesina sta in Più avanti
   await putEntry(db, await putTask(db, 'A'), '2026-12-09')
   const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03', important: false }, 'later')
-  const undo = await repo.bringToday(T.id)
+  const undo = (await repo.bringToday(T.id))!
   const view = await repo.dayEntries('2026-12-09')
   expect(view.map(v => v.task.title)).toEqual(['A', 'Tesina'])
   // since è oggi: per il riporto la task comincia adesso
@@ -100,11 +101,9 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
 test('Porta in oggi toccato due volte (doppio tocco) mette la task in oggi una volta sola', async () => {
   const { repo } = await freshRepo()
   const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
-  const undoFirst = await repo.bringToday(T.id)
-  const undoSecond = await repo.bringToday(T.id)
-  expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
-  // il secondo tocco non ha fatto niente, quindi neanche il suo Annulla
-  await undoSecond()
+  const undoFirst = (await repo.bringToday(T.id))!
+  // il secondo tocco non ha fatto niente, quindi non c'è niente da annullare
+  expect(await repo.bringToday(T.id)).toBeNull()
   expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
   await undoFirst()
   expect(await titles(repo, '2026-12-09')).toEqual([])
@@ -139,6 +138,74 @@ test('togliere la spunta in un giorno passato a una task ora in Più avanti la l
   await repo.setDone(l8.id, false)
   expect(await titles(repo, '2026-12-09')).toEqual([])
   expect((await repo.laterTasks()).map(t => t.title)).toEqual(['L'])
+})
+
+describe('una task normale nei giorni', () => {
+  const plain = { title: 'Palestra', categoryId: null, due: null, important: false }
+  const both = async (repo: Repo) => [await day(repo, '2027-01-05'), await day(repo, '2027-01-06')]
+
+  test('fatta ieri ma spuntata oggi per sbaglio: tolta la spunta di oggi vale quella di ieri', async () => {
+    const w = await world()
+    await w.repo.addTask(plain, { day: '2027-01-05' })
+    await w.go('2027-01-06')
+    const today = await entryOf(w.repo, '2027-01-06')
+    await w.repo.setDone(today.id, true)
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    const before = await photo(w.db)
+    const undo = await w.repo.setDone(today.id, false)
+    expect(await both(w.repo)).toEqual([['☑ Palestra'], []])
+    // un secondo tocco, con la riga già sparita, non fa niente
+    await w.repo.setDone(today.id, false)
+    await w.go('2027-01-07')
+    expect(await day(w.repo, '2027-01-07')).toEqual([])
+    await undo()
+    expect(await photo(w.db)).toEqual(before)
+  })
+
+  test('fatta, rimandata e riportata in oggi giorni dopo: è da rifare, e senza spunta resta in oggi', async () => {
+    const w = await world()
+    const task = await w.repo.addTask(plain, { day: '2027-01-05' })
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    await w.repo.moveToLater(task.id, '2027-01-05')
+    await w.go('2027-01-06')
+    await w.repo.bringToday(task.id)
+    const today = await entryOf(w.repo, '2027-01-06')
+    await w.repo.setDone(today.id, true)
+    await w.repo.setDone(today.id, false)
+    expect(await both(w.repo)).toEqual([['☑ Palestra'], ['☐ Palestra']])
+  })
+
+  test.each(['rimandata', 'eliminata', 'spuntata'])('%s, con «Annulla» toccato dopo la mezzanotte: torna anche in oggi, una volta sola', async kind => {
+    // il giorno nuovo può essere già cominciato nell'app, o cominciare subito dopo
+    for (const opened of [true, false]) {
+      const w = await world()
+      const task = await w.repo.addTask(plain, { day: '2027-01-05' })
+      w.clock('2027-01-05', '23:59')
+      const undo =
+        kind === 'rimandata'
+          ? await w.repo.moveToLater(task.id, '2027-01-05')
+          : kind === 'eliminata'
+            ? await w.repo.deleteTask(task.id, '2027-01-05')
+            : await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+      if (opened) await w.go('2027-01-06', '00:00')
+      else w.clock('2027-01-06', '00:00')
+      await undo()
+      await w.go('2027-01-06', '00:01')
+      expect(await both(w.repo)).toEqual([['☐ Palestra'], ['☐ Palestra']])
+      expect((await entryOf(w.repo, '2027-01-06')).since).toBe('2027-01-05')
+    }
+  })
+
+  test('portata in oggi, con «Annulla» toccato dopo la mezzanotte: torna in Più avanti e basta', async () => {
+    const w = await world()
+    const task = await w.repo.addTask(plain, 'later')
+    const undo = (await w.repo.bringToday(task.id))!
+    w.clock('2027-01-06', '00:00')
+    await undo()
+    await w.go('2027-01-06', '00:01')
+    expect(await both(w.repo)).toEqual([[], []])
+    expect((await w.repo.laterTasks()).map(t => t.title)).toEqual(['Palestra'])
+  })
 })
 
 test('una task da fare aggiunta in un giorno passato arriva anche in oggi', async () => {

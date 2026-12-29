@@ -54,7 +54,7 @@ Nessun difetto critico. Corretti i tre importanti, i primi due con i test:
 - ripristinando un backup con «Metti quelli del backup» si perdevano le spunte di una task diventata periodica dopo il backup, o di una periodica poi eliminata;
 - la Giornata rileggeva tutto lo storico delle periodiche: con 5 quotidiane e due anni di storico, da 1,26 s a 5 ms per aggiornamento (Chrome sul computer, dati generati). Un test controlla che le volte fatte diventino storico; i tempi sul Pixel non sono misurati.
 
-**Rimandati:** da P1 a P5 in `TODO-v1.1.md`.
+**Rimandati allora, corretti il 2026-12-29:** da P1 a P5 in `TODO-v1.1.md`.
 
 **Lasciati come sono:**
 

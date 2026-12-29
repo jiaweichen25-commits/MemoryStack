@@ -15,6 +15,7 @@ Provano `src/db/repo.ts` su un database finto e nuovo per ogni test (`fake-index
 | `restore.test.ts` | Unire un backup al database: tutto o niente, impostazioni, Cestino con 30 giorni interi, nessun riporto a sorpresa. |
 | `trash.test.ts` | Archivio, Cestino, ripristino, eliminazione dopo 30 giorni, pulizia automatica dell'Archivio. |
 | `backup.test.ts` | Export e import del backup, file sbagliati rifiutati senza toccare i dati, backup vecchi aggiornati, documenti del Cestino che ripartono da 30 giorni, file che un backup non conosce, un backup vecchio che non toglie «Riservata» a un file, e `dndPromptShown` che non viaggia con il backup. |
+| `live.test.ts` | Le letture dal vivo di Giornata e Più avanti: con più periodiche, ogni riga letta è seguita e la schermata si aggiorna. |
 | `periodics.test.ts` | Le task periodiche: quando entrano in Giornata, il riporto, la spunta e la data dopo, cosa succede togliendola, «Annulla» anche dopo la mezzanotte. |
 | `periodicHelpers.ts` | Strumenti per quei test: il giorno che si sposta, la fotografia del database, le regole che valgono sempre. |
 | `periodics-edit.test.ts` | Portare in oggi, saltare, rimandare, eliminare e ripristinare una periodica; modificarla; accendere e spegnere «Periodica». |
