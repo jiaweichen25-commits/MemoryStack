@@ -262,6 +262,22 @@ describe('accendere «Periodica»', () => {
     expect((await w.repo.laterTasks())[0]).toMatchObject({ due: '2027-01-12', lastDone: '2027-01-05' })
   })
 
+  test('su una fatta giorni prima, poi rimandata e riportata in oggi: senza spunta resta da fare', async () => {
+    const w = await world()
+    const task = await w.repo.addTask({ ...plain, due: null }, { day: '2027-01-05' })
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    await w.repo.moveToLater(task.id, '2027-01-05')
+    await w.go('2027-01-08')
+    await w.repo.bringToday(task.id)
+    await w.repo.updateTask(task.id, { due: '2027-01-08', repeat: WEEKLY })
+    const today = await entryOf(w.repo, '2027-01-08')
+    await w.repo.setDone(today.id, true)
+    await w.repo.setDone(today.id, false)
+    expect(await day(w.repo, '2027-01-08')).toEqual(['☐ Palestra'])
+    expect((await w.repo.laterTasks())[0].due).toBe('2027-01-08')
+    expect(await faults(w.db, '2027-01-08')).toEqual([])
+  })
+
   test('su una di Più avanti che è già stata in Giornata: i giorni passati restano', async () => {
     const w = await world()
     const task = await putTask(w.db, 'Palestra', { location: 'later' })

@@ -7,6 +7,7 @@
 import { type DateKey, fromKey } from '../core/dates'
 import type { Entry, Repeat, Task, Undo } from '../core/model'
 import { currentDue, nextDue, type RepeatChoice, sameRepeat, withDay } from '../core/repeat'
+import { surplusCopies } from '../core/rollover'
 import type { SessionDb } from './schema'
 
 /** Una periodica: ha sempre una ripetizione e una scadenza. */
@@ -189,13 +190,14 @@ export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosi
     const advanced = turn.due === null || p.due !== nextDue(turn.due, p.repeat, entry.date)
     await db.entries.put({ ...entry, done: false, doneAt: null, position: await nextOpenPosition(entry.date), updatedAt: t })
     const entries = await entriesOf(turn.id)
+    const surplus = surplusCopies(entries, entry.since)
     if (entries[0].done) {
       // Fatta in un giorno dopo.
-    } else if (entries.some(e => e.done)) {
+    } else if (surplus.length) {
       await forget(p, entry.date, turn.lastDone)
       // Se quel giorno è stata fatta anche un'altra volta, la data dopo viene da quella.
       const another = (await db.tasks.get(p.id))?.lastDone === entry.date
-      await doneBefore(p, turn, entries, advanced || another)
+      await doneBefore(p, turn, surplus, entries[surplus.length].date, advanced || another)
     } else if (entry.date < today() && advanced) await db.tasks.put({ ...turn, location: 'past', updatedAt: t })
     else await makeCurrent((await get(p.id)) ?? p, await swapWithNewer(p, turn, entry))
     // Dopo lo scambio di swapWithNewer, e prima di settle, che dà alla volta nuova l'«ultima volta» della periodica.
@@ -204,15 +206,14 @@ export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosi
   }
 
   /**
-   * La spunta appena tolta era di troppo: la volta era già fatta in un giorno prima. Le sue copie dopo quel giorno se ne vanno, come quando si
+   * La spunta appena tolta era di troppo: la volta era già fatta il giorno `date`. Le copie dopo (`surplus`) se ne vanno, come quando si
    * spunta, e la data dopo si conta da quel giorno, se la serie non è andata avanti (`advanced`).
    */
-  async function doneBefore(p: Periodic, turn: Task, entries: Entry[], advanced: boolean): Promise<void> {
+  async function doneBefore(p: Periodic, turn: Task, surplus: Entry[], date: DateKey, advanced: boolean): Promise<void> {
     const t = now()
-    const kept = entries.findIndex(e => e.done)
-    await db.entries.bulkPut(entries.slice(0, kept).map(e => ({ ...e, deletedAt: t, updatedAt: t })))
+    await db.entries.bulkPut(surplus.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
     if (advanced || turn.due === null) return
-    const next = afterDone(p, turn.due, entries[kept].date)
+    const next = afterDone(p, turn.due, date)
     const open = await current(p.id)
     if (open) await db.tasks.update(open.id, { due: next.due, updatedAt: t })
     await db.tasks.update(p.id, { ...next, updatedAt: t })

@@ -11,7 +11,7 @@ import { isEmpty, merge, type Take, type Tables } from '../core/restore'
 import type { AudioDocument, Category, CategoryKind, ColorIndex, Document, DocumentKind, DocumentOf, Entry, EntryView, ImageDocument, Note, NoteSummary, PdfDocument, SettingKey, Shape, Task, Undo, VideoDocument } from '../core/model'
 import { DEFAULT_REMINDER_TIME, momentOn, type ReminderTask } from '../core/reminders'
 import { type RepeatChoice, withDay } from '../core/repeat'
-import { planRollover } from '../core/rollover'
+import { planRollover, surplusCopies } from '../core/rollover'
 import { createPeriodics, type Fields, type Moved } from './periodics'
 import type { SessionDb } from './schema'
 
@@ -160,13 +160,17 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     return (await db.entries.where('taskId').equals(taskId).toArray()).filter(e => alive(e) && !e.done && e.date >= fromDate)
   }
 
-  /** L'Undo rimette le righe esattamente com'erano prima dell'azione e toglie quelle che l'azione ha creato. */
+  /**
+   * L'Undo rimette le righe esattamente com'erano prima dell'azione e toglie quelle che l'azione ha creato. Se intanto è passata la
+   * mezzanotte, una task che torna da fare arriva anche in oggi.
+   */
   function undoFor(before: { tasks?: Task[]; entries?: Entry[]; createdEntryIds?: string[] }): Undo {
     return async () => {
       await db.transaction('rw', db.tasks, db.entries, async () => {
         if (before.createdEntryIds?.length) await db.entries.bulkDelete(before.createdEntryIds)
         if (before.tasks?.length) await db.tasks.bulkPut(before.tasks)
         if (before.entries?.length) await db.entries.bulkPut(before.entries)
+        for (const id of new Set([...(before.tasks ?? []).map(t => t.id), ...(before.entries ?? []).map(e => e.taskId)])) await carryToToday(id)
       })
     }
   }
@@ -476,6 +480,13 @@ export function createRepo(db: SessionDb, clock: () => Date) {
         if (!done) {
           const position = await nextOpenPosition(entry.date)
           await db.entries.put({ ...entry, done: false, doneAt: null, position, updatedAt: t })
+          // Fatta ieri, ma spuntata oggi per sbaglio: vale la spunta di ieri, e le copie dopo se ne vanno.
+          const copies = (await db.entries.where('taskId').equals(entry.taskId).toArray()).filter(alive).sort((a, b) => b.date.localeCompare(a.date))
+          const surplus = surplusCopies(copies, entry.since)
+          if (surplus.length) {
+            await db.entries.bulkPut(surplus.map(e => ({ ...e, deletedAt: t, updatedAt: t })))
+            return answer(undoFor({ entries: [...surplus.filter(e => e.id !== entry.id), entry] }))
+          }
           // La volta di una periodica che non c'è più è una task come le altre.
           const orphan = alive(task) && task.location === 'past' ? [task] : []
           await db.tasks.bulkPut(orphan.map(o => ({ ...o, location: 'day' as const, updatedAt: t })))

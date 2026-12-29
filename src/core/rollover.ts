@@ -1,6 +1,6 @@
 /**
- * Il riporto: quali task non fatte passano dall'ultimo giorno registrato a oggi.
- * Solo logica, senza database: la usa runRollover() in db/repo.ts.
+ * Il riporto: quali task non fatte passano dall'ultimo giorno registrato a oggi, e quali copie riportate sono di troppo quando la task
+ * era già fatta. Solo logica, senza database: la usano db/repo.ts e db/periodics.ts.
  */
 import type { DateKey } from './dates'
 import type { Entry } from './model'
@@ -20,4 +20,14 @@ export function planRollover(
     .filter(e => !e.done && liveDayTaskIds.has(e.taskId) && !alreadyToday.has(e.taskId))
     .sort((a, b) => a.position - b.position)
     .map(e => ({ taskId: e.taskId, since: e.since }))
+}
+
+/**
+ * Le voci di troppo quando una task risulta già fatta in un giorno prima (fatta ieri, ma spuntata oggi per sbaglio): le copie da fare che
+ * vengono dopo quella spunta. `entries` sono le voci della task dalla più recente, già senza la spunta appena tolta; `since` è il giorno in
+ * cui la voce toccata era comparsa. Una spunta più vecchia di `since` non conta: la task è stata riportata in oggi per rifarla.
+ */
+export function surplusCopies(entries: Entry[], since: DateKey): Entry[] {
+  const kept = entries.findIndex(e => e.done)
+  return kept > 0 && entries[kept].date >= since ? entries.slice(0, kept) : []
 }

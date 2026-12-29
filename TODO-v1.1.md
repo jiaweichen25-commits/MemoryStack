@@ -218,10 +218,10 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 - [x] **P4:** «Periodica» accesa e spenta su una task senza scadenza: resta senza.
 - [x] **P5:** fatta ieri ma spuntata oggi per sbaglio: tolta la spunta di oggi vale quella di ieri, in qualunque ordine.
 
-**Le task normali** hanno ancora P1 (dopo «Rimanda» o «Elimina») e P5:
+**Gli stessi due nelle task normali,** corretti il 2026-12-29 sullo stesso branch:
 
-- [ ] «Annulla» toccato dopo mezzanotte: la task resta solo nella tab di ieri, e torna in Giornata il giorno dopo. Dove: `undoFor` in `src/db/repo.ts`.
-- [ ] Spuntata oggi e poi nella tab di ieri: togliendo la spunta di oggi, in oggi resta da fare. Dove: `setDone` in `src/db/repo.ts`.
+- [x] «Annulla» toccato dopo mezzanotte, dopo «Rimanda», «Elimina» o una spunta: la task torna anche in oggi.
+- [x] Fatta ieri ma spuntata oggi per sbaglio: tolta la spunta di oggi vale quella di ieri, in qualunque ordine.
 
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 

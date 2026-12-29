@@ -112,7 +112,7 @@ Quelli delle spec precedenti: offline, italiano, un solo utente, Pixel 8a con An
 - «La serie non è andata avanti» vuol dire: la scadenza della periodica è ancora quella che quella spunta aveva prodotto.
 - **Due volte fatte nello stesso giorno** (quella scaduta e quella dopo, portata in anticipo): qualunque spunta si tolga in oggi, da fare torna **l'ultima fatta**. Le due volte si scambiano scadenza e «ultima volta».
 - Se la stessa volta risulta fatta anche in un giorno dopo, resta fatta: cambia solo il giorno toccato.
-- Se risulta fatta anche in un giorno **prima** (fatta ieri, ma spuntata oggi per sbaglio), vale quello: la riga di oggi sparisce e la data dopo si conta da quel giorno. [approvato il 2026-12-29]
+- Se risulta fatta anche in un giorno **prima** (fatta ieri, ma spuntata oggi per sbaglio), vale quello: la riga di oggi sparisce e la data dopo si conta da quel giorno. Non vale per una spunta di prima che la task fosse riportata in oggi: lì è da rifare. [approvato il 2026-12-29, anche per le task normali]
 - «Fatta l'ultima volta» si ricalcola sempre dalle spunte rimaste.
 - Una volta che torna in corso prende titolo, categoria e «Importante» di adesso dalla periodica.
 
