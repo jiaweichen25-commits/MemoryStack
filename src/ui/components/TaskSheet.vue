@@ -128,11 +128,21 @@ async function askNotifications(): Promise<boolean> {
   return allowed
 }
 
-/** Accende o spegne «Periodica». Una periodica ha sempre una scadenza: se manca, diventa oggi. */
+/** La scadenza l'ha messa l'interruttore, e nessuno l'ha più toccata. */
+let duePutBySwitch = false
+watch(due, () => (duePutBySwitch = false), { flush: 'sync' })
+
+/** Accende o spegne «Periodica». Una periodica ha sempre una scadenza: se manca, diventa oggi; spegnendola, quella messa così si toglie. */
 async function togglePeriodic(): Promise<void> {
   periodic.value = !periodic.value
-  if (!periodic.value) return
-  due.value ??= today
+  if (!periodic.value) {
+    if (duePutBySwitch) due.value = null
+    return
+  }
+  if (due.value === null) {
+    due.value = today
+    duePutBySwitch = true
+  }
   await askNotifications()
 }
 
@@ -176,13 +186,13 @@ async function save(): Promise<void> {
 async function act(kind: 'later' | 'today' | 'delete'): Promise<void> {
   if (!taskId) return
   emit('close')
-  const [text, undo]: [string, Undo] =
+  const [text, undo]: [string, Undo | null] =
     kind === 'later'
       ? ['Spostata in Più avanti', await repo.moveToLater(taskId, date)]
       : kind === 'today'
         ? ['Portata in oggi', await repo.bringToday(taskId)]
         : ['Task eliminata', await repo.deleteTask(taskId, dest === 'later' ? null : date)]
-  snackbar.show(text, undo)
+  if (undo) snackbar.show(text, undo)
 }
 
 /** Le azioni di una periodica, da Più avanti o dalla sua volta in corso: ognuna chiude il pannello e offre Annulla. */
@@ -193,8 +203,10 @@ async function actPeriodic(kind: 'today' | 'skip' | 'later' | 'delete'): Promise
   if (kind === 'skip') {
     const skipped = await repo.skipPeriodic(p.id)
     if (skipped) snackbar.show(`Saltata. Torna ${returnLabel(skipped.next, today)}`, skipped.undo)
-  } else if (kind === 'today') snackbar.show('Portata in oggi', await repo.bringToday(p.id))
-  else if (kind === 'delete') snackbar.show('Periodica eliminata', await repo.deleteTask(p.id, null))
+  } else if (kind === 'today') {
+    const undo = await repo.bringToday(p.id)
+    if (undo) snackbar.show('Portata in oggi', undo)
+  } else if (kind === 'delete') snackbar.show('Periodica eliminata', await repo.deleteTask(p.id, null))
   else {
     const { turn } = await repo.periodicFor(p.id)
     if (turn) snackbar.show('Spostata in Più avanti', await repo.moveToLater(turn.id, today))

@@ -2,7 +2,7 @@
  * Le task periodiche nel database (src/db/periodics.ts; spec task periodici §7.3-7.5): quando entrano in Giornata, il riporto,
  * la spunta che porta alla data dopo, e cosa succede togliendola. Le modifiche e le altre azioni sono in periodics-edit.test.ts.
  */
-import { currentDue } from '../../src/core/repeat'
+import { currentDue, type RepeatChoice } from '../../src/core/repeat'
 import { putEntry, putTask } from './helpers'
 import { DAILY, day, entryOf, faults, photo, WEEKLY, world } from './periodicHelpers'
 
@@ -250,6 +250,130 @@ describe('togliere la spunta', () => {
     await w.repo.setDone(yesterday.id, false)
     expect(await day(w.repo, '2027-01-06')).toEqual(['☑ Palestra'])
     expect(await p(w, task.id)).toMatchObject({ due: '2027-02-05', lastDone: '2027-01-06' })
+  })
+})
+
+describe('«ultima volta» dopo aver tolto più spunte', () => {
+  /** Quotidiana, fatta il 5 e il 6: siamo al 6. */
+  const twoDone = async () => {
+    const w = await world()
+    const task = await w.make({ repeat: DAILY })
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    await w.go('2027-01-06')
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-06')).id, true)
+    return { w, task }
+  }
+
+  test('tolta quella di ieri e poi quella di oggi: non è mai stata fatta', async () => {
+    const { w, task } = await twoDone()
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, false)
+    expect((await p(w, task.id)).lastDone).toBe('2027-01-06')
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-06')).id, false)
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-06', lastDone: null })
+  })
+
+  test('tolta la spunta di un giorno passato prima di fare quella in corso: vale lo stesso', async () => {
+    const w = await world('2027-01-04')
+    const task = await w.make({ repeat: WEEKLY })
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-04')).id, true)
+    await w.go('2027-01-05')
+    await w.repo.bringToday(task.id)
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    await w.go('2027-01-07')
+    await w.repo.bringToday(task.id)
+    await w.repo.updateTask(task.id, { due: '2027-01-20' })
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, false)
+    const entry = await entryOf(w.repo, '2027-01-07')
+    await w.repo.setDone(entry.id, true)
+    await w.repo.setDone(entry.id, false)
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-20', lastDone: '2027-01-04' })
+  })
+
+  test('due fatte lo stesso giorno: tolte tutte e due, in qualunque ordine, non resta quel giorno', async () => {
+    for (const order of [[0, 1], [1, 0]]) {
+      const w = await world()
+      const task = await w.make({ repeat: DAILY })
+      await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+      await w.repo.bringToday(task.id)
+      w.clock('2027-01-05', '11:00')
+      await w.repo.setDone((await w.repo.dayEntries('2027-01-05')).find(e => !e.done)!.id, true)
+      const ids = (await w.repo.dayEntries('2027-01-05')).map(e => e.id)
+      await w.repo.setDone(ids[order[0]], false)
+      expect((await p(w, task.id)).lastDone).toBe('2027-01-05')
+      await w.repo.setDone(ids[order[1]], false)
+      expect((await p(w, task.id)).lastDone).toBeNull()
+      expect(await faults(w.db, '2027-01-05')).toEqual([])
+    }
+  })
+})
+
+describe('fatta ieri, ma spuntata oggi per sbaglio', () => {
+  /** Scade il 5 e non si fa; il 6 la si spunta in oggi, poi nella tab di ieri. */
+  const mistaken = async (repeat: RepeatChoice) => {
+    const w = await world()
+    const task = await w.make({ repeat })
+    await w.go('2027-01-06')
+    const today = await entryOf(w.repo, '2027-01-06')
+    await w.repo.setDone(today.id, true)
+    await w.repo.setDone((await entryOf(w.repo, '2027-01-05')).id, true)
+    return { w, task, today }
+  }
+  const state = async (w: Awaited<ReturnType<typeof world>>) => [await day(w.repo, '2027-01-05'), await day(w.repo, '2027-01-06')]
+
+  test('tolta la spunta di oggi vale quella di ieri; «Annulla» rimette le righe identiche', async () => {
+    const { w, task, today } = await mistaken(WEEKLY)
+    const before = await photo(w.db)
+    const undo = await w.repo.setDone(today.id, false)
+    expect(await state(w)).toEqual([['☑ Palestra'], []])
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-12', lastDone: '2027-01-05' })
+    expect(await faults(w.db, '2027-01-06')).toEqual([])
+    await undo()
+    expect(await photo(w.db)).toEqual(before)
+  })
+
+  test('doppio tocco: il secondo non fa niente, anche se la riga non c\'è più', async () => {
+    const { w, today } = await mistaken(WEEKLY)
+    await w.repo.setDone(today.id, false)
+    const before = await photo(w.db)
+    await (await w.repo.setDone(today.id, false))()
+    expect(await photo(w.db)).toEqual(before)
+  })
+
+  test('contando dal completamento, si conta da ieri; anche se la prossima era già stata portata in oggi', async () => {
+    for (const early of [false, true]) {
+      const { w, task, today } = await mistaken({ every: 3, unit: 'day', from: 'done' })
+      if (early) await w.repo.bringToday(task.id)
+      await w.repo.setDone(today.id, false)
+      expect(await state(w)).toEqual([['☑ Palestra'], early ? ['☐ Palestra'] : []])
+      expect(await p(w, task.id)).toMatchObject({ due: '2027-01-08', lastDone: '2027-01-05' })
+      expect(await faults(w.db, '2027-01-06')).toEqual([])
+    }
+  })
+
+  test('una quotidiana chiede quella di oggi, una volta sola', async () => {
+    const { w, task, today } = await mistaken(DAILY)
+    await w.repo.setDone(today.id, false)
+    expect(await state(w)).toEqual([['☑ Palestra'], ['☐ Palestra']])
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-06', lastDone: '2027-01-05' })
+    expect(await faults(w.db, '2027-01-06')).toEqual([])
+  })
+
+  test('se oggi è stata fatta anche quella dopo, si continua a contare da oggi', async () => {
+    const { w, task, today } = await mistaken({ every: 3, unit: 'day', from: 'done' })
+    await w.repo.bringToday(task.id)
+    w.clock('2027-01-06', '11:00')
+    await w.repo.setDone((await w.repo.dayEntries('2027-01-06')).find(e => !e.done)!.id, true)
+    await w.repo.setDone(today.id, false)
+    expect(await state(w)).toEqual([['☑ Palestra'], ['☑ Palestra']])
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-09', lastDone: '2027-01-06' })
+  })
+
+  test('se intanto la data è stata cambiata a mano, quella resta', async () => {
+    const { w, task, today } = await mistaken(WEEKLY)
+    await w.repo.updateTask(task.id, { due: '2027-01-20' })
+    await w.repo.setDone(today.id, false)
+    expect(await state(w)).toEqual([['☑ Palestra'], []])
+    expect(await p(w, task.id)).toMatchObject({ due: '2027-01-20', lastDone: '2027-01-05' })
   })
 })
 

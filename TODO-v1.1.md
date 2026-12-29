@@ -210,13 +210,18 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 
 **Limite noto:** se il telefono è spento all'orario dell'avviso, quell'avviso si perde. La task è comunque in Giornata.
 
-**Difetti minori dei task periodici** (dalla revisione finale, rimandati):
+**Difetti minori dei task periodici** (dalla revisione finale): corretti il 2026-12-29 sul branch `claude/periodici-difetti-minori`, ognuno con il suo test. Da provare sul Pixel.
 
-- [ ] **P1:** una task di oggi resa periodica con una data futura un attimo prima di mezzanotte: con «Annulla» toccato subito dopo mezzanotte resta solo nella tab di ieri. Dove: l'«Annulla» di `tracked` in `src/db/periodics.ts`, che deve riportare in oggi anche le task normali.
-- [ ] **P2:** «Fatta l'ultima volta» può dire un giorno a cui si è tolta la spunta, se si tolgono quella di ieri e poi quella di oggi. Dove: `lastDoneLeft` in `src/db/periodics.ts`.
-- [ ] **P3:** con un doppio tocco su «In oggi» la task ci va, ma «Annulla» non fa più niente. Vale anche per le task normali. Dove: `LaterScreen.vue`, che deve mostrare la snackbar solo se qualcosa si è spostato.
-- [ ] **P4:** accendendo e spegnendo «Periodica» su una task senza scadenza resta scelto «Oggi». Dove: `togglePeriodic` in `TaskSheet.vue`.
-- [ ] **P5:** spuntata oggi per sbaglio e fatta ieri: se si spunta prima ieri e poi si toglie oggi, in oggi resta da fare. Togliendo prima oggi va bene. Dove: `untick` in `src/db/periodics.ts`.
+- [x] **P1:** «Annulla» toccato dopo mezzanotte, su una task di oggi resa periodica con una data futura: torna anche in oggi.
+- [x] **P2:** «Fatta l'ultima volta» dice solo giorni ancora spuntati.
+- [x] **P3:** doppio tocco su «In oggi»: «Annulla» funziona, anche per le task normali.
+- [x] **P4:** «Periodica» accesa e spenta su una task senza scadenza: resta senza.
+- [x] **P5:** fatta ieri ma spuntata oggi per sbaglio: tolta la spunta di oggi vale quella di ieri, in qualunque ordine.
+
+**Le task normali** hanno ancora P1 (dopo «Rimanda» o «Elimina») e P5:
+
+- [ ] «Annulla» toccato dopo mezzanotte: la task resta solo nella tab di ieri, e torna in Giornata il giorno dopo. Dove: `undoFor` in `src/db/repo.ts`.
+- [ ] Spuntata oggi e poi nella tab di ieri: togliendo la spunta di oggi, in oggi resta da fare. Dove: `setDone` in `src/db/repo.ts`.
 
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 

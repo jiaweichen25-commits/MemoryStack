@@ -110,7 +110,7 @@ export function createRepo(db: SessionDb, clock: () => Date) {
   }
 
   /** Le regole delle task periodiche (db/periodics.ts). */
-  const periodics = createPeriodics(db, { stamp, now, today: () => todayKey(clock()), nextOpenPosition })
+  const periodics = createPeriodics(db, { stamp, now, today: () => todayKey(clock()), nextOpenPosition, carryToToday })
 
   /** Tutte le righe, impostazioni a parte. */
   const tables = async (): Promise<Tables> => ({
@@ -458,10 +458,10 @@ export function createRepo(db: SessionDb, clock: () => Date) {
     async setDone(entryId: string, done: boolean): Promise<Undo & { next: DateKey | null }> {
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const entry = await db.entries.get(entryId)
-        if (!alive(entry)) throw new Error(`Entry ${entryId} not found`)
         const answer = (undo: Undo, next: DateKey | null = null) => Object.assign(undo, { next })
-        // Un secondo tocco sulla stessa casella non fa niente: una periodica salterebbe un'altra data.
-        if (entry.done === done) return answer(async () => {})
+        // Un secondo tocco sulla stessa casella non fa niente: una periodica salterebbe un'altra data, o la riga può essere già sparita.
+        if (entry?.done === done) return answer(async () => {})
+        if (!alive(entry)) throw new Error(`Entry ${entryId} not found`)
         const task = await db.tasks.get(entry.taskId)
         const periodic = alive(task) ? await periodics.of(task) : null
         if (alive(task) && periodic) {
@@ -522,16 +522,16 @@ export function createRepo(db: SessionDb, clock: () => Date) {
       })
     },
 
-    /** "Porta in oggi": la task entra in oggi in fondo alle da fare, e il conto del riporto riparte da oggi. */
-    async bringToday(taskId: string): Promise<Undo> {
+    /** "Porta in oggi": la task entra in oggi in fondo alle da fare, e il conto del riporto riparte da oggi. Null se c'era già. */
+    async bringToday(taskId: string): Promise<Undo | null> {
       const today = todayKey(clock())
       return db.transaction('rw', db.tasks, db.entries, async () => {
         const task = await liveTask(taskId)
         // Un secondo tocco (doppio tocco su "In oggi") trova la task già fuori da Più avanti: non fa niente.
-        if (task.location !== 'later') return async () => {}
+        if (task.location !== 'later') return null
         // Una periodica resta in Più avanti: in oggi arriva una sua volta, se non c'è già.
         const periodic = await periodics.get(taskId)
-        if (periodic) return (await periodics.current(taskId)) ? async () => {} : periodics.tracked([taskId], () => periodics.bring(periodic))
+        if (periodic) return (await periodics.current(taskId)) ? null : periodics.tracked([taskId], () => periodics.bring(periodic))
         const position = await nextOpenPosition(today)
         const entry: Entry = { ...stamp(), taskId, date: today, position, done: false, doneAt: null, since: today }
         await db.tasks.put({ ...task, location: 'day', updatedAt: now() })

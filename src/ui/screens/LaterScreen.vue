@@ -64,9 +64,11 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-// "In oggi": la task va in fondo alle da fare di oggi; la snackbar "Portata in oggi" offre Annulla.
+// "In oggi": la task va in fondo alle da fare di oggi; la snackbar "Portata in oggi" offre Annulla. Un secondo tocco non sposta niente (null)
+// e lascia la snackbar del primo.
 async function bring(task: Task): Promise<void> {
-  snackbar.show('Portata in oggi', await repo.bringToday(task.id))
+  const undo = await repo.bringToday(task.id)
+  if (undo) snackbar.show('Portata in oggi', undo)
 }
 
 // Un tocco sulla riga apre il pannello Modifica task.

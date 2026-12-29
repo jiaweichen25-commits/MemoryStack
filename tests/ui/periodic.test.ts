@@ -135,6 +135,21 @@ test('la scadenza di una periodica si cambia ma non si toglie; spenta, si può t
   expect(chip(wrapper, 'Domani').attributes('aria-pressed')).toBe('false')
 })
 
+test('accesa e spenta su una task senza scadenza: resta senza; una data scelta a mano invece resta', async () => {
+  const { wrapper } = await mountApp(empty)
+  await openNew(wrapper)
+  const today = () => chip(wrapper, 'Oggi').attributes('aria-pressed')
+  await toggleOf(wrapper, 'Periodica').trigger('click')
+  expect(today()).toBe('true')
+  await toggleOf(wrapper, 'Periodica').trigger('click')
+  expect(today()).toBe('false')
+  await toggleOf(wrapper, 'Periodica').trigger('click')
+  await chip(wrapper, 'Domani').trigger('click')
+  await chip(wrapper, 'Oggi').trigger('click')
+  await toggleOf(wrapper, 'Periodica').trigger('click')
+  expect(today()).toBe('true')
+})
+
 test('chip «Oggi» per ogni task; di domenica il lunedì non raddoppia «Domani»', async () => {
   const { wrapper, repo } = await mountApp(empty, () => new Date(2026, 11, 13, 10))
   await openNew(wrapper)

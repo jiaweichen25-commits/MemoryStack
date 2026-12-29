@@ -22,8 +22,8 @@ describe('portarla, saltarla, rimandarla', () => {
   test('«In oggi» in anticipo: in Più avanti resta la stessa scadenza; il secondo tocco non fa niente', async () => {
     const w = await world()
     const task = await w.make({ due: '2027-01-08', repeat: WEEKLY })
-    await undoes(w, () => w.repo.bringToday(task.id))
-    await w.repo.bringToday(task.id)
+    await undoes(w, async () => (await w.repo.bringToday(task.id))!)
+    expect(await w.repo.bringToday(task.id)).toBeNull()
     expect(await day(w.repo, '2027-01-05')).toEqual(['☐ Palestra'])
     expect((await p(w, task.id)).due).toBe('2027-01-08')
     // non fatta, si riporta anche prima della scadenza; fatta in anticipo, la serie va avanti di uno
@@ -234,6 +234,23 @@ describe('accendere «Periodica»', () => {
     await undoes(w, async () => (await w.repo.updateTask(task.id, { due: '2027-01-08', repeat: WEEKLY }))!)
     expect(await day(w.repo, '2027-01-05')).toEqual([])
     expect((await w.repo.laterTasks()).map(t => t.due)).toEqual(['2027-01-08'])
+  })
+
+  test('«Annulla» toccato dopo mezzanotte: la task torna anche in oggi, una volta sola', async () => {
+    for (const opened of [true, false]) {
+      const w = await world()
+      const task = await w.repo.addTask({ ...plain, due: null }, { day: '2027-01-05' })
+      w.clock('2027-01-05', '23:59')
+      const { undo } = (await w.repo.updateTask(task.id, { due: '2027-01-08', repeat: WEEKLY }))!
+      // il giorno nuovo può essere già cominciato nell'app, o cominciare subito dopo
+      if (opened) await w.go('2027-01-06', '00:00')
+      else w.clock('2027-01-06', '00:00')
+      await undo()
+      await w.go('2027-01-06', '00:01')
+      expect([await day(w.repo, '2027-01-05'), await day(w.repo, '2027-01-06')]).toEqual([['☐ Palestra'], ['☐ Palestra']])
+      expect((await entryOf(w.repo, '2027-01-06')).since).toBe('2027-01-05')
+      expect(await w.repo.laterTasks()).toEqual([])
+    }
   })
 
   test('su una già fatta: quella è la prima volta', async () => {

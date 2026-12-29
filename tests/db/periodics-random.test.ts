@@ -1,7 +1,7 @@
 /**
  * Le periodiche sotto sequenze casuali di azioni e giorni (spec task periodici §10). Dopo ogni passo valgono sempre le stesse regole
  * (`faults`): mai due volte in corso, mai una scaduta che non è in oggi, mai due scadenze diverse, mai voci sulla riga della periodica.
- * In più, spuntare e togliere la spunta rimette la scadenza di prima, e «Annulla» toccato subito rimette le righe identiche.
+ * «Ultima volta» è sempre un giorno in cui è ancora spuntata. In più, spuntare e togliere la spunta rimette la scadenza di prima, e «Annulla» toccato subito rimette le righe identiche.
  */
 import { addDays, type DateKey } from '../../src/core/dates'
 import type { Undo } from '../../src/core/model'
@@ -18,6 +18,7 @@ test.each([7, 11, 99, 1234, 555])('seme %i', async start => {
   let today: DateKey = '2027-01-05'
   let undo: Undo | null = null
   const steps: string[] = []
+  const binned = new Set<string>()
   for (const [i, repeat] of REPEATS.entries()) await w.make({ title: `P${i}`, repeat, due: addDays(today, i) })
   await w.repo.addTask({ title: 'Normale', categoryId: null, due: null, important: false }, { day: today })
 
@@ -32,7 +33,9 @@ test.each([7, 11, 99, 1234, 555])('seme %i', async start => {
       const due = async () => (await w.repo.getTask(entry.periodic!.id))?.due
       const [before, rows] = [await due(), await photo(w.db)]
       const untick = await w.repo.setDone(entry.id, true)
-      if (rnd(2)) {
+      // Se era già spuntata in un giorno prima, togliendo questa vale quella e la riga sparisce (spec §7.5): qui solo «Annulla».
+      const already = rows.entries.some(e => e.taskId === entry.taskId && e.done && e.deletedAt === null)
+      if (rnd(2) || already) {
         await untick()
         expect(await photo(w.db), steps.slice(-8).join(' | ')).toEqual(rows)
       } else {
@@ -60,6 +63,7 @@ test.each([7, 11, 99, 1234, 555])('seme %i', async start => {
       step = `modifica ${later.title}`
     } else if (kind === 9 && later) {
       undo = await w.repo.deleteTask(later.id, null)
+      binned.add(later.id)
       step = `elimina ${later.title}`
     } else if (kind === 10) {
       const item = pick(await w.repo.trash())
@@ -77,5 +81,11 @@ test.each([7, 11, 99, 1234, 555])('seme %i', async start => {
     }
     steps.push(step)
     expect(await faults(w.db, today), steps.slice(-8).join(' | ')).toEqual([])
+    const tasks = await w.db.tasks.toArray()
+    const done = (await w.db.entries.toArray()).filter(e => e.done && e.deletedAt === null)
+    // Tranne dopo un'eliminazione: con la periodica nel Cestino le sue volte sono task come le altre, e le spunte non la toccano.
+    for (const t of tasks.filter(t => t.repeat && t.lastDone && !binned.has(t.id))) {
+      expect(done.some(e => e.date === t.lastDone && tasks.some(v => v.id === e.taskId && v.periodicId === t.id)), `${t.title} ${t.lastDone}: ${steps.slice(-8).join(' | ')}`).toBe(true)
+    }
   }
 }, 30_000)

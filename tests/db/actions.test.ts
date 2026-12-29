@@ -86,7 +86,7 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
   // A è già in oggi; Tesina sta in Più avanti
   await putEntry(db, await putTask(db, 'A'), '2026-12-09')
   const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: '2027-03-03', important: false }, 'later')
-  const undo = await repo.bringToday(T.id)
+  const undo = (await repo.bringToday(T.id))!
   const view = await repo.dayEntries('2026-12-09')
   expect(view.map(v => v.task.title)).toEqual(['A', 'Tesina'])
   // since è oggi: per il riporto la task comincia adesso
@@ -100,11 +100,9 @@ test('porta in oggi: in fondo alle non fatte, da oggi; annulla', async () => {
 test('Porta in oggi toccato due volte (doppio tocco) mette la task in oggi una volta sola', async () => {
   const { repo } = await freshRepo()
   const T = await repo.addTask({ title: 'Tesina', categoryId: null, due: null, important: false }, 'later')
-  const undoFirst = await repo.bringToday(T.id)
-  const undoSecond = await repo.bringToday(T.id)
-  expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
-  // il secondo tocco non ha fatto niente, quindi neanche il suo Annulla
-  await undoSecond()
+  const undoFirst = (await repo.bringToday(T.id))!
+  // il secondo tocco non ha fatto niente, quindi non c'è niente da annullare
+  expect(await repo.bringToday(T.id)).toBeNull()
   expect(await titles(repo, '2026-12-09')).toEqual(['Tesina'])
   await undoFirst()
   expect(await titles(repo, '2026-12-09')).toEqual([])
