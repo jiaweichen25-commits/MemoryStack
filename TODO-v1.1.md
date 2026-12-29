@@ -266,7 +266,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] **M7** (trovato e corretto il 2026-12-29, facendo gli screenshot): aprendo una giornata dell'Archivio, le scritte dell'elenco restavano sopra quelle della giornata.
   - Causa: `.row-main` ha `z-index: 1` in `src/styles/base.css`, e `ArchiveDay` sta dentro `ArchiveScreen` con `z-index: 0`.
   - Correzione: `isolation: isolate` sull'elenco di `ArchiveScreen`. Provata in Chrome sul computer: in cima e con l'elenco scorso, aprendo e chiudendo, tema chiaro e scuro.
-  - [ ] Da provare sul Pixel.
+  - [x] Provata sul Pixel (2026-12-29, detto dall'utente).
 - [ ] **M8** (visto il 2026-12-29 provando M7, c'era già): aprendo una giornata dell'Archivio con l'elenco scorso in giù, la barra in alto della giornata ha il colore di quando si è scorso, anche se lei è in cima.
   - Causa: `.screen.scrolled` in `src/styles/base.css` cambia `--bar-bg`, e `ArchiveDay` la eredita perché sta dentro `ArchiveScreen`.
 
@@ -290,7 +290,7 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 
 ## Documentazione
 
-- [x] README breve, guida all'uso con gli screenshot (`docs/guida.md`) e documento tecnico (`docs/tecnica.md`), fatti il 2026-12-29 sul branch `claude/documentazione-a5f791`. Quando cambia l'aspetto di una schermata, gli screenshot si rifanno con `node docs/immagini/scatta.mjs`.
+- [x] README breve, guida all'uso con gli screenshot (`docs/guida.md`) e documento tecnico (`docs/tecnica.md`), fatti il 2026-12-29 sul branch `claude/documentazione-a5f791`, unito in `main` lo stesso giorno. Sullo stesso branch le icone nuove di Importante, Periodica e Riservata, provate sul Pixel (2026-12-29, detto dall'utente). Quando cambia l'aspetto di una schermata, gli screenshot si rifanno con `node docs/immagini/scatta.mjs`.
 
 ## Pulizia (non riguarda l'app)
 
