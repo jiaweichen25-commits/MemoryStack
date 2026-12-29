@@ -62,3 +62,8 @@ function show(date: DateKey): void {
     </Transition>
   </section>
 </template>
+
+<style scoped>
+/* La giornata si apre dentro questa schermata, con z-index 0, e le righe dell'elenco hanno 1: chiuse in un livello loro, le restano sotto */
+.content{isolation:isolate}
+</style>

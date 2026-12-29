@@ -3,7 +3,7 @@
   le righe (segno e nome della categoria, un dato del tipo, data di import) e il «+». Lo usano le schermate «Leggere» (PDF), «Immagini», «Audio» e «Video».
   Un tocco apre la riga, tenerla premuta apre il pannello per rinominare, cambiare categoria o eliminare. Una riga il cui file
   non c'è più dice «File mancante» e non si apre: succede dopo l'import di un backup fatto su un altro telefono (spec Leggere §7.2).
-  Una riservata ha lo scudo nella riga e il chip «Riservata» che le raccoglie; per aprirla e per modificarla serve impronta o PIN.
+  Una riservata ha l'occhio barrato nella riga e il chip «Riservata» che le raccoglie; per aprirla e per modificarla serve impronta o PIN.
 -->
 <script setup lang="ts" generic="K extends DocumentKind">
 import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
@@ -165,7 +165,7 @@ async function openRow(row: Row, missingText: string): Promise<void> {
       <div class="chips filter" role="group" aria-label="Filtra per categoria">
         <button class="chip" :aria-pressed="filter === null" @click="filter = null"><span class="ms chk" aria-hidden="true">check</span>{{ all }}</button>
         <button class="chip" :aria-pressed="filter === RESERVED" @click="filter = RESERVED">
-          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">shield_lock</span>Riservata
+          <span class="ms chk" aria-hidden="true">check</span><span class="ms special" aria-hidden="true">visibility_off</span>Riservata
         </button>
         <button v-for="c in filterChips" :key="c.id" class="chip" :aria-pressed="c.pressed" @click="filter = c.id">
           <span class="ms chk" aria-hidden="true">check</span><CategoryMark :shape="c.shape" :color-index="c.colorIndex" />{{ c.name }}
@@ -202,7 +202,7 @@ async function openRow(row: Row, missingText: string): Promise<void> {
                     <span aria-hidden="true">·</span>
                   </template>
                   <template v-if="row.doc.reserved">
-                    <span class="meta reserved"><span class="ms" aria-hidden="true">shield_lock</span>Riservata</span>
+                    <span class="meta reserved"><span class="ms" aria-hidden="true">visibility_off</span>Riservata</span>
                     <span aria-hidden="true">·</span>
                   </template>
                   <template v-if="row.category">
@@ -235,7 +235,7 @@ async function openRow(row: Row, missingText: string): Promise<void> {
 .filter{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:8px 16px;scrollbar-width:none}
 .filter::-webkit-scrollbar{display:none}
 .filter .chip{flex:none}
-/* Lo scudo di «Riservata», nel colore dei testi secondari, come nelle Note */
+/* L'occhio barrato di «Riservata», nel colore dei testi secondari, come nelle Note */
 .chip .special{font-size:18px;color:var(--on-surface-variant)}
 /* Niente menù di Android "copia/seleziona" sulla pressione lunga: la pressione lunga apre il pannello del documento. */
 .row-main{padding-left:16px;-webkit-touch-callout:none;user-select:none}

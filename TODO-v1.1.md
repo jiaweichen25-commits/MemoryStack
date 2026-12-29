@@ -235,6 +235,8 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 
 **Test saltuario, c'era già:** `tests/ui/image-viewer.test.ts:173` tocca il chip di una categoria senza aspettare che sia arrivato, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
+**Test saltuari, visti il 2026-12-29:** in `tests/ui/backup-screen.test.ts` («la cartella ritrovata in un altro posto», «annullato a metà»), `tests/ui/folder-restore.test.ts` (tre che aspettano la snackbar) e `tests/ui/reader.test.ts` («un tocco su un PDF apre il lettore») ogni tanto scade l'attesa quando gira tutta la suite in tre parti insieme. Da soli passano. Correzione: un'attesa più lunga in `vi.waitFor`.
+
 ### Crescita dell'APK di Leggere (misurata, debug)
 
 | | Byte | Circa |
@@ -261,6 +263,12 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] **M5:** il commento iniziale di `src/platform/appLifecycle.ts` e la sua riga in `src/platform/README.md` non citano `reminderSync.ts` e `SettingsScreen.vue`.
 - [ ] **M6:** se il primo giro del ricalcolo dà errore, un ricalcolo arrivato nel frattempo si perde fino al cambio successivo.
   - Correzione: spostare il `try/catch` dentro il ciclo in `src/ui/reminderSync.ts`.
+- [x] **M7** (trovato e corretto il 2026-12-29, facendo gli screenshot): aprendo una giornata dell'Archivio, le scritte dell'elenco restavano sopra quelle della giornata.
+  - Causa: `.row-main` ha `z-index: 1` in `src/styles/base.css`, e `ArchiveDay` sta dentro `ArchiveScreen` con `z-index: 0`.
+  - Correzione: `isolation: isolate` sull'elenco di `ArchiveScreen`. Provata in Chrome sul computer: in cima e con l'elenco scorso, aprendo e chiudendo, tema chiaro e scuro.
+  - [x] Provata sul Pixel (2026-12-29, detto dall'utente).
+- [ ] **M8** (visto il 2026-12-29 provando M7, c'era già): aprendo una giornata dell'Archivio con l'elenco scorso in giù, la barra in alto della giornata ha il colore di quando si è scorso, anche se lei è in cima.
+  - Causa: `.screen.scrolled` in `src/styles/base.css` cambia `--bar-bg`, e `ArchiveDay` la eredita perché sta dentro `ArchiveScreen`.
 
 ## Migliorie consigliate
 
@@ -279,6 +287,10 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-25. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
 - [x] Video — spec, piano e sviluppo fatti, unita in `main` il 2026-12-26. Spec: `docs/superpowers/specs/2026-12-25-video-design.md`; piano: `docs/superpowers/plans/2026-12-25-video.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-video.md`. Restano le prove sul telefono, qui sopra.
 - [x] Backup dei file — spec, piano e sviluppo fatti il 2026-12-26 sul branch `claude/backup-file-2f5a99`, unito in `main` lo stesso giorno. Spec: `docs/superpowers/specs/2026-12-26-backup-file-design.md`; piano: `docs/superpowers/plans/2026-12-26-backup-file.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. Restano le prove sul telefono, qui sopra.
+
+## Documentazione
+
+- [x] README breve, guida all'uso con gli screenshot (`docs/guida.md`) e documento tecnico (`docs/tecnica.md`), fatti il 2026-12-29 sul branch `claude/documentazione-a5f791`, unito in `main` lo stesso giorno. Sullo stesso branch le icone nuove di Importante, Periodica e Riservata, provate sul Pixel (2026-12-29, detto dall'utente). Quando cambia l'aspetto di una schermata, gli screenshot si rifanno con `node docs/immagini/scatta.mjs`.
 
 ## Pulizia (non riguarda l'app)
 

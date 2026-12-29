@@ -215,14 +215,16 @@ test('prima programma e poi cancella, senza toccare gli id riprogrammati', async
   expect(env.notifications.cancel).toHaveBeenCalledWith({ notifications: [{ id: 4 }] })
 })
 
-test('una periodica va sul canale «Periodiche», riconoscibile; se è importante su «Importante»', async () => {
+test('una periodica va sul canale «Periodiche» con la sua icona, riconoscibile; se è importante su «Importante»', async () => {
   env.native = true
   await scheduleReminders([reminder({ channel: 'periodic', periodic: true }), reminder({ id: 8, periodic: true })])
   const { notifications } = env.notifications.schedule.mock.calls[0][0]
   expect(notifications).toMatchObject([
-    { channelId: 'periodic', extra: { periodic: true } },
+    { channelId: 'periodic', smallIcon: 'ic_stat_periodic', extra: { periodic: true } },
     { channelId: 'important', extra: { periodic: true } },
   ])
+  // Per un'importante vale l'icona di capacitor.config.ts: la doppia freccia.
+  expect(notifications[1]).not.toHaveProperty('smallIcon')
 })
 
 test('dalla tendina spariscono gli avvisi superati delle periodiche, non quello da tenere né quelli delle altre task', async () => {

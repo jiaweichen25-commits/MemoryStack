@@ -29,14 +29,14 @@ const checkLabel = computed(() => `${checked.value ? 'Segna da fare' : 'Segna co
 const rowClass = computed(() => ({ 'done-row': entry.done, completing }))
 
 /**
- * La riga di supporto: Importante (con la campanella), ogni quanto si ripete, categoria, scadenza e riporto; una task fatta tiene solo la categoria.
+ * La riga di supporto: Importante (con la doppia freccia in su), ogni quanto si ripete, categoria, scadenza e riporto; una task fatta tiene solo la categoria.
  * «Importante» resta salvato anche sulla task fatta: togliendo la spunta ricompare (spec 1.1 §7.3).
  */
 const bits = computed(() => {
   const out: Array<{ key: string; text: string; category?: Category; icon?: string; tone?: string }> = []
-  if (entry.task.important && !entry.done) out.push({ key: 'important', text: 'Importante', icon: 'notification_important', tone: 'important' })
+  if (entry.task.important && !entry.done) out.push({ key: 'important', text: 'Importante', icon: 'keyboard_double_arrow_up', tone: 'important' })
   const { periodic } = entry
-  if (periodic?.repeat && !entry.done) out.push({ key: 'repeat', text: repeatLabel(periodic.repeat), icon: 'repeat' })
+  if (periodic?.repeat && !entry.done) out.push({ key: 'repeat', text: repeatLabel(periodic.repeat), icon: 'sync' })
   if (entry.category) out.push({ key: 'cat', text: entry.category.name, category: entry.category })
   if (entry.done) return out
   const due = dueInfo(periodic ? currentDue(periodic, today) : entry.task.due, today)

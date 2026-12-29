@@ -103,11 +103,11 @@ function add(): void {
                   <span class="headline"><span>{{ task.title }}</span></span>
                   <span class="supporting">
                     <template v-if="task.important">
-                      <span class="meta important"><span class="ms" aria-hidden="true">notification_important</span>Importante</span>
+                      <span class="meta important"><span class="ms" aria-hidden="true">keyboard_double_arrow_up</span>Importante</span>
                       <span aria-hidden="true">·</span>
                     </template>
                     <template v-if="task.repeat">
-                      <span class="meta"><span class="ms" aria-hidden="true">repeat</span>{{ repeatLabel(task.repeat) }}</span>
+                      <span class="meta"><span class="ms" aria-hidden="true">sync</span>{{ repeatLabel(task.repeat) }}</span>
                       <span aria-hidden="true">·</span>
                     </template>
                     <span v-if="due" class="meta" :class="tone"><span class="ms" aria-hidden="true">{{ due.icon }}</span>{{ due.text }}</span>

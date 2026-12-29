@@ -10,10 +10,10 @@ I componenti Vue usati dalle schermate. Riproducono i componenti del mockup con 
 | `NavDrawer.vue` | Il menù laterale: Giornata, Più avanti, Note, Archivio, poi Leggere, Immagini, Audio e Video (il gruppo dei media, tra due divisori), Esporta, Backup (con la data dell'ultimo e cosa manca) e Impostazioni. |
 | `DayTabs.vue` | Le tre tab dei giorni con l'indicatore sotto quella scelta; si usano anche con le frecce della tastiera. |
 | `TaskList.vue` | La lista di una giornata: le task da fare (riordinabili tenendo premuto) e la sezione "Completate (N)". |
-| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la campanella, ogni quanto si ripete, categoria, scadenza, riporto). |
+| `TaskRow.vue` | Una riga: casella, titolo e riga di supporto (Importante con la doppia freccia in su, ogni quanto si ripete, categoria, scadenza, riporto). |
 | `EmptyState.vue` | Icona, titolo e testo quando una lista è vuota. |
-| `MediaList.vue` | L'elenco comune di «Leggere», «Immagini», «Audio» e «Video»: chip delle categorie della sezione, righe (con uno spazio a sinistra per l'anteprima, uno in testa per lo stato, e le pagine o la durata), avanzamento dell'import, stati vuoti, «File mancante» e «+». Ciò che è riservato ha lo scudo e il suo chip, e si apre o si modifica solo dopo impronta o PIN. |
-| `MediaThumb.vue` | L'anteprima quadrata di un'immagine o di un video (56 punti), nell'elenco e nel pannello; un'icona se manca, lo scudo nell'elenco se è riservata. |
+| `MediaList.vue` | L'elenco comune di «Leggere», «Immagini», «Audio» e «Video»: chip delle categorie della sezione, righe (con uno spazio a sinistra per l'anteprima, uno in testa per lo stato, e le pagine o la durata), avanzamento dell'import, stati vuoti, «File mancante» e «+». Ciò che è riservato ha l'occhio barrato e il suo chip, e si apre o si modifica solo dopo impronta o PIN. |
+| `MediaThumb.vue` | L'anteprima quadrata di un'immagine o di un video (56 punti), nell'elenco e nel pannello; un'icona se manca, l'occhio barrato nell'elenco se è riservata. |
 | `FullscreenPager.vue` | Lo schermo intero comune a PDF e immagini: una alla volta, il gesto che gira (anche da sopra i comandi), zoom, «Riduci», nome, numero e uscita. |
 | `MiniPlayer.vue` | La barretta in basso finché un audio è caricato: titolo che apre il lettore, play o pausa, × che lo chiude, filo del punto raggiunto. |
 | `SpeedControl.vue` | La velocità nel lettore degli audio: un tocco sul numero passa a quella dopo, tenerlo premuto apre una barra da trascinare. |

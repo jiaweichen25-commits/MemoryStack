@@ -1,5 +1,5 @@
 /**
- * «Riservata» negli elenchi di «Leggere», «Immagini» e «Audio» (spec Riservata nei media): il chip che filtra, lo scudo nella riga e al
+ * «Riservata» negli elenchi di «Leggere», «Immagini» e «Audio» (spec Riservata nei media): il chip che filtra, l'occhio barrato nella riga e al
  * posto dell'anteprima, impronta o PIN per aprire e per modificare, e i due gruppi, normali e riservati, che non si mescolano scorrendo.
  * Impronta, cartella privata, PDF, immagini e lettore degli audio sono finti.
  */
@@ -83,7 +83,7 @@ async function withTwo(s: Section, extra: (db: SessionDb, repo: Repo) => Promise
 describe.each(SECTIONS)('$title', s => {
   test('il chip «Riservata» sta dopo quello senza filtro e mostra solo i riservati', async () => {
     const { wrapper } = await withTwo(s)
-    expect(chips(wrapper, s).map(c => c.text())).toEqual([`check${s.all}`, 'checkshield_lockRiservata', 'checksquareScuola'])
+    expect(chips(wrapper, s).map(c => c.text())).toEqual([`check${s.all}`, 'checkvisibility_offRiservata', 'checksquareScuola'])
     await chips(wrapper, s)[1].trigger('click')
     expect(chips(wrapper, s).map(c => c.attributes('aria-pressed'))).toEqual(['false', 'true', 'false'])
     expect(names(wrapper, s)).toEqual(['Contratto'])
@@ -92,9 +92,9 @@ describe.each(SECTIONS)('$title', s => {
     expect(names(wrapper, s)).toEqual(['Contratto', 'Dispensa'])
   })
 
-  test('la riga mette lo scudo e «Riservata» prima della categoria', async () => {
+  test('la riga mette l\'occhio barrato e «Riservata» prima della categoria', async () => {
     const { wrapper } = await withTwo(s)
-    expect(pieces(wrapper, s, 'Contratto').slice(0, 3)).toEqual(['shield_lockRiservata', '·', 'squareScuola'])
+    expect(pieces(wrapper, s, 'Contratto').slice(0, 3)).toEqual(['visibility_offRiservata', '·', 'squareScuola'])
     expect(pieces(wrapper, s, 'Dispensa')[0]).toBe('squareScuola')
   })
 
@@ -155,14 +155,14 @@ test('doppio tocco: una sola richiesta, e si apre una volta', async () => {
   expect(lock.unlock).toHaveBeenCalledTimes(1)
 })
 
-test('l\'anteprima di un\'immagine riservata è lo scudo', async () => {
+test('l\'anteprima di un\'immagine riservata è l\'occhio barrato', async () => {
   const { wrapper } = await withTwo(IMAGES, async db => {
     await putImageRow(db, { id: 'r2', fileName: 'r2.x', name: 'Ricevuta', reserved: true, thumb: 'data:segreta' })
     await putImageRow(db, { id: 'n2', fileName: 'n2.x', name: 'Lavagna', thumb: 'data:normale' })
   })
   const thumb = row(wrapper, IMAGES, 'Ricevuta').get('.thumb')
   expect(thumb.find('img').exists()).toBe(false)
-  expect(thumb.get('.ms').text()).toBe('shield_lock')
+  expect(thumb.get('.ms').text()).toBe('visibility_off')
   expect(wrapper.html()).not.toContain('data:segreta')
   expect(row(wrapper, IMAGES, 'Lavagna').get('.thumb img').attributes('src')).toBe('data:normale')
 })
@@ -221,8 +221,8 @@ test('da un\'immagine normale si scorrono le normali, da una riservata le riserv
   expect(lock.unlock).toHaveBeenCalledTimes(1)
 })
 
-test('l\'audio riservato che si ascolta: «In ascolto», poi lo scudo', async () => {
+test('l\'audio riservato che si ascolta: «In ascolto», poi l\'occhio barrato', async () => {
   const { wrapper } = await withTwo(AUDIO)
   await row(wrapper, AUDIO, 'Contratto').trigger('click')
-  await vi.waitFor(() => expect(pieces(wrapper, AUDIO, 'Contratto').slice(0, 4)).toEqual(['graphic_eqIn ascolto', '·', 'shield_lockRiservata', '·']))
+  await vi.waitFor(() => expect(pieces(wrapper, AUDIO, 'Contratto').slice(0, 4)).toEqual(['graphic_eqIn ascolto', '·', 'visibility_offRiservata', '·']))
 })

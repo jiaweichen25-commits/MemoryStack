@@ -69,7 +69,7 @@ test('i chip filtrano per categoria', async () => {
   const { wrapper } = await withDocs()
   const chips = () => readScreen(wrapper).findAll('.chip')
   // nel testo del chip ci sono anche i glifi nascosti della spunta e del segno della categoria
-  expect(chips().map(c => c.text())).toEqual(['checkTutti', 'checkshield_lockRiservata', 'checksquareNetworking'])
+  expect(chips().map(c => c.text())).toEqual(['checkTutti', 'checkvisibility_offRiservata', 'checksquareNetworking'])
   await chips()[2].trigger('click')
   await nextTick()
   expect(rows(wrapper).map(r => r.get('.headline').text())).toEqual(['Reti — lezione 4'])
