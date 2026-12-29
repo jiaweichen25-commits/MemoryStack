@@ -64,9 +64,16 @@ function onScroll(e: Event): void {
   scrolled.value = (e.target as HTMLElement).scrollTop > 0
 }
 
-// "In oggi": la task va in fondo alle da fare di oggi; la snackbar "Portata in oggi" offre Annulla. Un secondo tocco non sposta niente (null)
-// e lascia la snackbar del primo.
+/** Per quanto, dopo un tocco su "In oggi", un altro non conta: con un doppio tocco cadrebbe sulla task salita al posto della prima. */
+const DOUBLE_TAP_MS = 400
+let lastBring = -DOUBLE_TAP_MS
+
+// "In oggi": la task va in fondo alle da fare di oggi; la snackbar "Portata in oggi" offre Annulla. Se era già in oggi non si sposta niente
+// (null) e resta la snackbar di prima.
 async function bring(task: Task): Promise<void> {
+  const now = performance.now()
+  if (now - lastBring < DOUBLE_TAP_MS) return
+  lastBring = now
   const undo = await repo.bringToday(task.id)
   if (undo) snackbar.show('Portata in oggi', undo)
 }

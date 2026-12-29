@@ -9,6 +9,8 @@ import { onScopeDispose, shallowRef, type Ref } from 'vue'
 /**
  * Il risultato di `query`, tenuto aggiornato da Dexie ogni volta che cambiano le tabelle che ha letto; si ferma con il componente.
  * Finché arriva la prima risposta (sempre dopo, in modo asincrono) vale `initial`.
+ * `query` deve leggere in blocco (bulkGet, anyOf): con letture annidate in più funzioni async, una riga alla volta, Dexie perde il filo e
+ * non si accorge più dei cambiamenti. Lo controlla tests/db/live.test.ts.
  */
 export function useLiveQuery<T>(query: () => Promise<T>, initial: T): Ref<T> {
   const value = shallowRef(initial) as Ref<T>

@@ -210,7 +210,7 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 
 **Limite noto:** se il telefono è spento all'orario dell'avviso, quell'avviso si perde. La task è comunque in Giornata.
 
-**Difetti minori dei task periodici** (dalla revisione finale): corretti il 2026-12-29 sul branch `claude/periodici-difetti-minori`, ognuno con il suo test. Da provare sul Pixel.
+**Difetti minori dei task periodici** (dalla revisione finale): corretti il 2026-12-29 sul branch `claude/periodici-difetti-minori`, ognuno con il suo test. Provati sul Pixel P4 e P5 (2026-12-29, detto dall'utente); P3 non funzionava ancora, vedi sotto.
 
 - [x] **P1:** «Annulla» toccato dopo mezzanotte, su una task di oggi resa periodica con una data futura: torna anche in oggi.
 - [x] **P2:** «Fatta l'ultima volta» dice solo giorni ancora spuntati.
@@ -222,6 +222,12 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 
 - [x] «Annulla» toccato dopo mezzanotte, dopo «Rimanda», «Elimina» o una spunta: la task torna anche in oggi.
 - [x] Fatta ieri ma spuntata oggi per sbaglio: tolta la spunta di oggi vale quella di ieri, in qualunque ordine.
+
+**Trovati dall'utente sul Pixel il 2026-12-29,** corretti lo stesso giorno sullo stesso branch:
+
+- [x] Con più periodiche in Giornata, cambiata la ripetizione, la riga continuava a dire quella vecchia («Ogni giorno»). Per lo stesso motivo, in Più avanti restava «In oggi» dopo aver portato in oggi una periodica. I dati erano giusti: era la schermata a non aggiornarsi.
+- [x] Doppio tocco su «In oggi»: il secondo poteva prendere la task salita al posto della prima. Ora per 400 ms un altro tocco non conta.
+- [ ] Da riprovare sul Pixel tutti e due.
 
 **Test saltuario, c'era già:** `tests/ui/images-screen.test.ts`, «ogni riga ha anteprima, categoria e data»: con il computer carico a volte guarda le righe prima che arrivino le categorie. Correzione: `vi.waitFor`.
 

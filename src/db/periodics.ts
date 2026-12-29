@@ -29,7 +29,17 @@ interface Base {
 }
 
 const alive = <T extends { deletedAt: number | null }>(r: T | undefined): r is T => !!r && r.deletedAt === null
-const isPeriodic = (t: Task | undefined): t is Periodic => alive(t) && t.repeat !== null && t.due !== null
+export const isPeriodic = (t: Task | undefined): t is Periodic => alive(t) && t.repeat !== null && t.due !== null
+
+/** Tra alcune volte, quelle in corso, ognuna con la sua voce più recente: sono ancora in Giornata e quella voce è da fare. `entries`: le loro voci. */
+export function openAmong(turns: Task[], entries: Entry[]): Array<{ task: Task; latest: Entry }> {
+  const latest = new Map<string, Entry>()
+  for (const e of entries) if (alive(e) && e.date > (latest.get(e.taskId)?.date ?? '')) latest.set(e.taskId, e)
+  return turns.flatMap(task => {
+    const entry = latest.get(task.id)
+    return alive(task) && task.location === 'day' && entry && !entry.done ? [{ task, latest: entry }] : []
+  })
+}
 
 export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosition, carryToToday }: Base) {
   /** La periodica con quell'id; null se non c'è, è nel Cestino o non si ripete più. */
@@ -45,20 +55,10 @@ export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosi
   const entriesOf = async (taskId: string): Promise<Entry[]> =>
     (await db.entries.where('taskId').equals(taskId).toArray()).filter(alive).sort((a, b) => b.date.localeCompare(a.date))
 
-  /** Vero se `task`, una volta ancora in Giornata, è quella in corso: la sua voce più recente è da fare. */
-  const isOpen = async (task: Task): Promise<boolean> => task.location === 'day' && (await entriesOf(task.id))[0]?.done === false
-
   /** Le volte in corso, ognuna con la sua voce più recente: di regola una o nessuna. */
   async function openTurns(periodicId: string): Promise<Array<{ task: Task; latest: Entry }>> {
     const turns = (await db.tasks.where('periodicId').equals(periodicId).toArray()).filter(t => alive(t) && t.location === 'day')
-    const latest = new Map<string, Entry>()
-    for (const e of await db.entries.where('taskId').anyOf(turns.map(t => t.id)).toArray()) {
-      if (alive(e) && e.date > (latest.get(e.taskId)?.date ?? '')) latest.set(e.taskId, e)
-    }
-    return turns.flatMap(task => {
-      const entry = latest.get(task.id)
-      return entry && !entry.done ? [{ task, latest: entry }] : []
-    })
+    return openAmong(turns, await db.entries.where('taskId').anyOf(turns.map(t => t.id)).toArray())
   }
 
   /** La volta in corso di una periodica. */
@@ -370,5 +370,5 @@ export function createPeriodics(db: SessionDb, { stamp, now, today, nextOpenPosi
     await db.tasks.delete(turn.id)
   }
 
-  return { get, of, current, isOpen, bring, settle, settleAll, tick, untick, tracked, skip, postpone, remove, edit, turnOn, turnOff }
+  return { get, of, current, bring, settle, settleAll, tick, untick, tracked, skip, postpone, remove, edit, turnOn, turnOff }
 }

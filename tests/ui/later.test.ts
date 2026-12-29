@@ -101,6 +101,26 @@ test('doppio tocco su In oggi: la task ci va una volta sola, e Annulla la riport
   await vi.waitFor(() => expect(laterTitles(wrapper)).toContain('Tesina di fine anno'))
 })
 
+test('doppio tocco più lento: il secondo cade sulla task salita al suo posto, e non la porta in oggi', async () => {
+  const { wrapper } = await mountApp(async db => {
+    for (const title of ['Prima', 'Seconda']) await putTask(db, title, { location: 'later' })
+  })
+  await openLater(wrapper)
+  await vi.waitFor(() => expect(laterTitles(wrapper)).toHaveLength(2))
+  const [first, second] = laterTitles(wrapper)
+  await laterRow(wrapper, first).get('.btn.tonal').trigger('click')
+  await vi.waitFor(() => expect(laterTitles(wrapper)).toEqual([second]))
+  await laterRow(wrapper, second).get('.btn.tonal').trigger('click')
+  await new Promise(r => setTimeout(r, 60))
+  expect(laterTitles(wrapper)).toEqual([second])
+  await wrapper.get('.snack-action').trigger('click')
+  await vi.waitFor(() => expect(laterTitles(wrapper)).toHaveLength(2))
+  // poco dopo, un tocco voluto funziona
+  await new Promise(r => setTimeout(r, 450))
+  await laterRow(wrapper, second).get('.btn.tonal').trigger('click')
+  await vi.waitFor(() => expect(laterTitles(wrapper)).toEqual([first]))
+})
+
 test('toccando una riga si apre Modifica task con Porta in oggi; Indietro torna alla giornata', async () => {
   const { wrapper } = await mountApp()
   await openLater(wrapper)

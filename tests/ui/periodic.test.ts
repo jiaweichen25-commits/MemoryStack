@@ -361,6 +361,23 @@ test('Più avanti ordina e colora per la scadenza che si legge; il pallino del m
   await vi.waitFor(() => expect(dot()).toBe(false))
 })
 
+test('con più periodiche: «In giornata» e la ripetizione si aggiornano subito per ognuna', async () => {
+  const { wrapper, repo } = await mountApp(empty)
+  const titles = ['Uno', 'Due', 'Tre']
+  for (const title of titles) await add(repo, { title, due: '2026-12-20', repeat: DAILY })
+  await openFromMenu(wrapper, 'Più avanti')
+  await vi.waitFor(() => expect(rowIn(later(wrapper), 'Tre')).toBeDefined())
+  for (const title of titles) {
+    await rowIn(later(wrapper), title).get('.btn.tonal').trigger('click')
+    await vi.waitFor(() => expect(rowIn(later(wrapper), title).text()).toContain('In giornata'))
+    await new Promise(r => setTimeout(r, 450))
+  }
+  for (const t of await repo.laterTasks()) {
+    await repo.updateTask(t.id, { repeat: WEEKLY })
+    await vi.waitFor(() => expect(metas(rowIn(inDay(wrapper), t.title))).toContain('Ogni settimana'))
+  }
+})
+
 test('le Impostazioni dicono quando arrivano gli avvisi', async () => {
   const { wrapper } = await mountApp(empty)
   await openFromMenu(wrapper, 'Impostazioni')
