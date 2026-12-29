@@ -17,4 +17,4 @@ node docs/immagini/scatta.mjs giornata menu    # solo alcuni
 
 Una foto nuova si aggiunge a `PHOTOS`, in `scatta.mjs`. Quelle con il tema scuro si chiedono per nome: `giornata-scuro`.
 
-**Cosa cambia dal telefono:** mancano le barre di Android, i colori sono quelli di riserva (sul telefono, da Android 12, seguono lo sfondo) e non si vedono impronta, avvisi, menù Condividi, notifica dell'audio, cartella di backup e colore dell'icona: nel browser non ci sono, e la guida li spiega a parole.
+**Cosa cambia dal telefono:** mancano le barre di Android, i colori sono quelli di riserva (sul telefono, da Android 12, seguono lo sfondo) e non si vedono impronta, avvisi, menù Condividi, notifica dell'audio e cartella di backup: nel browser non ci sono, e la guida li spiega a parole. Nemmeno il colore dell'icona c'è: lo script lo fa comparire solo per `impostazioni.webp`.

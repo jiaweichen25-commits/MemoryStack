@@ -33,6 +33,17 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
 const server = await createServer({
   root: ROOT,
   logLevel: 'error',
+  // Nel browser la scelta del colore dell'icona non compare: per la foto delle Impostazioni si finge che Android risponda «menta».
+  plugins: [{
+    name: 'colore-icona',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.includes('/src/platform/appIcon.ts')) return
+      const before = 'if (!Capacitor.isNativePlatform()) return null'
+      if (!code.includes(before)) throw new Error('appIcon.ts è cambiato: la foto delle Impostazioni va sistemata.')
+      return { code: code.replace(before, "if (!Capacitor.isNativePlatform()) return 'menta'"), map: null }
+    },
+  }],
   // Le librerie caricate tardi si preparano subito, o la pagina si ricaricherebbe a metà; nessun aggiornamento a caldo.
   optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,vue}'], include: ['jspdf', 'jspdf-autotable'] },
   server: { port: 5199, hmr: false },
@@ -236,6 +247,7 @@ const PHOTOS = {
     await tap('Apri il Cestino', '.set-row')
   },
   esporta: () => go('Esporta'),
+  impostazioni: () => go('Impostazioni'),
   // Per ultima: lasciando la riga, l'ordine della Giornata cambia davvero.
   'giornata-trascina': () => hold('Disegnare il circuito', '.row-main', -150),
 }

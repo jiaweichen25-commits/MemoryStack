@@ -2,11 +2,15 @@
 
 App per Android che tiene insieme le task della giornata, le note e i file che ti servono: PDF, immagini, audio e video. Funziona senza internet e senza account: **tutto resta sul telefono**.
 
+**[Guarda la presentazione](https://jiaweichen25-commits.github.io/MemoryStack/)**
+
 | <img src="docs/immagini/giornata.webp" width="200" alt="La Giornata, con le task da fare e quelle completate"> | <img src="docs/immagini/piu-avanti.webp" width="200" alt="Più avanti, con le task divise per categoria"> | <img src="docs/immagini/periodica.webp" width="200" alt="Una task che si ripete ogni mese"> | <img src="docs/immagini/note.webp" width="200" alt="L'elenco delle note"> |
 |:---:|:---:|:---:|:---:|
 | La giornata | Le cose senza fretta | Una task che si ripete | Le note |
 | <img src="docs/immagini/immagini.webp" width="200" alt="L'elenco delle immagini con le anteprime"> | <img src="docs/immagini/leggere-pdf.webp" width="200" alt="Un PDF aperto nell'app"> | <img src="docs/immagini/audio.webp" width="200" alt="Il lettore degli audio"> | <img src="docs/immagini/giornata-scuro.webp" width="200" alt="La Giornata con il tema scuro"> |
 | Le immagini | Un PDF | Il lettore audio | Il tema scuro |
+| <img src="docs/immagini/menu.webp" width="200" alt="Il menù, con tutte le sezioni dell'app"> | <img src="docs/immagini/categoria-modifica.webp" width="200" alt="Una categoria, con il colore e la forma da scegliere"> | <img src="docs/immagini/video.webp" width="200" alt="Il lettore dei video"> | <img src="docs/immagini/impostazioni.webp" width="200" alt="Le impostazioni, con l'orario degli avvisi e i sei colori dell'icona"> |
+| Il menù | Colori e forme a scelta | Il lettore video | Le impostazioni |
 
 *I dati negli screenshot sono inventati.*
 
