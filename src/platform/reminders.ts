@@ -124,6 +124,8 @@ async function schedule(list: PlannedReminder[]): Promise<void> {
       title: r.title,
       body: r.body,
       channelId: r.channel,
+      // Senza, vale la doppia freccia delle importanti (capacitor.config.ts); una periodica ha il segno della sua riga.
+      ...(r.channel === 'periodic' && { smallIcon: 'ic_stat_periodic' }),
       schedule: { at: r.at ?? soon, allowWhileIdle: true },
       isExactNotification: exact,
       ...(r.periodic && { extra: { periodic: true } }),

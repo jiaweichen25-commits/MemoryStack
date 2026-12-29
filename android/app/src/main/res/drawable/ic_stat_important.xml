@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  L'icona piccola degli avvisi nella barra di stato: la campanella con il «!» (notification_important di Material Icons),
-  in un solo colore perché Android la ricolora. La usa il plugin @capacitor/local-notifications (smallIcon in capacitor.config.ts).
+  L'icona piccola degli avvisi delle task importanti nella barra di stato: la doppia freccia in su, la stessa della riga della task
+  (keyboard_double_arrow_up di Material Symbols, spessore 700), in un solo colore perché Android la ricolora.
+  La usa il plugin @capacitor/local-notifications (smallIcon in capacitor.config.ts).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -9,6 +10,9 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M18,16v-5c0,-3.07 -1.64,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.63,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2zM13,16h-2v-2h2v2zM13,12h-2V8h2v4zM12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.89,2 2,2z" />
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.15"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.44,10.6L12,6.03L16.56,10.6M7.44,17.38L12,12.81L16.56,17.38" />
 </vector>

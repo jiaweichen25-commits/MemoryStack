@@ -235,6 +235,8 @@ Uniti in `main` il 2026-12-29, dal branch `claude/task-periodici-c9ee69`. Conseg
 
 **Test saltuario, c'era già:** `tests/ui/image-viewer.test.ts:173` tocca il chip di una categoria senza aspettare che sia arrivato, e con il computer carico a volte fallisce. Correzione: `vi.waitFor`.
 
+**Test saltuari, visti il 2026-12-29:** in `tests/ui/backup-screen.test.ts` («la cartella ritrovata in un altro posto», «annullato a metà»), `tests/ui/folder-restore.test.ts` (tre che aspettano la snackbar) e `tests/ui/reader.test.ts` («un tocco su un PDF apre il lettore») ogni tanto scade l'attesa quando gira tutta la suite in tre parti insieme. Da soli passano. Correzione: un'attesa più lunga in `vi.waitFor`.
+
 ### Crescita dell'APK di Leggere (misurata, debug)
 
 | | Byte | Circa |
