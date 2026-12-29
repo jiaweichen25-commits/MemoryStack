@@ -10,7 +10,7 @@ Per le regole dell'utente e l'ambiente Android vale ancora `handoff-2026-12-11.m
 - **Esecuzione:** inline (`superpowers:executing-plans`), test prima del codice, poi la revisione di tutto il branch da un revisore con il contesto pulito.
 - **Branch:** `claude/task-periodici-c9ee69`, partito da `main` a `92fbb89`. Nessun push, non unito in `main`.
 - **Verifiche:** 1293 test verdi, `npx vue-tsc --noEmit` pulito, APK di debug compilato.
-- **Sul Pixel non è stato provato niente.** L'elenco delle prove è in `TODO-v1.1.md`, «Task periodici».
+- **Sul Pixel** è installata dal 2026-12-29. Provate dall'utente la comparsa in Giornata, la spunta, «Annulla» e «Salta»; gli avvisi ancora no. L'elenco delle prove è in `TODO-v1.1.md`, «Task periodici».
 
 ## Cosa c'è di nuovo
 
