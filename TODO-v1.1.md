@@ -263,6 +263,10 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [ ] **M5:** il commento iniziale di `src/platform/appLifecycle.ts` e la sua riga in `src/platform/README.md` non citano `reminderSync.ts` e `SettingsScreen.vue`.
 - [ ] **M6:** se il primo giro del ricalcolo dà errore, un ricalcolo arrivato nel frattempo si perde fino al cambio successivo.
   - Correzione: spostare il `try/catch` dentro il ciclo in `src/ui/reminderSync.ts`.
+- [ ] **M7** (trovato il 2026-12-29 facendo gli screenshot): aprendo una giornata dell'Archivio, le scritte dell'elenco restano sopra quelle della giornata.
+  - Visto in Chrome e in Edge sul computer; sul telefono è da controllare.
+  - Causa: `.row-main` ha `z-index: 1` in `src/styles/base.css`, e `ArchiveDay` sta dentro `ArchiveScreen` con `z-index: 0`.
+  - Correzione: `isolation: isolate` sul contenuto di `ArchiveScreen`. Poi la foto di una giornata può entrare nella guida.
 
 ## Migliorie consigliate
 
@@ -281,6 +285,10 @@ PDF.js nell'APK pesa 2,6 MB da scompattato, ma l'APK lo comprime: il worker 1,27
 - [x] Riservata in Leggere, Immagini e Audio — spec, piano e sviluppo fatti, unita in `main` il 2026-12-25. Spec: `docs/superpowers/specs/2026-12-25-riservata-media-design.md`; piano: `docs/superpowers/plans/2026-12-25-riservata-media.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-riservata.md`. Restano le prove sul telefono, qui sopra.
 - [x] Video — spec, piano e sviluppo fatti, unita in `main` il 2026-12-26. Spec: `docs/superpowers/specs/2026-12-25-video-design.md`; piano: `docs/superpowers/plans/2026-12-25-video.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-25-video.md`. Restano le prove sul telefono, qui sopra.
 - [x] Backup dei file — spec, piano e sviluppo fatti il 2026-12-26 sul branch `claude/backup-file-2f5a99`, unito in `main` lo stesso giorno. Spec: `docs/superpowers/specs/2026-12-26-backup-file-design.md`; piano: `docs/superpowers/plans/2026-12-26-backup-file.md`; passaggio di consegne: `docs/superpowers/handoff-2026-12-26-backup-file.md`. Restano le prove sul telefono, qui sopra.
+
+## Documentazione
+
+- [x] README breve, guida all'uso con gli screenshot (`docs/guida.md`) e documento tecnico (`docs/tecnica.md`), fatti il 2026-12-29 sul branch `claude/documentazione-a5f791`. Quando cambia l'aspetto di una schermata, gli screenshot si rifanno con `node docs/immagini/scatta.mjs`.
 
 ## Pulizia (non riguarda l'app)
 

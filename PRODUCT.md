@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Il perché del prodotto e i suoi vincoli. Le funzioni sono nel `README.md`, l'aspetto in `DESIGN.md`, le decisioni nelle spec in `docs/superpowers/specs/`.
+Il perché del prodotto e i suoi vincoli. Le funzioni sono in `docs/guida.md`, l'aspetto in `DESIGN.md`, le decisioni nelle spec in `docs/superpowers/specs/`.
 
 ## Platform
 

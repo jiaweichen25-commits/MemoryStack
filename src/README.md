@@ -1,6 +1,6 @@
 # src — il codice dell'app
 
-Qui c'è tutto il codice che finisce nell'app. Le sottocartelle sono i quattro livelli descritti nel README principale.
+Qui c'è tutto il codice che finisce nell'app. Le sottocartelle sono i quattro livelli descritti in `docs/tecnica.md`.
 
 | Cartella o file | Cosa contiene |
 |---|---|
